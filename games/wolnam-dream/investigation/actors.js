@@ -19,7 +19,7 @@
     return G.pose(m,gait,reduced)
   }
   const width=atlas=>({'hero-walk':.5,'hero-depth':.5625,'npc-motion':.422,hero:.5,npc:.5}[atlas]??.5)
-  const position=(p)=>({x:(p.frame%p.cols)*100/(p.cols-1),y:Math.floor(p.frame/p.cols)*100/(p.rows-1)})
+  const position=(p)=>p.uv?{x:p.uv.x,y:p.uv.y}:{x:(p.frame%p.cols)*100/(p.cols-1),y:Math.floor(p.frame/p.cols)*100/(p.rows-1)}
   function create(caseData,story){
     const defs=story.patrols||[]
     return caseData.ambient.map((e,i)=>{

@@ -1,9 +1,9 @@
 (() => {
   'use strict'
   const {cases,chapters,sources,epilogue,endings,readingGuide,events,story}=window.WOLNAM_ARCHIVE
-  const L=window.WolnamLogic, W=window.WolnamWalk, E=window.WolnamEvents, F=window.WolnamField, A=window.WolnamActors, C=window.WolnamContinuity, G=window.WolnamGait
+  const L=window.WolnamLogic, W=window.WolnamWalk, E=window.WolnamEvents, F=window.WolnamField, A=window.WolnamActors, C=window.WolnamContinuity, G=window.WolnamGait, D=window.WolnamDecision
   const app=document.getElementById('app'),dialog=document.getElementById('overlay'),inner=document.getElementById('dialog-inner')
-  const ASSET=name=>window.WOLNAM_ASSETS?.[name]||(['npc-natural.webp','historical-cast.webp','hero-depth.webp','npc-motion.webp','hero-walk.webp','hero-gait.webp','hero-gait-depth.webp'].includes(name)?'assets/':'../web/assets/')+name
+  const ASSET=name=>window.WOLNAM_ASSETS?.[name]||(['npc-natural.webp','historical-cast.webp','hero-depth.webp','npc-motion.webp','hero-step-v12.webp','hero-step-depth-v12.webp'].includes(name)?'assets/':'../web/assets/')+name
   const esc=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))
   const icon=(name)=>{
     const paths={lamp:'<path d="M9 3h6l2 3H7zM6 7h12l-2 12H8zM7 21h10M12 10c-4 4-3 6 0 6s4-2 0-6Z"/>',
@@ -52,6 +52,8 @@
   const fieldDef=()=>currentStory().field
   const fieldActive=()=>!state.results[state.index]&&eventPhase()==='pending'&&field().started&&!F.complete(field())
   const fieldTargets=()=>F.targets(fieldDef(),field(),currentStory().depth,reducedMotion)
+  const routeActive=()=>D.active(events[state.index],state.events.chapters[state.index],field(),state.results[state.index])
+  const routeTargets=()=>D.targets(events[state.index],currentStory().depth)
   const visibleField=()=>fieldActive()||(field().started&&F.complete(field())&&['pending','resolved'].includes(eventPhase())&&['blackout','threads'].includes(fieldDef().mode))
   const fieldInstruction=()=>F.instruction(fieldDef(),field())
   const fieldOffset=()=>allTargets[state.index].length
@@ -66,11 +68,11 @@
     const list=targets()
     if(state.results[state.index]&&W.isNear(motion,exitTarget()))return exitIndex()
     if(needsRepair()&&W.isNear(motion,list[repairIndex()]))return repairIndex()
-    if(fieldActive()){const n=W.nearest(motion,list.slice(fieldOffset()));if(n>=0)return n+fieldOffset()}
+    if(fieldActive()||routeActive()){const n=W.nearest(motion,list.slice(fieldOffset()));if(n>=0)return n+fieldOffset()}
     return W.nearest(motion,list)
   }
   const localTargets=()=>allTargets[state.index].map((e,i)=>e.kind==='resident'?{...e,x:residents[i-current().evidence.length].x,depth:residents[i-current().evidence.length].depth}:e)
-  const targets=()=>[...localTargets(),...(state.results[state.index]?[exitTarget()]:eventPhase()==='deferred'?[{...eventSites[state.index],kind:'event',name:events[state.index].title}]:fieldActive()?fieldTargets():[])]
+  const targets=()=>[...localTargets(),...(state.results[state.index]?[exitTarget()]:eventPhase()==='deferred'?[{...eventSites[state.index],kind:'event',name:events[state.index].title}]:routeActive()?routeTargets():fieldActive()?fieldTargets():[])]
   const visitCount=()=>state.sideVisited[state.index].length
   const eventPhase=()=>state.events.chapters[state.index].phase
   function halt(){releaseInputs();W.stop(motion);G.reset(gait,motion);updateMotion()}
@@ -92,7 +94,9 @@
     actor.style.setProperty('--facing',pose.flip)
     actor.style.setProperty('--actor-width',pose.width??A.width(pose.atlas))
     spr.style.setProperty('--pose-image','var(--'+pose.atlas+')')
-    spr.style.setProperty('--pose-grid',(pose.cols*100)+'% '+(pose.rows*100)+'%')
+    spr.style.setProperty('--pose-grid',pose.uv?pose.uv.sizeX+'% '+pose.uv.sizeY+'%':(pose.cols*100)+'% '+(pose.rows*100)+'%')
+    spr.style.setProperty('--pose-height',((pose.height??1)*100)+'%')
+    spr.classList.toggle('mirror-legs',!!pose.mirrorLegs)
     spr.style.setProperty('--pose-dx',(pose.dx??0)+'%')
     spr.style.setProperty('--pose-dy',(pose.dy??0)+'%')
     spr.style.backgroundPosition=pos.x+'% '+pos.y+'%'
@@ -139,7 +143,7 @@
       document.getElementById('spot-'+i)?.classList.toggle('near',nearest===i)
     }
     const label=document.getElementById('walk-status'),interact=document.getElementById('interact')
-    const near=targets()[nearest],status=near?near.name+(near.kind==='resident'?' · 가까이에서 대화':near.kind==='event'?' · 상황 다시 살펴보기':near.kind==='field'||near.kind==='exit'?' · E 또는 클릭':' · 대화·조사'):motion.pending!==null?'가까이 다가가는 중…':'방향키 또는 바닥을 눌러 자유 탐험'
+    const near=targets()[nearest],status=near?near.name+(near.kind==='resident'?' · 가까이에서 대화':near.kind==='event'?' · 상황 다시 살펴보기':near.kind==='field'||near.kind==='exit'||near.kind==='decision'?' · E 또는 클릭':' · 대화·조사'):motion.pending!==null?'가까이 다가가는 중…':'방향키 또는 바닥을 눌러 자유 탐험'
     if(label&&label.textContent!==status)label.textContent=status
     if(fieldActive())updateFieldVisuals()
     if(interact){
@@ -276,9 +280,8 @@
   document.documentElement.style.setProperty('--cast',url(ASSET('historical-cast.webp')))
   document.documentElement.style.setProperty('--hero',url(ASSET('player-atlas.webp')))
   document.documentElement.style.setProperty('--hero-depth',url(ASSET('hero-depth.webp')))
-  document.documentElement.style.setProperty('--hero-walk',url(ASSET('hero-walk.webp')))
-  document.documentElement.style.setProperty('--hero-gait',url(ASSET('hero-gait.webp')))
-  document.documentElement.style.setProperty('--hero-gait-depth',url(ASSET('hero-gait-depth.webp')))
+  document.documentElement.style.setProperty('--hero-step-v12',url(ASSET('hero-step-v12.webp')))
+  document.documentElement.style.setProperty('--hero-step-depth-v12',url(ASSET('hero-step-depth-v12.webp')))
   document.documentElement.style.setProperty('--npc-motion',url(ASSET('npc-motion.webp')))
   document.documentElement.style.setProperty('--props',url(ASSET('ui-atlas.webp')))
   const button=(name,text,cls='secondary',extra='')=>'<button class="'+cls+'" data-action="'+name+'" '+extra+'>'+text+'</button>'
@@ -321,6 +324,10 @@
     const tag=active?'button':'span'
     return '<'+tag+' id="spot-'+idx+'" class="field-item mode-'+mode+' '+display+'" '+(active?'data-action="inspect" data-index="'+idx+'" aria-label="'+esc(e.name)+'"':'aria-hidden="true"')+' style="'+css+'"><span class="field-glow"></span>'+art+'<span class="field-dot"></span><span class="field-label">'+esc(label)+'</span></'+tag+'>'
   }
+  function routeVisual(e){
+    const idx=fieldOffset()+e.item
+    return '<button id="spot-'+idx+'" class="decision-place '+(e.risk?'decision-risk':'')+'" style="--x:'+e.x+'%;--bottom:'+(current().floor+e.depth)+'%" data-action="inspect" data-index="'+idx+'" aria-label="'+esc(e.label)+'" title="'+esc(e.label)+'"><span class="decision-glow" aria-hidden="true"></span><span class="decision-symbol">'+icon(e.icon)+'</span><span class="decision-label">'+esc(e.name)+'</span></button>'
+  }
   function fieldDecor(){
     if(!visibleField())return ''
     if(fieldDef().mode==='blackout')return '<div class="field-darkness" aria-hidden="true"></div>'
@@ -336,7 +343,7 @@
     const pp=W.project(motion,c.floor,c.heroSize)
     const actor='<span id="player-actor" class="ambient hero" style="--x:'+motion.x+'%;--bottom:'+pp.bottom+'%;--size:'+pp.size+'%;--layer:'+pp.layer+';--facing:'+motion.facing+';"><span class="contact"></span><span id="player-sprite" class="sprite hero-sprite live-sprite" aria-hidden="true"></span>'+(fieldActive()&&field().carrying!==null?'<span class="carried-sheet" title="옮기는 기록">'+icon('book')+'</span>':'')+'<span class="player-indicator" aria-label="주인공"></span></span>'
     const points=allTargets[state.index].slice(0,3).map((e,i)=>'<button id="spot-'+i+'" class="hotspot '+(e.kind==='object'?'object':'person')+(found(e.id)?' collected':'')+(firstMission()&&i===0?' first-target':'')+'" style="--x:'+e.x+'%;--bottom:'+e.bottom+'%;--layer:'+W.layer(e.bottom)+';--size:'+e.size+'%;" data-action="inspect" data-index="'+i+'" aria-label="'+esc(e.name)+(found(e.id)?' 다시 대화':' 대화·조사')+'"><span class="contact"></span>'+sprite(e.cast!==null?'cast':e.kind,e.cast??e.frame)+'<span class="hotspot-name"><b>'+ (found(e.id)?icon('check'):e.kind==='person'?'…':icon('search'))+'</b>'+esc(e.name)+'</span>'+(firstMission()&&i===0?'<span class="starter-beacon">첫 만남</span>':'')+'</button>').join('')
-    const items=visibleField()?fieldTargets().map(fieldVisual).join(''):''
+    const items=routeActive()?routeTargets().map(routeVisual).join(''):visibleField()?fieldTargets().map(fieldVisual).join(''):''
     const effect=phase==='pending'&&!F.complete(field())?ev.effect:''
     const site=eventSites[state.index]
     const pin=!state.results[state.index]&&phase==='deferred'?'<button id="spot-'+allTargets[state.index].length+'" class="event-pin" style="--pin-x:'+site.x+'%;--pin-y:'+(c.floor+site.depth)+'%" data-action="inspect" data-index="'+allTargets[state.index].length+'" aria-label="'+esc(ev.title)+' 상황 다시 살펴보기">'+icon('alert')+'<span>'+esc(ev.title)+'</span></button>':''
@@ -346,18 +353,18 @@
     lastRenderedChapter=state.index
     if(entering)arrivalLeft=4.8
     const intro=arrivalLeft>0?'<div id="arrival-caption" class="chapter-arrival" aria-live="polite"><span>'+h.year+'년 · '+esc(h.location)+'</span><strong>'+esc(currentStory().arrival)+'</strong></div>':''
-    const eventFx=phase==='pending'?(effect?'<div class="encounter-effects '+esc(effect)+'" aria-hidden="true">'+Array.from({length:10},(_,i)=>'<i style="--p:'+((i*17+9)%97)+'%;--q:'+((i*29+5)%94)+'%;--d:-'+(i*.49).toFixed(2)+'s"></i>').join('')+'</div>':'')+'<div class="event-notice '+(fieldActive()?'active-field':'')+'">'+icon(F.complete(field())?'check':'alert')+' '+(fieldActive()?'<span>'+esc(fieldDef().name)+'</span><b>'+field().items.length+' / 3</b><span id="rush-meter" class="rush-meter" aria-label="빠른 해결 보너스" title="빠른 해결 보너스 · 시간 제한 아님" style="--rush:'+Math.max(0,1-field().elapsed/fieldDef().pace)+'"><i></i></span>':F.complete(field())?'현장 임무 완료':esc(ev.notice))+'</div>':''
+    const eventFx=phase==='pending'?(effect?'<div class="encounter-effects '+esc(effect)+'" aria-hidden="true">'+Array.from({length:10},(_,i)=>'<i style="--p:'+((i*17+9)%97)+'%;--q:'+((i*29+5)%94)+'%;--d:-'+(i*.49).toFixed(2)+'s"></i>').join('')+'</div>':'')+'<div class="event-notice '+(fieldActive()?'active-field':'')+'">'+icon(F.complete(field())?'check':'alert')+' '+(fieldActive()?'<span>'+esc(fieldDef().name)+'</span><b>'+field().items.length+' / 3</b><span id="rush-meter" class="rush-meter" aria-label="빠른 해결 보너스" title="빠른 해결 보너스 · 시간 제한 아님" style="--rush:'+Math.max(0,1-field().elapsed/fieldDef().pace)+'"><i></i></span>':routeActive()?'종이 3/3 · 목소리를 전할 곳 선택':F.complete(field())?'현장 임무 완료':esc(ev.notice))+'</div>':''
     const feed='<div id="field-feedback" class="field-feedback '+(fieldFeedback?'':'faded')+'" aria-live="polite">'+esc(fieldFeedback?.text||'')+'</div>'
     const scan=fieldActive()&&fieldDef().mode==='ink'?'<div id="scan-meter" class="scan-meter '+(field().scan?'active':'')+'" style="--scan:'+F.ratio(field())+'"><span>글자 복원 중</span><i></i></div>':''
     return '<section class="scene-shell"><div class="scene-title"><div><p>'+h.year+'년 · '+esc(h.location)+'</p><h1>'+esc(c.mission)+'</h1></div><span class="scene-count">'+count()+' / '+c.evidence.length+' 조사</span></div>'+
       '<div id="world-scene" class="scene '+(entering?'scene-enter ':'')+(effect?'event-active':'')+(visibleField()?' field-mode-'+fieldDef().mode:'')+(F.complete(field())?' field-fulfilled':'')+(chapterCondition()==='fractured'?' memory-fractured':'')+(finishDelay!==null?' field-celebrate':'')+'" data-chapter="'+state.index+'" style="--bg:'+bgPaint(state.index)+';--dark:'+(.56*(1-pr.light)).toFixed(2)+';--warm:'+(.10*pr.light).toFixed(2)+';--lamps:'+field().items.length+'"><div class="scene-bg"></div>'+
       c.ambient.map(art).join('')+points+actor+items+pin+exit+atmosphere(state.index)+'<div class="scene-tone"></div><div class="scene-grain"></div>'+eventFx+fieldDecor()+scan+feed+intro+travelView+'<div class="scene-caption"><span>기록자</span><span>'+icon('search')+' 주변 사람들과도 대화할 수 있어요</span></div></div>'+
       '<div class="walk-controls"><div class="walk-directions">'+button('walk-left','←','walk-button','aria-label="왼쪽으로 걷기"')+button('walk-up','↑','walk-button','aria-label="안쪽으로 걷기"')+button('walk-down','↓','walk-button','aria-label="앞쪽으로 걷기"')+button('walk-right','→','walk-button','aria-label="오른쪽으로 걷기"')+'</div><span id="walk-status" aria-live="off">방향키 또는 바닥을 눌러 이동</span>'+button('interact','가까이 가서 조사','walk-interact','id="interact" disabled')+'</div>'+
-      '<div class="mission"><div class="mission-icon">'+icon('pen')+'</div><div><small>'+(firstMission()?'첫 임무':'현재 임무')+'</small><h2 id="field-directive">'+esc(firstMission()?'서재필 선생에게 다가가 이야기하기':fieldActive()?fieldInstruction():state.results[state.index]?'빛이 이어지는 쪽으로 걸어가자.':needsRepair()?continuity().help:currentStory().hint)+'</h2>'+(firstMission()?'<p>방향키로 걸어가거나 인물을 클릭해 보세요.</p>':'')+'</div>'+(firstMission()?button('inspect','만나러 가기 '+icon('arrow'),'primary','data-index="0"'):button(state.results[state.index]?'advance':'advance-story',state.results[state.index]?'다음 기억 '+icon('arrow'):'기억을 잇기 '+icon('arrow'),'primary',count()!==c.evidence.length||eventPhase()==='pending'?'disabled':''))+'</div></section>'
+      '<div class="mission"><div class="mission-icon">'+icon('pen')+'</div><div><small>'+(firstMission()?'첫 임무':'현재 임무')+'</small><h2 id="field-directive">'+esc(firstMission()?'서재필 선생에게 다가가 이야기하기':routeActive()?D.instruction:fieldActive()?fieldInstruction():state.results[state.index]?'빛이 이어지는 쪽으로 걸어가자.':needsRepair()?continuity().help:currentStory().hint)+'</h2>'+(firstMission()?'<p>방향키로 걸어가거나 인물을 클릭해 보세요.</p>':'')+'</div>'+(firstMission()?button('inspect','만나러 가기 '+icon('arrow'),'primary','data-index="0"'):routeActive()?button('route-list','선택지 보기','secondary'):button(state.results[state.index]?'advance':'advance-story',state.results[state.index]?'다음 기억 '+icon('arrow'):'기억을 잇기 '+icon('arrow'),'primary',count()!==c.evidence.length||eventPhase()==='pending'?'disabled':''))+'</div></section>'
   }
   function notebook(){
     const c=current(),pr=progress(),ev=events[state.index],phase=eventPhase()
-    const encounter=state.results[state.index]&&phase==='deferred'?'<div class="encounter-card"><small>현장 이야기 · 미완성</small><strong>'+esc(ev.title)+'</strong></div>':phase==='idle'?'<div class="encounter-card waiting"><small>현장 이야기</small><p>자유롭게 탐험해 보세요.</p></div>':phase==='resolved'?(needsRepair()?'<div class="encounter-card urgent"><small>아직 남은 이야기</small><strong>'+esc(continuity().help)+'</strong>'+button('repair-return','사람을 찾아가기 '+icon('arrow'),'small-event')+'</div>':'<div class="encounter-card resolved"><small>현장 이야기 · '+(chapterCondition()==='repaired'?'화해':chapterCondition()==='fractured'?'미완성':'완료')+'</small><strong>'+esc(ev.title)+'</strong></div>'):'<div class="encounter-card urgent"><small>현장 이야기</small><strong>'+esc(ev.title)+'</strong><p>'+esc(ev.status)+'</p>'+(fieldActive()?'<p>'+esc(fieldInstruction())+' · '+field().items.length+' / 3</p>'+button('field-pause','잠시 쉬기','small-event'):button('event-resume','상황 살펴보기 '+icon('arrow'),'small-event'))+'</div>'
+    const encounter=state.results[state.index]&&phase==='deferred'?'<div class="encounter-card"><small>현장 이야기 · 미완성</small><strong>'+esc(ev.title)+'</strong></div>':phase==='idle'?'<div class="encounter-card waiting"><small>현장 이야기</small><p>자유롭게 탐험해 보세요.</p></div>':phase==='resolved'?(needsRepair()?'<div class="encounter-card urgent"><small>아직 남은 이야기</small><strong>'+esc(continuity().help)+'</strong>'+button('repair-return','사람을 찾아가기 '+icon('arrow'),'small-event')+'</div>':'<div class="encounter-card resolved"><small>현장 이야기 · '+(chapterCondition()==='repaired'?'화해':chapterCondition()==='fractured'?'미완성':'완료')+'</small><strong>'+esc(ev.title)+'</strong></div>'):'<div class="encounter-card urgent"><small>현장 이야기</small><strong>'+esc(ev.title)+'</strong><p>'+esc(ev.status)+'</p>'+(routeActive()?'<p>모은 종이를 전할 장소를 정해요.</p>'+button('field-pause','잠시 쉬기','small-event'):fieldActive()?'<p>'+esc(fieldInstruction())+' · '+field().items.length+' / 3</p>'+button('field-pause','잠시 쉬기','small-event'):button('event-resume','상황 살펴보기 '+icon('arrow'),'small-event'))+'</div>'
     return '<aside class="notebook"><div class="notebook-heading">'+icon('book')+'<div><h2>기록 수첩</h2><span>찾은 단서 '+count()+' / '+c.evidence.length+'</span></div></div><div class="evidence-list">'+c.evidence.map((e,i)=>'<button data-action="inspect" data-index="'+i+'" class="evidence-card '+(found(e.id)?'known':'unknown')+'"><span class="evidence-number">'+(found(e.id)?icon('check'):String(i+1).padStart(2,'0'))+'</span><span><strong>'+esc(found(e.id)?e.title:allTargets[state.index][i].name)+'</strong><small>'+esc(found(e.id)?'기록됨':'가까이 가서 만나기')+'</small></span>'+icon(found(e.id)?'book':'search')+'</button>').join('')+'</div><div class="resident-progress">'+icon('heart')+' 주변 인물 대화 <b>'+visitCount()+' / '+c.ambient.length+'</b></div>'+encounter+'<div class="notebook-foot"><span>복원한 기록 <b>'+pr.restored+' / '+cases.length+'</b></span><div class="record-marks">'+cases.map((_,i)=>'<i class="'+(state.results[i]?.restored?'done':state.results[i]?'partial':'')+'"></i>').join('')+'</div><button class="text-button" data-action="journal">전체 역사 기록 '+icon('arrow')+'</button></div></aside>'
   }
   function play(){
@@ -383,18 +390,23 @@
   function close(){
     const was=currentDialog
     clearSpeaker();currentDialog='';if(dialog.open)dialog.close();if(was==='conversation')conversation=null
+    if(was==='encounter'&&routeActive()){render();return}
     if(['encounter','field-intro'].includes(was)&&eventPhase()==='pending'){
       E.defer(state.events,state.index);save();render()
     }
   }
   function showEvent(ev){
-    if(F.complete(field())){finishDelay=null;return showEventChoices(ev)}
+    if(F.complete(field())){
+      finishDelay=null
+      if(routeActive()){if(dialog.open){currentDialog='';dialog.close()}feedback(D.instruction,3.5);render();return}
+      return showEventChoices(ev)
+    }
     if(field().started){if(dialog.open){currentDialog='';dialog.close()}render();return}
     markSpeaker('person',{});open('field-intro','<div class="story-intro"><span class="dialogue-kicker">'+icon('alert')+' '+esc(ev.title)+'</span><h2 id="dialog-title" tabindex="-1">'+esc(currentStory().person)+'</h2><p>'+esc(currentStory().field.cue)+'</p><small class="pace-note">빠른 해결 보너스 · 시간 제한 없음</small></div><footer>'+button('close','잠시 후','quiet')+button('field-start','지금 도울게! '+icon('arrow'),'primary')+'</footer>','story-dialog field-intro')
   }
   function showEventChoices(ev){
     const choices=ev.choices.map(c=>button('event-choice',esc(c.label)+icon('arrow'),'dialogue-choice','data-id="'+esc(c.id)+'"')).join('')
-    markSpeaker('person',{});open('encounter','<div class="story-intro"><span class="dialogue-kicker">'+icon('check')+' '+esc(fieldDef().name)+' 3/3'+(field().pace===true?' · 빠른 해결!':'')+'</span><h2 id="dialog-title" tabindex="-1">'+esc(currentStory().person)+'</h2><p>'+esc(currentStory().field.done)+'</p></div><div class="dialogue-choices consequence-choices">'+choices+'</div>','story-dialog choice-dialog')
+    markSpeaker('person',{});open('encounter','<div class="story-intro"><span class="dialogue-kicker">'+icon('check')+' '+esc(fieldDef().name)+' 3/3'+(field().pace===true?' · 빠른 해결!':'')+'</span><h2 id="dialog-title" tabindex="-1">'+esc(currentStory().person)+'</h2><p>'+esc(routeActive()?'걸어서 한 곳을 고르거나 여기서 결정해도 좋아.':currentStory().field.done)+'</p></div><div class="dialogue-choices consequence-choices">'+choices+'</div>','story-dialog choice-dialog')
   }
   function feedback(message,duration=2.6){
     fieldFeedback={text:message,left:duration}
@@ -419,14 +431,14 @@
     const text={catch:'잡았다!',light:'등잔에 불이 돌아왔어.',carry:'기록 획득! 마른 곳으로 옮기자.',deliver:'소중한 기록을 지켰어.',scan:'움직이지 말고 잠시 기다려.',restore:'글줄이 돌아왔어!',relay:['내 마음을 전해 줘.','그 마음, 나도 함께하겠어.','두 사람이 함께 빛을 이었어.'][outcome.item===2?1:outcome.item===1?2:0]}[outcome.type]
     if(text)feedback(text)
     if(F.complete(field())){
-      feedback('현장 임무 완료!',2.6);finishDelay=.95;W.stop(motion)
+      feedback(routeActive()?D.instruction:'현장 임무 완료!',routeActive()?3.5:2.6);finishDelay=routeActive()?null:.95;W.stop(motion)
     }
     save();render()
     document.getElementById('world-scene')?.classList.add('field-pickup')
     cue(outcome.type)
   }
-  function chooseEvent(id){
-    if(currentDialog!=='encounter')return
+  function chooseEvent(id,target=null){
+    if(currentDialog!=='encounter'&&!(routeActive()&&target?.kind==='decision'&&target.id===id&&W.isNear(motion,target)))return
     const choice=E.choose(events,state.events,state.index,id)
     if(!choice)return
     const ev=events[state.index]
@@ -447,6 +459,7 @@
     if(target.kind==='exit')return beginTravel()
     if(target.kind==='event')return resumeEvent()
     if(target.kind==='field')return collectField(target)
+    if(target.kind==='decision')return chooseEvent(target.id,target)
     if(target.kind==='resident'){
       const j=allTargets[state.index].findIndex(e=>e.id===target.id)-current().evidence.length
       if(needsRepair()&&i===repairIndex())return startConversation(continuity().repair.map((line,n)=>[n===1?'hero':'resident',line]),{type:'repair',target})
@@ -558,7 +571,7 @@
   }
   function guide(){
     open('guide',modalHead('기억의 등불','여정을 시작하기 전에')+
-      '<div class="guide"><p>'+esc(readingGuide)+'</p><ol><li><b>탐험</b> — 방향키 또는 WASD로 가까운 바닥을 자유롭게 걷거나 바닥을 누르세요. 인물·물건을 누르면 가까이 다가가 대화하거나 조사합니다.</li><li><b>돌발 상황</b> — 탐험 중 이야기가 예고 없이 펼쳐집니다. 선택하거나 잠시 미뤄도 됩니다. 주변 인물 대화도 자유예요.</li><li><b>기록</b> — 주요 인물과 대화하고 단서를 찾으면 기록됩니다. 수첩에서 선택형 퍼즐도 풀 수 있습니다.</li><li><b>복원</b> — 종이를 쫓아 잡거나 등잔을 밝히고, 기록을 안전한 곳으로 옮기고, 글자를 복원하고, 사람들의 마음을 이으세요. 빠른 해결 보너스는 있지만 제한 시간은 없습니다.</li><li><b>이어짐</b> — 선택으로 등불이 흐려져도 놓친 사람과 다시 대화해 회복할 수 있어요. 기억을 마치면 빛나는 길로 걸어 다음 시대에 가세요. 다섯 기록을 복원한 결과에 따라 꿈속의 등불과 결말이 달라집니다. 실제 역사적 사건 자체는 달라지지 않습니다.</li></ol><p>E로 가까운 단서를 조사하고, 숫자 1–3으로 해당 단서에게 걸어갈 수 있습니다. 화면의 이동 버튼도 사용할 수 있습니다. 진행은 이 브라우저에 저장됩니다.</p></div><footer>'+button('close','알겠어요 '+icon('check'),'primary')+'</footer>','reading-modal')
+      '<div class="guide"><p>'+esc(readingGuide)+'</p><ol><li><b>탐험</b> — 방향키 또는 WASD로 가까운 바닥을 자유롭게 걷거나 바닥을 누르세요. 인물·물건을 누르면 가까이 다가가 대화하거나 조사합니다.</li><li><b>돌발 상황</b> — 탐험 중 이야기가 예고 없이 펼쳐집니다. 선택하거나 잠시 미뤄도 됩니다. 주변 인물 대화도 자유예요.</li><li><b>기록</b> — 주요 인물과 대화하고 단서를 찾으면 기록됩니다. 수첩에서 선택형 퍼즐도 풀 수 있습니다.</li><li><b>복원</b> — 종이를 쫓아 잡거나 등잔을 밝히고, 기록을 안전한 곳으로 옮기고, 글자를 복원하고, 사람들의 마음을 이으세요. 빠른 해결 보너스는 있지만 제한 시간은 없습니다. 종로에서는 종이를 모은 뒤 원하는 장소까지 가서 결정을 내려요.</li><li><b>이어짐</b> — 선택으로 등불이 흐려져도 놓친 사람과 다시 대화해 회복할 수 있어요. 기억을 마치면 빛나는 길로 걸어 다음 시대에 가세요. 다섯 기록을 복원한 결과에 따라 꿈속의 등불과 결말이 달라집니다. 실제 역사적 사건 자체는 달라지지 않습니다.</li></ol><p>E로 가까운 단서를 조사하고, 숫자 1–3으로 해당 단서에게 걸어갈 수 있습니다. 화면의 이동 버튼도 사용할 수 있습니다. 진행은 이 브라우저에 저장됩니다.</p></div><footer>'+button('close','알겠어요 '+icon('check'),'primary')+'</footer>','reading-modal')
   }
   function start(reset=false){
     if(reset){state=L.empty(cases);upgradeState();selectionCase=-1;lastRenderedChapter=-1;resetMotion();save()}
@@ -604,7 +617,8 @@
       case 'walk-down':return moveTo(motion.x,motion.depth-2.5)
       case 'event-resume':return resumeEvent()
       case 'field-start':return startField()
-      case 'field-pause':if(fieldActive()){halt();F.cancelScan(field());E.defer(state.events,state.index);save();render()}return
+      case 'route-list':if(routeActive())return showEventChoices(events[state.index]);return
+      case 'field-pause':if(fieldActive()||routeActive()){halt();F.cancelScan(field());E.defer(state.events,state.index);save();render()}return
       case 'dialogue-next':return dialogueNext()
       case 'advance-story':return storyAdvance()
       case 'story-skip':return storyAdvance(true)

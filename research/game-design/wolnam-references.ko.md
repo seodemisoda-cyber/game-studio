@@ -20,3 +20,6 @@
 ## v1.1 보행
 - [Epic Games · Lyra 애니메이션](https://dev.epicgames.com/documentation/en-us/unreal-engine/animation-in-lyra-sample-game-in-unreal-engine)과 [거리 매칭](https://dev.epicgames.com/documentation/ko-kr/unreal-engine/distance-matching-in-unreal-engine): 이동과 애니메이션의 시간/거리 불일치가 있으면 이동 거리로 위상을 선택하고 보폭을 맞춘다. 월남의 꿈은 이 일반 개념을 자체 2D 애니메이션에 적용한다. 엔진, 게임 원화·동작 데이터·코드 복제 없음.
 - 전체 보행 위상 16/8/8컷, 캐릭터 크기와 실제 이동량에 비례하는 주기, 알파 윤곽에 따라 타일 기준 정합, 반주기당 발걸음. 관절 기반 stride warping/IK는 구현하지 않았음.
+
+## v1.2 월드에서 행동하는 선택
+텍스트 선택은 접근성 대안으로 두고 첫 사건은 공간 탐험과 선택 결과를 결합했다. 상용 어드벤처의 일반적인 공간 안내·선택 결과·환경 상호작용 원칙을 연구하되 특정 게임의 스토리나 그 레벨/캐릭터/UI를 복제하지 않는다. 종로 종이 수집과 네 행동 장소는 이 프로젝트의 사료와 창작 설정에 맞춘 구현이다.

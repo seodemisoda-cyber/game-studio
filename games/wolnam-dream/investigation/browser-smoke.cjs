@@ -18,9 +18,9 @@ const url=pathToFileURL(path.resolve(file)).href
   await page.locator('[data-action=start]').click()
   assert.ok(await page.locator('.starter-beacon').isVisible())
   const actor=page.locator('#player-actor'),spr=page.locator('#player-sprite')
-  await page.keyboard.down('ArrowRight');await page.waitForFunction(()=>document.getElementById('player-sprite').style.getPropertyValue('--pose-image')==='var(--hero-gait)');const pose=await spr.evaluate(e=>e.style.backgroundPosition);await page.waitForFunction(prev=>document.getElementById('player-sprite').style.backgroundPosition!==prev,pose);await page.keyboard.up('ArrowRight')
+  await page.keyboard.down('ArrowRight');await page.waitForFunction(()=>document.getElementById('player-sprite').style.getPropertyValue('--pose-image')==='var(--hero-step-v12)');const pose=await spr.evaluate(e=>e.style.backgroundPosition);await page.waitForFunction(prev=>document.getElementById('player-sprite').style.backgroundPosition!==prev,pose);await page.keyboard.up('ArrowRight')
   const initial=await actor.evaluate(e=>parseFloat(e.style.getPropertyValue('--size')))
-  await page.keyboard.down('ArrowUp');await page.waitForFunction(()=>document.getElementById('player-sprite').style.getPropertyValue('--pose-image')==='var(--hero-gait-depth)');await page.waitForTimeout(1650);await page.keyboard.up('ArrowUp')
+  await page.keyboard.down('ArrowUp');await page.waitForFunction(()=>document.getElementById('player-sprite').style.getPropertyValue('--pose-image')==='var(--hero-step-depth-v12)');await page.waitForTimeout(1650);await page.keyboard.up('ArrowUp')
   await page.waitForFunction(front=>parseFloat(document.getElementById('player-actor').style.getPropertyValue('--size'))<front*.52,initial)
   await page.keyboard.down('ArrowDown');await page.waitForTimeout(1650);await page.keyboard.up('ArrowDown')
   // Read two clues; an encounter is permitted to interrupt movement or appear after a clue.
@@ -47,7 +47,7 @@ const url=pathToFileURL(path.resolve(file)).href
    await target.click({force:true})
    await page.waitForFunction(count=>document.querySelectorAll('button.field-item.mode-wind').length<count,3-n,{timeout:30000})
   }
-  await page.locator('[data-action=event-choice]').last().click()
+  await page.locator('.decision-place.decision-risk').click();await page.waitForFunction(()=>document.getElementById('overlay').open,{timeout:30000})
   await page.locator('[data-action=dialogue-next]').click()
   assert.ok((await page.locator('#dialog-title').textContent()).includes('이상재'))
   await page.locator('[data-action=dialogue-next]').click()
@@ -64,6 +64,6 @@ const url=pathToFileURL(path.resolve(file)).href
   const right=m.locator('[data-action=walk-right]');await right.dispatchEvent('pointerdown',{pointerId:2,button:0});await m.waitForTimeout(500);await right.dispatchEvent('pointerup',{pointerId:2,button:0});const x1=await mobileActor.evaluate(e=>parseFloat(e.style.getPropertyValue('--x')));assert.ok(x1>x0+3);await m.waitForTimeout(200);assert.equal(await mobileActor.evaluate(e=>parseFloat(e.style.getPropertyValue('--x'))),x1)
   assert.ok(await m.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+2),'mobile page must not overflow horizontally')
   await browser.close()
-  console.log('Browser smoke passed: offline launch, first objective, eight-frame walk, depth projection, field chase, risk/recovery, mobile layout')
+  console.log('Browser smoke passed: offline launch, first objective, eight-frame walk, depth projection, field chase, map decision, risk/recovery, mobile layout')
  }finally{await browser.close().catch(()=>{})}
 })().catch(e=>{console.error(e);process.exitCode=1})

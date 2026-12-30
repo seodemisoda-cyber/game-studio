@@ -7,8 +7,11 @@ const cases=JSON.parse(read('cases.ko.json'))
 const events=JSON.parse(read('events.ko.json'))
 const story=JSON.parse(read('story.ko.json'))
 const gait=JSON.parse(read('gait.json'))
-for(const [key,n] of [['side',16],['toward',8],['away',8]]){
-  const c=gait[key];if(!c||c.frames.length!==n||c.width<=0||c.cols!==4||c.rows!==4||new Set(c.frames.map(f=>f.frame)).size!==n||c.frames.some(f=>!Number.isInteger(f.frame)||f.frame<0||f.frame>=16||Math.abs(f.dx)>6||Math.abs(f.dy)>8))throw Error('Invalid gait: '+key)
+if(!Number.isFinite(gait.cycleRatio)||gait.cycleRatio<.22||gait.cycleRatio>.6)throw Error('Invalid gait distance')
+for(const [key,n] of [['side',24],['toward',12],['away',12]]){
+ const c=gait[key];if(!c||c.frames.length!==n||new Set(c.frames.map(f=>f.frame)).size!==n||c.frames.some(f=>{
+  const [x,y,w,h]=f.rect??[];return !Number.isInteger(f.frame)||f.frame<0||f.frame>=24||![x,y,w,h].every(Number.isInteger)||x<0||y<0||w<=0||h<=0||x+w>f.atlasW||y+h>f.atlasH||!Number.isFinite(f.width)||f.width<=0||f.factor<.8||f.factor>1||f.contactX<0||f.contactX>1||f.contactY<0||f.contactY>1||f.t<0||f.t>=1||Math.abs(f.dx)>6||Math.abs(f.dy)>8
+ }))throw Error('Invalid gait: '+key)
 }
 const modes=['wind','blackout','rain','ink','threads']
 if(story.length!==cases.length||story.some((s,i)=>{
@@ -51,10 +54,10 @@ writeFileSync(join(root,'data.js'),data)
 const target=process.argv.find(a=>a.startsWith('--standalone='))?.slice(13)
 if(target){
   const assets={}
-  const names=['bg-01.webp','bg-02.webp','bg-03.webp','bg-04.webp','bg-05.webp','lee-portrait.webp','player-portrait.webp','player-atlas.webp','npc-natural.webp','historical-cast.webp','hero-depth.webp','npc-motion.webp','hero-walk.webp','hero-gait.webp','hero-gait-depth.webp','ui-atlas.webp','score.mp3']
+  const names=['bg-01.webp','bg-02.webp','bg-03.webp','bg-04.webp','bg-05.webp','lee-portrait.webp','player-portrait.webp','player-atlas.webp','npc-natural.webp','historical-cast.webp','hero-depth.webp','npc-motion.webp','hero-step-v12.webp','hero-step-depth-v12.webp','ui-atlas.webp','score.mp3']
   for(const name of names){
     const mime=name.endsWith('.webp')?'image/webp':'audio/mpeg'
-    assets[name]='data:'+mime+';base64,'+readFileSync(join(root,['npc-natural.webp','historical-cast.webp','hero-depth.webp','npc-motion.webp','hero-walk.webp','hero-gait.webp','hero-gait-depth.webp'].includes(name)?'assets':'../web/assets',name)).toString('base64')
+    assets[name]='data:'+mime+';base64,'+readFileSync(join(root,['npc-natural.webp','historical-cast.webp','hero-depth.webp','npc-motion.webp','hero-step-v12.webp','hero-step-depth-v12.webp'].includes(name)?'assets':'../web/assets',name)).toString('base64')
   }
   let html=read('index.html').replace('<link rel="stylesheet" href="style.css">',()=>'<style>\n'+read('style.css')+'\n</style>')
   html=html.replace(/<script src="(\w+\.js)"><\/script>/g,(_,name)=>'<script>\n'+(name==='data.js'?data+'window.WOLNAM_ASSETS = '+encode(assets)+'\n':read(name)).replace(/<\/script/gi,'<\\/script')+'\n</script>')

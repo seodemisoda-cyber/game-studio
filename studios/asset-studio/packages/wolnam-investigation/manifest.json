@@ -2,7 +2,7 @@
   "schema_version": 1,
   "id": "wolnam-investigation",
   "title": "월남의 꿈 기록 탐험의 전용 아트",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "mount": "games/wolnam-dream/investigation/assets",
   "exclusive_mount": true,
   "assets": [
@@ -199,6 +199,62 @@
           "internal-review"
         ],
         "basis": "자체 제작 주인공 원화를 참고한 새 AI 보행 컷. 개별 프레임 실기 검수와 외부 배포 권리 검토가 필요함.",
+        "attribution": "Game Studio · AI 생성 원화"
+      }
+    },
+    {
+      "id": "hero-step-v12",
+      "kind": "image",
+      "path": "hero-step-v12.webp",
+      "bytes": 324346,
+      "sha256": "776a51617fbf0b949088ffaafad8601d898e168c60baed217cddc8c502a06808",
+      "image": {
+        "width": 1536,
+        "height": 1024
+      },
+      "origin": {
+        "method": "derived",
+        "creator": "Game Studio 제작 세션",
+        "description": "6×4 측면 24컷 게임용 WebP. 실제 위치를 프레임별 UV 데이터로 읽음.",
+        "sources": [
+          "master-hero-step-v12"
+        ],
+        "tools": []
+      },
+      "rights": {
+        "status": "review",
+        "uses": [
+          "internal-review"
+        ],
+        "basis": "자체 제작 원화 참고 AI 보행 컷. 독립 UV·접지 정합·하단 반전 활용. 실제 게임 재생 및 외부 배포 권리 검토 필요.",
+        "attribution": "Game Studio · AI 생성 원화"
+      }
+    },
+    {
+      "id": "hero-step-depth-v12",
+      "kind": "image",
+      "path": "hero-step-depth-v12.webp",
+      "bytes": 267224,
+      "sha256": "72ab8a5c4c8ebb798918b474e393e813bc77174e7ec79b837008828d20ca875a",
+      "image": {
+        "width": 1024,
+        "height": 1536
+      },
+      "origin": {
+        "method": "derived",
+        "creator": "Game Studio 제작 세션",
+        "description": "비균일 4열×6행 정면 12·뒷면 12컷 게임용 WebP. 실제 위치를 프레임별 UV 데이터로 읽음.",
+        "sources": [
+          "master-hero-step-depth-v12"
+        ],
+        "tools": []
+      },
+      "rights": {
+        "status": "review",
+        "uses": [
+          "internal-review"
+        ],
+        "basis": "자체 제작 원화 참고 AI 보행 컷. 독립 UV·접지 정합·하단 반전 활용. 실제 게임 재생 및 외부 배포 권리 검토 필요.",
         "attribution": "Game Studio · AI 생성 원화"
       }
     }

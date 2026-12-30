@@ -1,0 +1,250 @@
+{
+  "schema_version": 1,
+  "id": "wolnam-step-side-v12",
+  "package": "wolnam-investigation",
+  "asset": "hero-step-v12",
+  "fps": 24,
+  "loop": true,
+  "frames": [
+    {
+      "x": 61,
+      "y": 10,
+      "w": 200,
+      "h": 242,
+      "pivot_x": 100,
+      "pivot_y": 238,
+      "ticks": 1,
+      "label": "side-00"
+    },
+    {
+      "x": 313,
+      "y": 265,
+      "w": 196,
+      "h": 239,
+      "pivot_x": 98,
+      "pivot_y": 235,
+      "ticks": 1,
+      "label": "side-07"
+    },
+    {
+      "x": 559,
+      "y": 265,
+      "w": 198,
+      "h": 240,
+      "pivot_x": 99,
+      "pivot_y": 236,
+      "ticks": 1,
+      "label": "side-08"
+    },
+    {
+      "x": 802,
+      "y": 265,
+      "w": 198,
+      "h": 240,
+      "pivot_x": 99,
+      "pivot_y": 236,
+      "ticks": 1,
+      "label": "side-09"
+    },
+    {
+      "x": 310,
+      "y": 10,
+      "w": 200,
+      "h": 242,
+      "pivot_x": 100,
+      "pivot_y": 238,
+      "ticks": 1,
+      "label": "side-01"
+    },
+    {
+      "x": 1044,
+      "y": 265,
+      "w": 198,
+      "h": 241,
+      "pivot_x": 99,
+      "pivot_y": 237,
+      "ticks": 1,
+      "label": "side-10"
+    },
+    {
+      "x": 556,
+      "y": 10,
+      "w": 200,
+      "h": 242,
+      "pivot_x": 100,
+      "pivot_y": 238,
+      "ticks": 1,
+      "label": "side-02"
+    },
+    {
+      "x": 801,
+      "y": 11,
+      "w": 198,
+      "h": 241,
+      "pivot_x": 99,
+      "pivot_y": 237,
+      "ticks": 1,
+      "label": "side-03"
+    },
+    {
+      "x": 1049,
+      "y": 11,
+      "w": 198,
+      "h": 241,
+      "pivot_x": 99,
+      "pivot_y": 237,
+      "ticks": 1,
+      "label": "side-04"
+    },
+    {
+      "x": 64,
+      "y": 265,
+      "w": 200,
+      "h": 242,
+      "pivot_x": 100,
+      "pivot_y": 238,
+      "ticks": 1,
+      "label": "side-06"
+    },
+    {
+      "x": 1283,
+      "y": 11,
+      "w": 198,
+      "h": 241,
+      "pivot_x": 99,
+      "pivot_y": 237,
+      "ticks": 1,
+      "label": "side-05"
+    },
+    {
+      "x": 1043,
+      "y": 521,
+      "w": 198,
+      "h": 240,
+      "pivot_x": 99,
+      "pivot_y": 236,
+      "ticks": 1,
+      "label": "side-16"
+    },
+    {
+      "x": 63,
+      "y": 774,
+      "w": 198,
+      "h": 240,
+      "pivot_x": 99,
+      "pivot_y": 236,
+      "ticks": 1,
+      "label": "side-18"
+    },
+    {
+      "x": 1280,
+      "y": 774,
+      "w": 198,
+      "h": 241,
+      "pivot_x": 99,
+      "pivot_y": 237,
+      "ticks": 1,
+      "label": "side-23"
+    },
+    {
+      "x": 1038,
+      "y": 774,
+      "w": 198,
+      "h": 241,
+      "pivot_x": 99,
+      "pivot_y": 237,
+      "ticks": 1,
+      "label": "side-22"
+    },
+    {
+      "x": 65,
+      "y": 521,
+      "w": 198,
+      "h": 241,
+      "pivot_x": 99,
+      "pivot_y": 237,
+      "ticks": 1,
+      "label": "side-12"
+    },
+    {
+      "x": 311,
+      "y": 521,
+      "w": 198,
+      "h": 241,
+      "pivot_x": 99,
+      "pivot_y": 237,
+      "ticks": 1,
+      "label": "side-13"
+    },
+    {
+      "x": 306,
+      "y": 775,
+      "w": 198,
+      "h": 240,
+      "pivot_x": 99,
+      "pivot_y": 236,
+      "ticks": 1,
+      "label": "side-19"
+    },
+    {
+      "x": 1285,
+      "y": 265,
+      "w": 200,
+      "h": 242,
+      "pivot_x": 100,
+      "pivot_y": 238,
+      "ticks": 1,
+      "label": "side-11"
+    },
+    {
+      "x": 555,
+      "y": 521,
+      "w": 198,
+      "h": 241,
+      "pivot_x": 99,
+      "pivot_y": 237,
+      "ticks": 1,
+      "label": "side-14"
+    },
+    {
+      "x": 552,
+      "y": 774,
+      "w": 198,
+      "h": 241,
+      "pivot_x": 99,
+      "pivot_y": 237,
+      "ticks": 1,
+      "label": "side-20"
+    },
+    {
+      "x": 800,
+      "y": 521,
+      "w": 198,
+      "h": 241,
+      "pivot_x": 99,
+      "pivot_y": 237,
+      "ticks": 1,
+      "label": "side-15"
+    },
+    {
+      "x": 799,
+      "y": 774,
+      "w": 198,
+      "h": 241,
+      "pivot_x": 99,
+      "pivot_y": 237,
+      "ticks": 1,
+      "label": "side-21"
+    },
+    {
+      "x": 1285,
+      "y": 521,
+      "w": 198,
+      "h": 241,
+      "pivot_x": 99,
+      "pivot_y": 237,
+      "ticks": 1,
+      "label": "side-17"
+    }
+  ]
+}

@@ -12,7 +12,8 @@
         "games/wolnam-dream/investigation/field-test.mjs",
         "games/wolnam-dream/investigation/browser-smoke.cjs",
         "games/wolnam-dream/investigation/actor-test.mjs",
-        "games/wolnam-dream/investigation/continuity-test.mjs"
+        "games/wolnam-dream/investigation/continuity-test.mjs",
+        "games/wolnam-dream/investigation/decision-test.mjs"
       ]
     },
     {
@@ -67,7 +68,11 @@
         "games/wolnam-dream/investigation/gait.json",
         "studios/asset-studio/clips/wolnam-gait-side-v11.json",
         "studios/asset-studio/clips/wolnam-gait-toward-v11.json",
-        "studios/asset-studio/clips/wolnam-gait-away-v11.json"
+        "studios/asset-studio/clips/wolnam-gait-away-v11.json",
+        "games/wolnam-dream/investigation/calibrate-gait.cjs",
+        "studios/asset-studio/clips/wolnam-step-side-v12.json",
+        "studios/asset-studio/clips/wolnam-step-toward-v12.json",
+        "studios/asset-studio/clips/wolnam-step-away-v12.json"
       ]
     },
     {

@@ -85,11 +85,11 @@ if(single){
  const html=fs.readFileSync(single,'utf8')
  assert.ok(!/<script src=|<link rel="stylesheet"/.test(html),'standalone may not rely on external game code or styles')
  const scripts=[...html.matchAll(/<script>([\s\S]*?)<\/script>/g)]
- assert.equal(scripts.length,9)
+ assert.equal(scripts.length,10)
  for(const script of scripts)vm.runInContext(script[1],sandbox)
- assert.equal(Object.keys(sandbox.WOLNAM_ASSETS).length,17)
- console.log('Standalone: all 9 scripts and 17 game assets loaded from single file')
-}else for(const file of ['data.js','logic.js','movement.js','gait.js','actors.js','events.js','field.js','continuity.js','game.js'])vm.runInContext(fs.readFileSync(file,'utf8'),sandbox)
+ assert.equal(Object.keys(sandbox.WOLNAM_ASSETS).length,16)
+ console.log('Standalone: all 10 scripts and 16 game assets loaded from single file')
+}else for(const file of ['data.js','logic.js','movement.js','gait.js','actors.js','events.js','field.js','continuity.js','decision.js','game.js'])vm.runInContext(fs.readFileSync(file,'utf8'),sandbox)
 const click=(action,fields={})=>doc.events.click({target:{closest:()=>({dataset:{action,...fields},disabled:false})}})
 const advanceFrames=(num=1)=>{for(let i=0;i<num;i++){const f=raf;time+=1000/60;f(time)}}
 const until=pred=>{for(let i=0;i<1200&&!pred();i++)advanceFrames();assert.ok(pred(),'interaction timed out')}
@@ -164,10 +164,34 @@ function runField(i,{defer=false,skip=false,risk=false}={}){
      assert.deepEqual(getSave().fieldTasks[i].items,[item])
    }
  }
- until(()=>els.overlay.open)
- assert.ok(els['dialog-inner'].innerHTML.includes('3/3'))
- click('event-choice',{id:eventData[i].choices[risk?3:i%3].id})
+ const selected=eventData[i].choices[risk?3:i%3].id
+ if(i===0){
+   assert.equal(els.overlay.open,false,'completion must not interrupt exploration with a modal')
+   assert.equal(getSave().events.chapters[i].phase,'pending')
+   assert.equal((els.app.innerHTML.match(/class="decision-place /g)||[]).length,4)
+   // A plain-language list is available and dismissible without deciding.
+   click('route-list');assert.ok(els['dialog-inner'].innerHTML.includes('3/3'))
+   click('close');assert.equal(getSave().events.chapters[i].phase,'pending');assert.equal(els.overlay.open,false)
+   // Deferring and resuming a completed chase preserves the locations.
+   click('field-pause');assert.equal(getSave().events.chapters[i].phase,'deferred')
+   assert.ok(!els.app.innerHTML.includes('class="decision-place '))
+   click('event-resume');assert.equal(els.overlay.open,false)
+   assert.ok(els.app.innerHTML.includes('class="decision-place '))
+   const locations=sandbox.WolnamDecision.targets(eventData[i],story[i].depth)
+   const target=locations.find(t=>t.id===selected)
+   // Walking to a destination is a deliberate action. Standing on the spot
+   // or dismissing the list cannot choose an outcome automatically.
+   click('inspect',{index:String(first+target.item)})
+   until(()=>els.overlay.open)
+   assert.ok(Math.abs(parseFloat(els['player-actor'].style['--x'])-target.x)<=8.01)
+   assert.ok(Math.abs(parseFloat(els['player-actor'].style['--bottom'])-raw[i].floor-target.depth)<=3.01)
+ }else{
+   until(()=>els.overlay.open)
+   assert.ok(els['dialog-inner'].innerHTML.includes('3/3'))
+   click('event-choice',{id:selected})
+ }
  assert.equal(getSave().events.chapters[i].phase,'resolved')
+ assert.equal(getSave().events.chapters[i].choice,selected)
  assert.ok(els['dialog-inner'].innerHTML.includes(story[i].person))
  click('dialogue-next');assert.ok(els['dialog-inner'].innerHTML.includes('이상재'));assert.ok(els['dialog-inner'].innerHTML.includes(risk?'아직 늦지 않았단다':story[i].bridge));click('dialogue-next')
  assert.equal(els.overlay.open,false)
@@ -209,10 +233,10 @@ const z=()=>parseFloat(els['player-actor'].style['--bottom'])-raw[0].floor
 const size=()=>parseFloat(els['player-actor'].style['--size'])
 const layer=()=>Number(els['player-actor'].style['--layer'])
 assert.equal(x(),raw[0].hero)
-key('keydown','ArrowRight');advanceFrames(8);const walkPose=els['player-sprite'].style.backgroundPosition;assert.equal(els['player-sprite'].style['--pose-image'],'var(--hero-gait)');advanceFrames(15);assert.notEqual(els['player-sprite'].style.backgroundPosition,walkPose);advanceFrames(22);key('keyup','ArrowRight');assert.ok(x()>raw[0].hero+10)
+key('keydown','ArrowRight');advanceFrames(8);const walkPose=els['player-sprite'].style.backgroundPosition;assert.equal(els['player-sprite'].style['--pose-image'],'var(--hero-step-v12)');advanceFrames(15);assert.notEqual(els['player-sprite'].style.backgroundPosition,walkPose);advanceFrames(22);key('keyup','ArrowRight');assert.ok(x()>raw[0].hero+10)
 key('keydown','ArrowLeft');advanceFrames(15);key('keyup','ArrowLeft')
 const front=size(),frontLayer=layer()
-key('keydown','ArrowUp');advanceFrames(15);assert.equal(els['player-sprite'].style['--pose-image'],'var(--hero-gait-depth)');advanceFrames(105);key('keyup','ArrowUp');assert.ok(z()>9.9);assert.ok(size()<front*.52);assert.ok(layer()<frontLayer);assert.equal(els['player-sprite'].style['--pose-image'],'var(--hero-depth)')
+key('keydown','ArrowUp');advanceFrames(15);assert.equal(els['player-sprite'].style['--pose-image'],'var(--hero-step-depth-v12)');advanceFrames(105);key('keyup','ArrowUp');assert.ok(z()>9.9);assert.ok(size()<front*.52);assert.ok(layer()<frontLayer);assert.equal(els['player-sprite'].style['--pose-image'],'var(--hero-depth)')
 key('keydown','ArrowDown');advanceFrames(120);key('keyup','ArrowDown');assert.ok(z()<.1);assert.ok(Math.abs(size()-front)<.01);assert.equal(els['player-sprite'].style['--pose-image'],'var(--hero-depth)')
 const beforeHold=x();const btn={dataset:{action:'walk-right'},disabled:false};doc.events.pointerdown({target:{closest:()=>btn},button:0,pointerId:1,timeStamp:time});advanceFrames(30);doc.events.pointerup({pointerId:1,timeStamp:time,type:'pointerup'});const afterHold=x();assert.ok(afterHold>beforeHold+5);advanceFrames(15);assert.equal(x(),afterHold);doc.events.click({target:{closest:()=>btn},timeStamp:time});advanceFrames(20);assert.equal(x(),afterHold)
 click('inspect',{index:'0'});until(()=>els.overlay.open)
@@ -283,3 +307,4 @@ console.log('Controller passed: 5 cast conversations, five distinct missions, 15
 await import('./actor-test.mjs')
 await import('./continuity-test.mjs')
 await import('./field-test.mjs') // Existing CI runs this entry point.
+await import('./decision-test.mjs')
