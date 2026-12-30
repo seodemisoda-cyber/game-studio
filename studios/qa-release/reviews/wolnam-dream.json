@@ -10,7 +10,8 @@
       "evidence": [
         "games/wolnam-dream/investigation/test.mjs",
         "games/wolnam-dream/investigation/field-test.mjs",
-        "games/wolnam-dream/investigation/browser-smoke.cjs"
+        "games/wolnam-dream/investigation/browser-smoke.cjs",
+        "games/wolnam-dream/investigation/actor-test.mjs"
       ]
     },
     {
@@ -18,7 +19,9 @@
       "owner": "엔지니어링",
       "status": "pending",
       "criterion": "목표 기기와 브라우저를 기록하고 장면 전환·걷기 중 프레임 간격과 입력 지연을 측정한다.",
-      "evidence": []
+      "evidence": [
+        "games/wolnam-dream/investigation/actor-test.mjs"
+      ]
     },
     {
       "id": "accessibility",
@@ -27,7 +30,8 @@
       "criterion": "키보드만으로 전체 진행, 포커스 순서, 작은 화면의 터치 범위와 한국어 가독성을 확인한다.",
       "evidence": [
         "games/wolnam-dream/investigation/field-test.mjs",
-        "games/wolnam-dream/investigation/browser-smoke.cjs"
+        "games/wolnam-dream/investigation/browser-smoke.cjs",
+        "games/wolnam-dream/investigation/actor-test.mjs"
       ]
     },
     {
@@ -54,7 +58,8 @@
       "status": "pending",
       "criterion": "실제 표시 크기에서 실루엣, 시대 표현, 발 접지, UI 대비와 잘림을 확인한다.",
       "evidence": [
-        "games/wolnam-dream/assets/art/ART_DIRECTION.md"
+        "games/wolnam-dream/assets/art/ART_DIRECTION.md",
+        "games/wolnam-dream/investigation/actor-test.mjs"
       ]
     },
     {

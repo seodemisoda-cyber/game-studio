@@ -73,7 +73,7 @@ class Element{
  showModal(){this.open=true}close(){this.open=false}
  querySelector(){return {focus(){}}}
 }
-const els=Object.fromEntries(['app','overlay','dialog-inner','player-actor','player-sprite','walk-status','interact','world-scene','rush-meter','scan-meter','field-feedback','field-directive',...Array.from({length:12},(_,i)=>'spot-'+i)].map(id=>[id,new Element()]))
+const els=Object.fromEntries(['app','overlay','dialog-inner','player-actor','player-sprite','walk-status','interact','world-scene','rush-meter','scan-meter','field-feedback','field-directive','arrival-caption',...Array.from({length:12},(_,i)=>'resident-sprite-'+i),...Array.from({length:12},(_,i)=>'greeting-'+i),...Array.from({length:12},(_,i)=>'spot-'+i)].map(id=>[id,new Element()]))
 let storage={}
 const doc={querySelector:()=>new Element(),getElementById:id=>els[id],documentElement:new Element(),hidden:false,events:{},addEventListener(name,fn){this.events[name]=fn}}
 class Audio{play(){return Promise.resolve()}pause(){}}
@@ -85,11 +85,11 @@ if(single){
  const html=fs.readFileSync(single,'utf8')
  assert.ok(!/<script src=|<link rel="stylesheet"/.test(html),'standalone may not rely on external game code or styles')
  const scripts=[...html.matchAll(/<script>([\s\S]*?)<\/script>/g)]
- assert.equal(scripts.length,6)
+ assert.equal(scripts.length,7)
  for(const script of scripts)vm.runInContext(script[1],sandbox)
- assert.equal(Object.keys(sandbox.WOLNAM_ASSETS).length,12)
- console.log('Standalone: all 6 scripts and 12 game assets loaded from single file')
-}else for(const file of ['data.js','logic.js','movement.js','events.js','field.js','game.js'])vm.runInContext(fs.readFileSync(file,'utf8'),sandbox)
+ assert.equal(Object.keys(sandbox.WOLNAM_ASSETS).length,14)
+ console.log('Standalone: all 7 scripts and 14 game assets loaded from single file')
+}else for(const file of ['data.js','logic.js','movement.js','actors.js','events.js','field.js','game.js'])vm.runInContext(fs.readFileSync(file,'utf8'),sandbox)
 const click=(action,fields={})=>doc.events.click({target:{closest:()=>({dataset:{action,...fields},disabled:false})}})
 const advanceFrames=(num=1)=>{for(let i=0;i<num;i++){const f=raf;time+=1000/60;f(time)}}
 const until=pred=>{for(let i=0;i<1200&&!pred();i++)advanceFrames();assert.ok(pred(),'interaction timed out')}
@@ -168,7 +168,8 @@ function runField(i,{defer=false,skip=false}={}){
  assert.ok(els['dialog-inner'].innerHTML.includes('3/3'))
  click('event-choice',{id:eventData[i].choices[i%3].id})
  assert.equal(getSave().events.chapters[i].phase,'resolved')
- click('close')
+ assert.ok(els['dialog-inner'].innerHTML.includes(story[i].person))
+ click('dialogue-next');assert.ok(els['dialog-inner'].innerHTML.includes('이상재'));assert.ok(els['dialog-inner'].innerHTML.includes(story[i].bridge));click('dialogue-next')
  assert.equal(els.overlay.open,false)
 }
 function collectAll(i,skip=false){
@@ -196,8 +197,9 @@ assert.equal(x(),raw[0].hero)
 key('keydown','ArrowRight');advanceFrames(45);key('keyup','ArrowRight');assert.ok(x()>raw[0].hero+10)
 key('keydown','ArrowLeft');advanceFrames(15);key('keyup','ArrowLeft')
 const front=size(),frontLayer=layer()
-key('keydown','ArrowUp');advanceFrames(120);key('keyup','ArrowUp');assert.ok(z()>9.9);assert.ok(size()<front*.61);assert.ok(layer()<frontLayer)
-key('keydown','ArrowDown');advanceFrames(120);key('keyup','ArrowDown');assert.ok(z()<.1);assert.ok(Math.abs(size()-front)<.01)
+key('keydown','ArrowUp');advanceFrames(120);key('keyup','ArrowUp');assert.ok(z()>9.9);assert.ok(size()<front*.61);assert.ok(layer()<frontLayer);assert.equal(els['player-sprite'].style['--pose-image'],'var(--hero-depth)')
+key('keydown','ArrowDown');advanceFrames(120);key('keyup','ArrowDown');assert.ok(z()<.1);assert.ok(Math.abs(size()-front)<.01);assert.equal(els['player-sprite'].style['--pose-image'],'var(--hero-depth)')
+const beforeHold=x();const btn={dataset:{action:'walk-right'},disabled:false};doc.events.pointerdown({target:{closest:()=>btn},button:0,pointerId:1,timeStamp:time});advanceFrames(30);doc.events.pointerup({pointerId:1,timeStamp:time,type:'pointerup'});const afterHold=x();assert.ok(afterHold>beforeHold+5);advanceFrames(15);assert.equal(x(),afterHold);doc.events.click({target:{closest:()=>btn},timeStamp:time});advanceFrames(20);assert.equal(x(),afterHold)
 click('inspect',{index:'0'});until(()=>els.overlay.open)
 assert.ok(els['dialog-inner'].innerHTML.includes(story[0].person));assert.ok(conversationVisible())
 const frozen=x();key('keydown','ArrowRight');advanceFrames(20);assert.equal(x(),frozen);click('close')
@@ -230,4 +232,5 @@ assert.ok(els.app.innerHTML.includes('아직 어두운 기록실'));assert.equal
 click('home');click('continue');assert.ok(els.app.innerHTML.includes('아직 어두운 기록실'))
 console.log('Controller passed: 5 cast conversations, five distinct missions, 15 objectives (incl. pickup/delivery, ordered lamps, scan interruption, relay, dynamic chase), pause/resume with partial progress, perspective projection and sorting, keyboard/click, two endings, journal, save/resume')
 
+await import('./actor-test.mjs')
 await import('./field-test.mjs') // Existing CI runs this entry point.

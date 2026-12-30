@@ -8,7 +8,11 @@ const events=JSON.parse(read('events.ko.json'))
 const story=JSON.parse(read('story.ko.json'))
 const modes=['wind','blackout','rain','ink','threads']
 if(story.length!==cases.length||story.some((s,i)=>{
-  const f=s.field
+  const f=s.field, residents=cases[i].ambient
+  if(!s.arrival||!s.bridge||s.greetings?.length!==residents.length||s.after?.length!==residents.length||
+     s.greetings.some(x=>!x)||s.after.some(x=>!x)||!Array.isArray(s.patrols)||s.patrols.length>1||
+     s.patrols.some(p=>!residents[p.resident]||p.min<6||p.max>94||p.min>=p.max||
+        residents[p.resident].x<p.min||residents[p.resident].x>p.max||p.speed<=0||!['rural','scholar'].includes(p.type)||![-1,1].includes(p.direction)))return true
   return s.id!==cases[i].id||s.dialogues.length!==3||s.depth<8||f.mode!==modes[i]||
     f.positions.length!==3||f.positions.some(([x,z])=>x<6||x>94||z<0||z>1)||
     f.pace<=0||!f.instruction||f.labels.length!==3||
@@ -42,10 +46,10 @@ writeFileSync(join(root,'data.js'),data)
 const target=process.argv.find(a=>a.startsWith('--standalone='))?.slice(13)
 if(target){
   const assets={}
-  const names=['bg-01.webp','bg-02.webp','bg-03.webp','bg-04.webp','bg-05.webp','lee-portrait.webp','player-portrait.webp','player-atlas.webp','npc-natural.webp','historical-cast.webp','ui-atlas.webp','score.mp3']
+  const names=['bg-01.webp','bg-02.webp','bg-03.webp','bg-04.webp','bg-05.webp','lee-portrait.webp','player-portrait.webp','player-atlas.webp','npc-natural.webp','historical-cast.webp','hero-depth.webp','npc-motion.webp','ui-atlas.webp','score.mp3']
   for(const name of names){
     const mime=name.endsWith('.webp')?'image/webp':'audio/mpeg'
-    assets[name]='data:'+mime+';base64,'+readFileSync(join(root,['npc-natural.webp','historical-cast.webp'].includes(name)?'assets':'../web/assets',name)).toString('base64')
+    assets[name]='data:'+mime+';base64,'+readFileSync(join(root,['npc-natural.webp','historical-cast.webp','hero-depth.webp','npc-motion.webp'].includes(name)?'assets':'../web/assets',name)).toString('base64')
   }
   let html=read('index.html').replace('<link rel="stylesheet" href="style.css">',()=>'<style>\n'+read('style.css')+'\n</style>')
   html=html.replace(/<script src="(\w+\.js)"><\/script>/g,(_,name)=>'<script>\n'+(name==='data.js'?data+'window.WOLNAM_ASSETS = '+encode(assets)+'\n':read(name)).replace(/<\/script/gi,'<\\/script')+'\n</script>')

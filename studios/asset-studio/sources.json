@@ -917,6 +917,52 @@
         "basis": "게임 개발용으로 생성된 재해석 초상. 실제 사진과 동일하지 않으며 외부 배포 권리 및 역사 감수는 검토가 필요함.",
         "attribution": "Game Studio · AI 생성 원화"
       }
+    },
+    {
+      "id": "master-hero-depth",
+      "origin": "generated_images/exec-8a39f38d-02c5-445e-953d-466f5511debd.png",
+      "creator": "Game Studio 제작 세션",
+      "production_history": "4×3 정면·뒷면 보행, 정지, 손 뻗기·기록 들기 생성. 선택 원본 PNG와 배경 합성 확인 후 WebP로 변환.",
+      "inputs": [
+        "master-player-atlas"
+      ],
+      "bytes": 1027600,
+      "sha256": "ef525872630f87ca1a4990f5cbb040deb34b53f0600332b019f635f44ba95fd8",
+      "image": {
+        "width": 1448,
+        "height": 1086
+      },
+      "rights": {
+        "status": "review",
+        "uses": [
+          "internal-review"
+        ],
+        "basis": "기존 자체 제작 원화를 참고하여 생성한 게임 개발용 애니메이션 아틀라스. 외부 배포 권리 검토가 남아 있음.",
+        "attribution": "Game Studio · AI 생성 원화"
+      }
+    },
+    {
+      "id": "master-npc-motion",
+      "origin": "generated_images/exec-e920d0bd-a2fb-4885-9193-3601494875ea.png",
+      "creator": "Game Studio 제작 세션",
+      "production_history": "4×3 행인과 청년의 측면 4프레임 보행·정지·인사 아틀라스 생성. 선택 원본 PNG와 배경 합성 확인 후 WebP로 변환.",
+      "inputs": [
+        "master-npc-natural"
+      ],
+      "bytes": 1281100,
+      "sha256": "45374a923ce3286397cac02a5f8d2a832bd1dcf1b1f62bcf9d7a6ae650b48bd6",
+      "image": {
+        "width": 1254,
+        "height": 1254
+      },
+      "rights": {
+        "status": "review",
+        "uses": [
+          "internal-review"
+        ],
+        "basis": "기존 자체 제작 원화를 참고하여 생성한 게임 개발용 애니메이션 아틀라스. 외부 배포 권리 검토가 남아 있음.",
+        "attribution": "Game Studio · AI 생성 원화"
+      }
     }
   ]
 }

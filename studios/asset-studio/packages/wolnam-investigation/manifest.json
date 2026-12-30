@@ -2,7 +2,7 @@
   "schema_version": 1,
   "id": "wolnam-investigation",
   "title": "월남의 꿈 기록 탐험의 전용 아트",
-  "version": "0.7.0",
+  "version": "0.9.0",
   "mount": "games/wolnam-dream/investigation/assets",
   "exclusive_mount": true,
   "assets": [
@@ -59,6 +59,62 @@
           "internal-review"
         ],
         "basis": "게임 개발용으로 생성된 재해석 초상. 실제 사진과 동일하지 않으며 외부 배포 권리 및 역사 감수는 검토가 필요함.",
+        "attribution": "Game Studio · AI 생성 원화"
+      }
+    },
+    {
+      "id": "hero-depth",
+      "kind": "image",
+      "path": "hero-depth.webp",
+      "bytes": 292638,
+      "sha256": "5aa387a48d6664c44c35aab55f901b4a021cd4a345d47ee3d9b52096f558e815",
+      "image": {
+        "width": 1448,
+        "height": 1086
+      },
+      "origin": {
+        "method": "derived",
+        "creator": "Game Studio 제작 세션",
+        "description": "4×3 정면·뒷면 보행, 정지, 손 뻗기·기록 들기 게임용 WebP 변환",
+        "sources": [
+          "master-hero-depth"
+        ],
+        "tools": []
+      },
+      "rights": {
+        "status": "review",
+        "uses": [
+          "internal-review"
+        ],
+        "basis": "기존 자체 제작 원화를 참고하여 생성한 게임 개발용 애니메이션 아틀라스. 외부 배포 권리 검토가 남아 있음.",
+        "attribution": "Game Studio · AI 생성 원화"
+      }
+    },
+    {
+      "id": "npc-motion",
+      "kind": "image",
+      "path": "npc-motion.webp",
+      "bytes": 319988,
+      "sha256": "331f5a0454144aca78f3386f25be1dbe8c13112d1ad4afcf128552b557202fe1",
+      "image": {
+        "width": 1254,
+        "height": 1254
+      },
+      "origin": {
+        "method": "derived",
+        "creator": "Game Studio 제작 세션",
+        "description": "4×3 행인과 청년의 측면 4프레임 보행·정지·인사 아틀라스 게임용 WebP 변환",
+        "sources": [
+          "master-npc-motion"
+        ],
+        "tools": []
+      },
+      "rights": {
+        "status": "review",
+        "uses": [
+          "internal-review"
+        ],
+        "basis": "기존 자체 제작 원화를 참고하여 생성한 게임 개발용 애니메이션 아틀라스. 외부 배포 권리 검토가 남아 있음.",
         "attribution": "Game Studio · AI 생성 원화"
       }
     }

@@ -1,9 +1,9 @@
 (() => {
   'use strict'
   const {cases,chapters,sources,epilogue,endings,readingGuide,events,story}=window.WOLNAM_ARCHIVE
-  const L=window.WolnamLogic, W=window.WolnamWalk, E=window.WolnamEvents, F=window.WolnamField
+  const L=window.WolnamLogic, W=window.WolnamWalk, E=window.WolnamEvents, F=window.WolnamField, A=window.WolnamActors
   const app=document.getElementById('app'),dialog=document.getElementById('overlay'),inner=document.getElementById('dialog-inner')
-  const ASSET=name=>window.WOLNAM_ASSETS?.[name]||(['npc-natural.webp','historical-cast.webp'].includes(name)?'assets/':'../web/assets/')+name
+  const ASSET=name=>window.WOLNAM_ASSETS?.[name]||(['npc-natural.webp','historical-cast.webp','hero-depth.webp','npc-motion.webp'].includes(name)?'assets/':'../web/assets/')+name
   const esc=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))
   const icon=(name)=>{
     const paths={lamp:'<path d="M9 3h6l2 3H7zM6 7h12l-2 12H8zM7 21h10M12 10c-4 4-3 6 0 6s4-2 0-6Z"/>',
@@ -22,6 +22,7 @@
   const storageKey='wolnam-archive.v1'
   let state,screen='menu',currentDialog='',selection=null,activeSlot=0,lastEval=null,readEvidence=null,storageOK=true
   let musicEnabled=true,conversation=null,fieldFeedback=null,finishDelay=null
+  let heroAction=null,arrivalLeft=0,lastFootstep=0
   const reducedMotion=window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches??false
   const audio=new Audio(ASSET('score.mp3'));audio.preload='none';audio.loop=true;audio.volume=.25
   try{const raw=JSON.parse(localStorage.getItem(storageKey));if(L.validate(cases,raw))state=raw;musicEnabled=localStorage.getItem('wolnam-archive.music')!=='off'}catch{}
@@ -36,11 +37,14 @@
   upgradeState()
   let selectionCase=-1
   let motion=W.create(cases[state.index].hero,story[state.index].depth),motionCase=state.index
-  const held=new Set()
-  let lastTick=null,lastRenderedChapter=-1
-  const axis=()=>Number(held.has('arrowright')||held.has('d'))-Number(held.has('arrowleft')||held.has('a'))
-  const depthAxis=()=>Number(held.has('arrowup')||held.has('w'))-Number(held.has('arrowdown')||held.has('s'))
+  const held=new Set(),pointerHeld=new Map()
+  let suppressWalkClick=-1,lastTick=null,lastRenderedChapter=-1
+  const pressed=(k,alt)=>held.has(k)||held.has(alt)||[...pointerHeld.values()].some(p=>p.key===k)
+  const axis=()=>Number(pressed('arrowright','d'))-Number(pressed('arrowleft','a'))
+  const depthAxis=()=>Number(pressed('arrowup','w'))-Number(pressed('arrowdown','s'))
+  const releaseInputs=()=>{held.clear();pointerHeld.clear()}
   const allTargets=cases.map((c,i)=>[...c.evidence.map((e,j)=>({...e,name:j===0?story[i].person:j===2?'이상재 선생':e.name,depth:e.kind==='object'?story[i].depth-1:W.clampDepth(e.bottom-c.floor,story[i].depth),cast:j===0?i:j===2?story[i].leeFrame:null})),...c.ambient.map(a=>({...a,kind:'resident',depth:W.clampDepth(a.bottom-c.floor,story[i].depth)}))])
+  let residents=A.create(cases[state.index],story[state.index]),castFlips=[1,1,1]
   const eventSites=story.map(s=>({x:64,depth:s.depth*.48}))
   const field=()=>state.fieldTasks[state.index]
   const currentStory=()=>story[state.index]
@@ -55,21 +59,48 @@
     if(fieldActive()){const n=W.nearest(motion,list.slice(fieldOffset()));if(n>=0)return n+fieldOffset()}
     return W.nearest(motion,list)
   }
-  const targets=()=>[...allTargets[state.index],...(eventPhase()==='deferred'?[{...eventSites[state.index],kind:'event',name:events[state.index].title}]:fieldActive()?fieldTargets():[])]
+  const localTargets=()=>allTargets[state.index].map((e,i)=>e.kind==='resident'?{...e,x:residents[i-current().evidence.length].x,depth:residents[i-current().evidence.length].depth}:e)
+  const targets=()=>[...localTargets(),...(eventPhase()==='deferred'?[{...eventSites[state.index],kind:'event',name:events[state.index].title}]:fieldActive()?fieldTargets():[])]
   const visitCount=()=>state.sideVisited[state.index].length
   const eventPhase=()=>state.events.chapters[state.index].phase
-  function halt(){held.clear();W.stop(motion);updateMotion()}
-  function resetMotion(){motionCase=state.index;motion=W.create(current().hero,currentStory().depth);held.clear();fieldFeedback=null;finishDelay=null}
-  function moveTo(x,depth=motion.depth){if(screen==='play'&&!dialog.open){held.clear();W.go(motion,x,depth)}}
+  function halt(){releaseInputs();W.stop(motion);updateMotion()}
+  function resetMotion(){motionCase=state.index;motion=W.create(current().hero,currentStory().depth);residents=A.create(current(),currentStory());castFlips=[1,1,1];releaseInputs();fieldFeedback=null;finishDelay=null;heroAction=null;arrivalLeft=0;lastFootstep=0}
+  function moveTo(x,depth=motion.depth){if(screen==='play'&&!dialog.open){releaseInputs();heroAction=null;W.go(motion,x,depth)}}
   function approach(i){
     if(screen!=='play'||dialog.open||!targets()[i]||targets()[i].inactive)return
-    held.clear()
+    releaseInputs();heroAction=null
     if(W.approach(motion,targets(),i)){updateMotion();inspect(i)}
   }
   function talk(){
     if(screen!=='play'||dialog.open)return
     const i=nearIndex()
     if(i>=0)approach(i)
+  }
+  function applyPose(actor,spr,pose){
+    if(!actor||!spr)return
+    const pos=A.position(pose)
+    actor.style.setProperty('--facing',pose.flip)
+    actor.style.setProperty('--actor-width',A.width(pose.atlas))
+    spr.style.setProperty('--pose-image','var(--'+pose.atlas+')')
+    spr.style.setProperty('--pose-grid',(pose.cols*100)+'% '+(pose.rows*100)+'%')
+    spr.style.backgroundPosition=pos.x+'% '+pos.y+'%'
+  }
+  function updateResidents(){
+    for(const r of residents){
+      const el=document.getElementById('spot-'+r.index),spr=document.getElementById('resident-sprite-'+r.index)
+      if(!el||!spr)continue
+      el.style.setProperty('--x',r.x.toFixed(2)+'%')
+      applyPose(el,spr,A.residentPose(r,reducedMotion))
+      el.classList.toggle('walking',r.moving)
+      el.classList.toggle('greeting',r.greet>0&&r.near&&!fieldActive())
+      const bubble=document.getElementById('greeting-'+r.index)
+      if(bubble){const text=currentStory().greetings[r.index-current().evidence.length];if(bubble.textContent!==text)bubble.textContent=text}
+    }
+    for(const i of [0,2]){
+      const e=allTargets[state.index][i]
+      castFlips[i]=A.castFlip(e.cast,e.x,motion.x,castFlips[i],W.isNear(motion,e))
+      document.getElementById('spot-'+i)?.style.setProperty('--cast-flip',castFlips[i])
+    }
   }
   function updateMotion(){
     if(screen!=='play')return
@@ -82,8 +113,10 @@
     actor.style.setProperty('--size',projection.size.toFixed(2)+'%')
     actor.style.setProperty('--layer',projection.layer)
     actor.style.setProperty('--depth',Math.round(motion.depth))
-    let f=W.frame(motion)
-    spr.style.backgroundPosition=(f%4)*100/3+'% '+(f>=4?'100%':'0%')
+    const action=fieldActive()&&field().scan?'read':heroAction?.type||(fieldActive()&&field().carrying!==null?'hold':null)
+    applyPose(actor,spr,A.heroPose(motion,action,reducedMotion))
+    actor.classList.toggle('walking',motion.moving)
+    updateResidents()
     const nearest=nearIndex()
     for(let i=0;i<targets().length;i++){
       document.getElementById('spot-'+i)?.classList.toggle('near',nearest===i)
@@ -134,6 +167,8 @@
     lastTick=time
     if(screen==='play'&&!dialog.open&&!document.hidden){
       const before=motion.distance,ax=axis(),dz=depthAxis()
+      if(heroAction){heroAction.left-=dt;if(heroAction.left<=0||ax||dz||motion.target!==null)heroAction=null}
+      A.tick(residents,dt,motion,{focus:motion.pending,urgent:fieldActive(),reduced:reducedMotion})
       let pursuing=null
       if(fieldActive()){
         F.clock(field(),dt)
@@ -148,7 +183,7 @@
       if(pursuing!==null&&W.isNear(motion,targets()[pursuing])){arrival=pursuing;W.stop(motion)}
       if(arrival!==null){
         const target=targets()[arrival]
-        if(target&&!target.inactive&&W.isNear(motion,target)){motion.facing=target.x<motion.x?-1:1;inspect(arrival)}
+        if(target&&!target.inactive&&W.isNear(motion,target)){W.face(motion,target.x-motion.x,(target.depth??0)-motion.depth);inspect(arrival)}
       }
       if(fieldActive()&&!dialog.open&&field().scan){
         const e=fieldTargets()[field().scan.item]
@@ -157,6 +192,8 @@
         else if(outcome){feedback('움직였어요. 다시 멈춰 복원해 보세요.',1.5);save()}
       }
       updateMotion()
+      if(motion.moving&&motion.stride-lastFootstep>6.4){lastFootstep=motion.stride;cue('footstep')}
+      if(arrivalLeft>0){arrivalLeft-=dt;if(arrivalLeft<=0)document.getElementById('arrival-caption')?.classList.add('faded')}
       if(fieldFeedback){fieldFeedback.left-=dt;if(fieldFeedback.left<=0){fieldFeedback=null;document.getElementById('field-feedback')?.classList.add('faded')}}
       if(finishDelay!==null&&eventPhase()==='pending'&&F.complete(field())&&!dialog.open){
         finishDelay-=dt
@@ -173,12 +210,12 @@
   function cue(type){
     if(!musicEnabled||!fxAudio||fxAudio.state!=='running')return
     try{
-      const ctx=fxAudio,now=ctx.currentTime,duration=type==='start'?.30:type==='catch'||type==='carry'?.16:.10
+      const ctx=fxAudio,now=ctx.currentTime,duration=type==='start'?.30:type==='catch'||type==='carry'?.16:type==='footstep'?.075:.10
       const frames=Math.max(1,Math.floor(ctx.sampleRate*duration)),buffer=ctx.createBuffer(1,frames,ctx.sampleRate),samples=buffer.getChannelData(0)
       for(let i=0;i<frames;i++){let t=i/frames;samples[i]=(Math.random()*2-1)*Math.sin(Math.PI*t)*Math.exp(-3*t)}
       const src=ctx.createBufferSource(),filter=ctx.createBiquadFilter(),gain=ctx.createGain()
-      filter.type='lowpass';filter.frequency.value=type==='start'?650:type==='catch'||type==='carry'?2100:1050
-      gain.gain.setValueAtTime(.075,now);gain.gain.exponentialRampToValueAtTime(.001,now+duration)
+      filter.type='lowpass';filter.frequency.value=type==='start'?650:type==='catch'||type==='carry'?2100:type==='footstep'?420:1050
+      gain.gain.setValueAtTime(type==='footstep'?.027:.075,now);gain.gain.exponentialRampToValueAtTime(.001,now+duration)
       src.buffer=buffer;src.connect(filter);filter.connect(gain);gain.connect(ctx.destination);src.start(now)
     }catch{}
   }
@@ -200,6 +237,8 @@
   document.documentElement.style.setProperty('--npc',url(ASSET('npc-natural.webp')))
   document.documentElement.style.setProperty('--cast',url(ASSET('historical-cast.webp')))
   document.documentElement.style.setProperty('--hero',url(ASSET('player-atlas.webp')))
+  document.documentElement.style.setProperty('--hero-depth',url(ASSET('hero-depth.webp')))
+  document.documentElement.style.setProperty('--npc-motion',url(ASSET('npc-motion.webp')))
   document.documentElement.style.setProperty('--props',url(ASSET('ui-atlas.webp')))
   const button=(name,text,cls='secondary',extra='')=>'<button class="'+cls+'" data-action="'+name+'" '+extra+'>'+text+'</button>'
   const refs=ids=>ids?.length?'<details class="sources"><summary>역사 자료의 출처</summary>'+ids.map(id=>sources.find(s=>s.id===id)).filter(Boolean).map(s=>'<a href="'+esc(s.url)+'" target="_blank" rel="noopener noreferrer"><span>'+esc(s.publisher)+' · '+esc(s.title)+'</span>'+icon('link')+'</a>').join('')+'</details>':''
@@ -249,9 +288,12 @@
   }
   function scene(){
     const c=current(),h=historic(),pr=progress(),ev=events[state.index],phase=eventPhase()
-    const art=(a,i)=>'<button id="spot-'+(i+c.evidence.length)+'" class="ambient background-person resident'+(state.sideVisited[state.index].includes(a.id)?' visited':'')+'" style="--x:'+a.x+'%;--bottom:'+a.bottom+'%;--layer:'+W.layer(a.bottom)+';--size:'+a.size+'%;--facing:'+(a.facing||1)+';" data-action="inspect" data-index="'+(i+c.evidence.length)+'" aria-label="'+esc(a.name)+' 대화"><span class="contact"></span>'+sprite('person',a.frame)+'<span class="resident-name">'+esc(a.name)+' · 대화</span></button>'
+    const art=(a,i)=>{
+      const r=residents[i],pose=A.residentPose(r,reducedMotion),pos=A.position(pose)
+      return '<button id="spot-'+r.index+'" class="ambient background-person resident'+(state.sideVisited[state.index].includes(a.id)?' visited':'')+'" style="--x:'+r.x+'%;--bottom:'+a.bottom+'%;--layer:'+W.layer(a.bottom)+';--size:'+a.size+'%;--actor-width:'+A.width(pose.atlas)+';--facing:'+pose.flip+';" data-action="inspect" data-index="'+r.index+'" aria-label="'+esc(a.name)+' 대화"><span class="contact"></span><span id="resident-sprite-'+r.index+'" class="sprite npc live-sprite" aria-hidden="true" style="--pose-image:var(--'+pose.atlas+');--pose-grid:'+pose.cols*100+'% '+pose.rows*100+'%;background-position:'+pos.x+'% '+pos.y+'%"></span><span class="resident-name">'+esc(a.name)+' · 대화</span><span class="greeting-bubble" id="greeting-'+r.index+'">'+esc(currentStory().greetings[i])+'</span></button>'
+    }
     const pp=W.project(motion,c.floor,c.heroSize)
-    const actor='<span id="player-actor" class="ambient hero" style="--x:'+motion.x+'%;--bottom:'+pp.bottom+'%;--size:'+pp.size+'%;--layer:'+pp.layer+';--facing:'+motion.facing+';"><span class="contact"></span><span id="player-sprite" class="sprite hero-sprite" aria-hidden="true"></span>'+(fieldActive()&&field().carrying!==null?'<span class="carried-sheet" title="옮기는 기록">'+icon('book')+'</span>':'')+'<span class="player-indicator" aria-label="주인공"></span></span>'
+    const actor='<span id="player-actor" class="ambient hero" style="--x:'+motion.x+'%;--bottom:'+pp.bottom+'%;--size:'+pp.size+'%;--layer:'+pp.layer+';--facing:'+motion.facing+';"><span class="contact"></span><span id="player-sprite" class="sprite hero-sprite live-sprite" aria-hidden="true"></span>'+(fieldActive()&&field().carrying!==null?'<span class="carried-sheet" title="옮기는 기록">'+icon('book')+'</span>':'')+'<span class="player-indicator" aria-label="주인공"></span></span>'
     const points=allTargets[state.index].slice(0,3).map((e,i)=>'<button id="spot-'+i+'" class="hotspot '+(e.kind==='object'?'object':'person')+(found(e.id)?' collected':'')+'" style="--x:'+e.x+'%;--bottom:'+e.bottom+'%;--layer:'+W.layer(e.bottom)+';--size:'+e.size+'%;" data-action="inspect" data-index="'+i+'" aria-label="'+esc(e.name)+(found(e.id)?' 다시 대화':' 대화·조사')+'"><span class="contact"></span>'+sprite(e.cast!==null?'cast':e.kind,e.cast??e.frame)+'<span class="hotspot-name"><b>'+ (found(e.id)?icon('check'):e.kind==='person'?'…':icon('search'))+'</b>'+esc(e.name)+'</span></button>').join('')
     const items=visibleField()?fieldTargets().map(fieldVisual).join(''):''
     const effect=phase==='pending'&&!F.complete(field())?ev.effect:''
@@ -259,12 +301,14 @@
     const pin=phase==='deferred'?'<button id="spot-'+allTargets[state.index].length+'" class="event-pin" style="--pin-x:'+site.x+'%;--pin-y:'+(c.floor+site.depth)+'%" data-action="inspect" data-index="'+allTargets[state.index].length+'" aria-label="'+esc(ev.title)+' 상황 다시 살펴보기">'+icon('alert')+'<span>'+esc(ev.title)+'</span></button>':''
     const entering=lastRenderedChapter!==state.index
     lastRenderedChapter=state.index
+    if(entering)arrivalLeft=4.8
+    const intro=arrivalLeft>0?'<div id="arrival-caption" class="chapter-arrival" aria-live="polite"><span>'+h.year+'년 · '+esc(h.location)+'</span><strong>'+esc(currentStory().arrival)+'</strong></div>':''
     const eventFx=phase==='pending'?(effect?'<div class="encounter-effects '+esc(effect)+'" aria-hidden="true">'+Array.from({length:10},(_,i)=>'<i style="--p:'+((i*17+9)%97)+'%;--q:'+((i*29+5)%94)+'%;--d:-'+(i*.49).toFixed(2)+'s"></i>').join('')+'</div>':'')+'<div class="event-notice '+(fieldActive()?'active-field':'')+'">'+icon(F.complete(field())?'check':'alert')+' '+(fieldActive()?'<span>'+esc(fieldDef().name)+'</span><b>'+field().items.length+' / 3</b><span id="rush-meter" class="rush-meter" aria-label="빠른 해결 보너스" title="빠른 해결 보너스 · 시간 제한 아님" style="--rush:'+Math.max(0,1-field().elapsed/fieldDef().pace)+'"><i></i></span>':F.complete(field())?'현장 임무 완료':esc(ev.notice))+'</div>':''
     const feed='<div id="field-feedback" class="field-feedback '+(fieldFeedback?'':'faded')+'" aria-live="polite">'+esc(fieldFeedback?.text||'')+'</div>'
     const scan=fieldActive()&&fieldDef().mode==='ink'?'<div id="scan-meter" class="scan-meter '+(field().scan?'active':'')+'" style="--scan:'+F.ratio(field())+'"><span>글자 복원 중</span><i></i></div>':''
     return '<section class="scene-shell"><div class="scene-title"><div><p>'+h.year+'년 · '+esc(h.location)+'</p><h1>'+esc(c.mission)+'</h1></div><span class="scene-count">'+count()+' / '+c.evidence.length+' 조사</span></div>'+
       '<div id="world-scene" class="scene '+(entering?'scene-enter ':'')+(effect?'event-active':'')+(visibleField()?' field-mode-'+fieldDef().mode:'')+(F.complete(field())?' field-fulfilled':'')+(finishDelay!==null?' field-celebrate':'')+'" data-chapter="'+state.index+'" style="--bg:'+url(bg(state.index))+';--dark:'+(.56*(1-pr.light)).toFixed(2)+';--warm:'+(.10*pr.light).toFixed(2)+';--lamps:'+field().items.length+'"><div class="scene-bg"></div>'+
-      c.ambient.map(art).join('')+points+actor+items+pin+atmosphere(state.index)+'<div class="scene-tone"></div><div class="scene-grain"></div>'+eventFx+fieldDecor()+scan+feed+'<div class="scene-caption"><span>기록자</span><span>'+icon('search')+' 주변 사람들과도 대화할 수 있어요</span></div></div>'+
+      c.ambient.map(art).join('')+points+actor+items+pin+atmosphere(state.index)+'<div class="scene-tone"></div><div class="scene-grain"></div>'+eventFx+fieldDecor()+scan+feed+intro+'<div class="scene-caption"><span>기록자</span><span>'+icon('search')+' 주변 사람들과도 대화할 수 있어요</span></div></div>'+
       '<div class="walk-controls"><div class="walk-directions">'+button('walk-left','←','walk-button','aria-label="왼쪽으로 걷기"')+button('walk-up','↑','walk-button','aria-label="안쪽으로 걷기"')+button('walk-down','↓','walk-button','aria-label="앞쪽으로 걷기"')+button('walk-right','→','walk-button','aria-label="오른쪽으로 걷기"')+'</div><span id="walk-status" aria-live="off">방향키 또는 바닥을 눌러 이동</span>'+button('interact','가까이 가서 조사','walk-interact','id="interact" disabled')+'</div>'+
       '<div class="mission"><div class="mission-icon">'+icon('pen')+'</div><div><small>현재 임무</small><h2 id="field-directive">'+esc(fieldActive()?fieldInstruction():currentStory().hint)+'</h2></div>'+button('advance-story',state.results[state.index]?'다음 기억 '+icon('arrow'):'기억을 잇기 '+icon('arrow'),'primary',count()!==c.evidence.length||eventPhase()==='pending'?'disabled':'')+'</div></section>'
   }
@@ -326,6 +370,8 @@
     if(outcome)fieldOutcome(outcome)
   }
   function fieldOutcome(outcome){
+    if(['catch','light','carry','deliver','relay'].includes(outcome.type)){heroAction={type:'reach',left:.46}}
+    else if(outcome.type==='restore')heroAction={type:'hold',left:.55}
     const text={catch:'잡았다!',light:'등잔에 불이 돌아왔어.',carry:'기록 획득! 마른 곳으로 옮기자.',deliver:'소중한 기록을 지켰어.',scan:'움직이지 말고 잠시 기다려.',restore:'글줄이 돌아왔어!',relay:['내 마음을 전해 줘.','그 마음, 나도 함께하겠어.','두 사람이 함께 빛을 이었어.'][outcome.item===2?1:outcome.item===1?2:0]}[outcome.type]
     if(text)feedback(text)
     if(F.complete(field())){
@@ -341,7 +387,8 @@
     if(!choice)return
     const ev=events[state.index]
     currentDialog='';save();render()
-    open('event-result','<div class="dialogue-line"><div class="dialogue-portrait">'+sprite('cast',state.index)+'</div><div class="dialogue-copy"><div class="dialogue-kicker">꿈속 재현 · 창작 대사</div><h2 id="dialog-title" tabindex="-1">'+esc(currentStory().person)+'</h2><p>'+esc(choice.reply||choice.result)+'</p></div></div><footer><span class="dialogue-progress">'+icon('lamp')+' 기억 '+(choice.light>=0?'+':'')+Math.round(choice.light*100)+'% · 신뢰 +'+choice.trust+'</span>'+button('close','계속 탐험 '+icon('arrow'),'primary')+'</footer>','story-dialog')
+    startConversation([['person',choice.reply||choice.result],['lee',currentStory().bridge]],{type:'event-reaction',target:{},reward:choice})
+
   }
   function resumeEvent(){
     if(screen!=='play')return
@@ -355,10 +402,12 @@
     if(target.kind==='event')return resumeEvent()
     if(target.kind==='field')return collectField(target)
     if(target.kind==='resident'){
-      const text=target.dialogue
+      const j=allTargets[state.index].findIndex(e=>e.id===target.id)-current().evidence.length
+      const text=eventPhase()==='resolved'?currentStory().after[j]:target.dialogue
       return startConversation([['resident',text],['hero','들려줘서 고마워요. 기억할게요.']],{type:'resident',target})
     }
     const e=current().evidence[i];readEvidence=e
+    if(e.kind==='object')heroAction={type:'read',left:.5}
     return startConversation(currentStory().dialogues[i],{type:'clue',target:e})
   }
   function startConversation(lines,completion){
@@ -372,16 +421,24 @@
     const i=who==='person'?0:who==='lee'?2:who==='resident'?allTargets[state.index].findIndex(e=>e.id===target.id):-1
     speakingElement=document.getElementById(i>=0?'spot-'+i:'player-actor')
     speakingElement?.classList.toggle('speaking',true)
+    if(i>=0){
+      const e=localTargets()[i]
+      if(e)W.face(motion,e.x-motion.x,(e.depth??0)-motion.depth)
+    }
   }
   function showConversation(){
     if(!conversation)return
     const [who,line]=conversation.lines[conversation.step]
     const cast=currentStory(),target=conversation.completion.target
     const name=who==='person'?cast.person:who==='lee'?'이상재':who==='resident'?target.name:'기록자'
-    const portrait=who==='person'?sprite('cast',state.index):who==='lee'?sprite('cast',cast.leeFrame):who==='resident'?sprite('person',target.frame):sprite('hero',0)
+    const resident=who==='resident'?residents.find(r=>r.index===allTargets[state.index].findIndex(e=>e.id===target.id)):null
+    const residentPortrait=resident?.route?(()=>{const p=A.position({frame:resident.route.type==='scholar'?9:8,cols:4,rows:3});return '<span class="sprite motion-portrait" style="background-position:'+p.x+'% '+p.y+'%" aria-hidden="true"></span>'})():who==='resident'?sprite('person',target.frame):''
+    const portrait=who==='person'?sprite('cast',state.index):who==='lee'?sprite('cast',cast.leeFrame):who==='resident'?residentPortrait:sprite('hero',0)
     const last=conversation.step===conversation.lines.length-1
+    const reward=conversation.completion.reward
+    const footerCopy=reward?icon('lamp')+' 기억 '+(reward.light>=0?'+':'')+Math.round(reward.light*100)+'% · 신뢰 +'+reward.trust:(conversation.step+1)+' / '+conversation.lines.length
     markSpeaker(who,target)
-    open('conversation','<div class="dialogue-line"><div class="dialogue-portrait">'+portrait+'</div><div class="dialogue-copy"><div class="dialogue-kicker">꿈속 재현 · 창작 대사</div><h2 id="dialog-title" tabindex="-1">'+esc(name)+'</h2><p>'+esc(line)+'</p></div></div><footer><span class="dialogue-progress">'+(conversation.step+1)+' / '+conversation.lines.length+'</span>'+button('dialogue-next',last?'계속 '+icon('check'):'다음 '+icon('arrow'),'primary')+'</footer>','story-dialog')
+    open('conversation','<div class="dialogue-line"><div class="dialogue-portrait">'+portrait+'</div><div class="dialogue-copy"><div class="dialogue-kicker">꿈속 재현 · 창작 대사</div><h2 id="dialog-title" tabindex="-1">'+esc(name)+'</h2><p>'+esc(line)+'</p></div></div><footer><span class="dialogue-progress">'+footerCopy+'</span>'+button('dialogue-next',last?'계속 '+icon('check'):'다음 '+icon('arrow'),'primary')+'</footer>','story-dialog')
   }
   function dialogueNext(){
     if(currentDialog!=='conversation'||!conversation)return
@@ -492,9 +549,29 @@
       case 'advance':if(L.next(cases,state)){save();close();selectionCase=-1;screen=state.finished?'ending':'play';render()}return
     }
   }
+  const pointerKeys={'walk-left':'arrowleft','walk-right':'arrowright','walk-up':'arrowup','walk-down':'arrowdown'}
+  document.addEventListener('pointerdown',e=>{
+    const btn=e.target.closest?.('[data-action]')
+    const key=pointerKeys[btn?.dataset.action]
+    if(!key||screen!=='play'||dialog.open||btn.disabled||e.button!==0)return
+    suppressWalkClick=-1
+    pointerHeld.set(e.pointerId,{key,start:e.timeStamp})
+    heroAction=null;motion.target=null;motion.targetDepth=null;motion.pending=null
+    try{btn.setPointerCapture?.(e.pointerId)}catch{}
+  })
+  function releasePointer(e){
+    const p=pointerHeld.get(e.pointerId)
+    if(!p)return
+    pointerHeld.delete(e.pointerId)
+    if(e.type!=='pointerup'||e.timeStamp-p.start>=170)suppressWalkClick=e.timeStamp+800
+  }
+  for(const type of ['pointerup','pointercancel','lostpointercapture'])document.addEventListener(type,releasePointer)
   document.addEventListener('click',e=>{
     const control=e.target.closest?.('[data-action]')
-    if(control){if(!control.disabled)action(control);return}
+    if(control){
+      if(pointerKeys[control.dataset.action]&&e.timeStamp<=suppressWalkClick){suppressWalkClick=-1;return}
+      if(!control.disabled)action(control);return
+    }
     const stage=e.target.closest?.('.scene')
     if(stage&&!dialog.open&&screen==='play'){
       const r=stage.getBoundingClientRect()
