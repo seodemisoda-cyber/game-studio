@@ -6,7 +6,15 @@ const read=name=>readFileSync(join(root,name),'utf8')
 const cases=JSON.parse(read('cases.ko.json'))
 const events=JSON.parse(read('events.ko.json'))
 const story=JSON.parse(read('story.ko.json'))
-if(story.length!==cases.length||story.some((s,i)=>s.id!==cases[i].id||s.dialogues.length!==3||s.field.positions.length!==3||s.depth<8))throw Error('Invalid story data')
+const modes=['wind','blackout','rain','ink','threads']
+if(story.length!==cases.length||story.some((s,i)=>{
+  const f=s.field
+  return s.id!==cases[i].id||s.dialogues.length!==3||s.depth<8||f.mode!==modes[i]||
+    f.positions.length!==3||f.positions.some(([x,z])=>x<6||x>94||z<0||z>1)||
+    f.pace<=0||!f.instruction||f.labels.length!==3||
+    (['blackout','threads'].includes(f.mode)&&(!f.order||[...f.order].sort().join()!=='0,1,2'||f.steps.length!==3))||
+    (f.mode==='rain'&&(!f.shelter||f.shelter[0]<6||f.shelter[0]>94||f.shelter[1]<0||f.shelter[1]>1))
+}))throw Error('Invalid story data')
 const original=JSON.parse(read('../content/chapters.ko.json'))
 const {chapters,sources,epilogue,endings,readingGuide}=original
 if(events.length!==cases.length||events.some((e,i)=>e.id!==cases[i].id||!e.choices?.length))throw Error('Invalid event data')

@@ -21,7 +21,7 @@ for(const e of events){
   assert.ok(e.choices.some(o=>o.light<0&&o.trust===2))
   assert.ok(e.choices.some(o=>o.light>0&&o.trust===0))
   for(const o of e.choices){
-    assert.ok(o.id&&o.label&&o.text&&o.result)
+    assert.ok(o.id&&o.label&&o.text&&o.result&&o.reply)
     assert.ok(typeof o.safe==='boolean'&&Number.isFinite(o.light)&&Number.isInteger(o.trust))
     if(o.safe)assert.ok(o.light>=0&&o.trust>=0)
   }

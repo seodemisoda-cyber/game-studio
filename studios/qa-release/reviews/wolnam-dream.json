@@ -8,7 +8,9 @@
       "status": "pending",
       "criterion": "다섯 장을 새 게임에서 끝까지 진행하고 틀린 선택·재시도·저장 복구를 브라우저에서 확인한다.",
       "evidence": [
-        "games/wolnam-dream/investigation/test.mjs"
+        "games/wolnam-dream/investigation/test.mjs",
+        "games/wolnam-dream/investigation/field-test.mjs",
+        "games/wolnam-dream/investigation/browser-smoke.cjs"
       ]
     },
     {
@@ -23,7 +25,10 @@
       "owner": "UX·QA",
       "status": "pending",
       "criterion": "키보드만으로 전체 진행, 포커스 순서, 작은 화면의 터치 범위와 한국어 가독성을 확인한다.",
-      "evidence": []
+      "evidence": [
+        "games/wolnam-dream/investigation/field-test.mjs",
+        "games/wolnam-dream/investigation/browser-smoke.cjs"
+      ]
     },
     {
       "id": "content",

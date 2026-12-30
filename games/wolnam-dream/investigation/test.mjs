@@ -68,19 +68,28 @@ console.log('Logic passed: '+paths+' full outcome paths; evidence gates, unique 
  console.log('Movement passed: two-axis bounds, walk frames, proximity, auto-approach, manual cancellation')
  // Exercise the real controller using simulated DOM events.
 class Element{
- constructor(){this.innerHTML='';this.open=false;this.className='';this.events={};this.style={setProperty:(k,v)=>{this.style[k]=v}};this.classList={toggle(){},add(){}};this.textContent=''}
+ constructor(){this.innerHTML='';this.open=false;this.className='';this.events={};this.style={setProperty:(k,v)=>{this.style[k]=v}};this.classes=new Set();this.classList={toggle:(c,yes)=>yes?this.classes.add(c):this.classes.delete(c),add:c=>this.classes.add(c)};this.textContent=''}
  addEventListener(name,fn){this.events[name]=fn}
  showModal(){this.open=true}close(){this.open=false}
  querySelector(){return {focus(){}}}
 }
-const els=Object.fromEntries(['app','overlay','dialog-inner','player-actor','player-sprite','walk-status','interact','spot-0','spot-1','spot-2','spot-3','spot-4','spot-5'].map(id=>[id,new Element()]))
+const els=Object.fromEntries(['app','overlay','dialog-inner','player-actor','player-sprite','walk-status','interact','world-scene','rush-meter','scan-meter','field-feedback','field-directive',...Array.from({length:12},(_,i)=>'spot-'+i)].map(id=>[id,new Element()]))
 let storage={}
 const doc={querySelector:()=>new Element(),getElementById:id=>els[id],documentElement:new Element(),hidden:false,events:{},addEventListener(name,fn){this.events[name]=fn}}
 class Audio{play(){return Promise.resolve()}pause(){}}
 let raf,time=0; const sandbox={document:doc,Audio,localStorage:{getItem:k=>storage[k]??null,setItem:(k,v)=>storage[k]=v},addEventListener(){},requestAnimationFrame:fn=>{raf=fn},console}
 sandbox.window=sandbox
 vm.createContext(sandbox)
-for(const file of ['data.js','logic.js','movement.js','events.js','game.js'])vm.runInContext(fs.readFileSync(file,'utf8'),sandbox)
+const single=process.argv.find(x=>x.startsWith('--standalone='))?.slice(13)
+if(single){
+ const html=fs.readFileSync(single,'utf8')
+ assert.ok(!/<script src=|<link rel="stylesheet"/.test(html),'standalone may not rely on external game code or styles')
+ const scripts=[...html.matchAll(/<script>([\s\S]*?)<\/script>/g)]
+ assert.equal(scripts.length,6)
+ for(const script of scripts)vm.runInContext(script[1],sandbox)
+ assert.equal(Object.keys(sandbox.WOLNAM_ASSETS).length,12)
+ console.log('Standalone: all 6 scripts and 12 game assets loaded from single file')
+}else for(const file of ['data.js','logic.js','movement.js','events.js','field.js','game.js'])vm.runInContext(fs.readFileSync(file,'utf8'),sandbox)
 const click=(action,fields={})=>doc.events.click({target:{closest:()=>({dataset:{action,...fields},disabled:false})}})
 const advanceFrames=(num=1)=>{for(let i=0;i<num;i++){const f=raf;time+=1000/60;f(time)}}
 const until=pred=>{for(let i=0;i<1200&&!pred();i++)advanceFrames();assert.ok(pred(),'interaction timed out')}
@@ -117,18 +126,46 @@ function runField(i,{defer=false,skip=false}={}){
  }
  assert.ok(fieldIntro());click('field-start')
  assert.equal(els.overlay.open,false)
- const first=3+raw[i].ambient.length
+ const first=3+raw[i].ambient.length,def=story[i].field
+ const order=def.order||[0,1,2]
+ if(def.mode==='wind'){
+   const old=els['spot-'+first].style['--x'];advanceFrames(60)
+   assert.notEqual(els['spot-'+first].style['--x'],old,'paper must drift on the map')
+ }
+ if(def.order){
+   click('inspect',{index:String(first+order[2])});advanceFrames(30)
+   assert.equal(getSave().fieldTasks[i].items.length,0,'later objective must be locked')
+ }
  for(let j=0;j<3;j++){
-   click('inspect',{index:String(first+j)})
+   const item=order[j]
+   click('inspect',{index:String(first+item)})
+   if(def.mode==='rain'){
+     until(()=>getSave().fieldTasks[i].carrying===item)
+     assert.equal(getSave().fieldTasks[i].items.length,j,'pickup is not delivery')
+     if(j===0){
+       click('field-pause');assert.equal(getSave().events.chapters[i].phase,'deferred')
+       click('event-resume');assert.equal(getSave().fieldTasks[i].carrying,item)
+     }
+     click('inspect',{index:String(first+3)})
+   }
+   if(def.mode==='ink'&&j===0){
+     until(()=>getSave().fieldTasks[i].scan?.item===item)
+     key('keydown','ArrowRight');advanceFrames(10);key('keyup','ArrowRight')
+     assert.equal(getSave().fieldTasks[i].scan,null,'moving interrupts the scan')
+     assert.equal(getSave().fieldTasks[i].items.length,0)
+     click('inspect',{index:String(first+item)})
+   }
    until(()=>getSave().fieldTasks[i].items.length===j+1)
-   assert.deepEqual(getSave().fieldTasks[i].items,Array.from({length:j+1},(_,k)=>k))
+   assert.deepEqual(getSave().fieldTasks[i].items,order.slice(0,j+1))
+   assert.equal(getSave().fieldTasks[i].carrying,null)
    if(j===0&&defer){
      click('field-pause');assert.equal(getSave().events.chapters[i].phase,'deferred')
      click('event-resume');assert.equal(els.overlay.open,false)
-     assert.deepEqual(getSave().fieldTasks[i].items,[0])
+     assert.deepEqual(getSave().fieldTasks[i].items,[item])
    }
  }
- assert.ok(els.overlay.open)
+ until(()=>els.overlay.open)
+ assert.ok(els['dialog-inner'].innerHTML.includes('3/3'))
  click('event-choice',{id:eventData[i].choices[i%3].id})
  assert.equal(getSave().events.chapters[i].phase,'resolved')
  click('close')
@@ -191,4 +228,6 @@ for(let i=0;i<raw.length;i++){
 }
 assert.ok(els.app.innerHTML.includes('아직 어두운 기록실'));assert.equal(getSave().finished,true)
 click('home');click('continue');assert.ok(els.app.innerHTML.includes('아직 어두운 기록실'))
-console.log('Controller passed: 5 cast conversations, all 15 field targets, pause/resume with partial progress, perspective projection and sorting, keyboard/click, two endings, journal, save/resume')
+console.log('Controller passed: 5 cast conversations, five distinct missions, 15 objectives (incl. pickup/delivery, ordered lamps, scan interruption, relay, dynamic chase), pause/resume with partial progress, perspective projection and sorting, keyboard/click, two endings, journal, save/resume')
+
+await import('./field-test.mjs') // Existing CI runs this entry point.

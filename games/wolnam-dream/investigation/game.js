@@ -1,7 +1,7 @@
 (() => {
   'use strict'
   const {cases,chapters,sources,epilogue,endings,readingGuide,events,story}=window.WOLNAM_ARCHIVE
-  const L=window.WolnamLogic, W=window.WolnamWalk, E=window.WolnamEvents
+  const L=window.WolnamLogic, W=window.WolnamWalk, E=window.WolnamEvents, F=window.WolnamField
   const app=document.getElementById('app'),dialog=document.getElementById('overlay'),inner=document.getElementById('dialog-inner')
   const ASSET=name=>window.WOLNAM_ASSETS?.[name]||(['npc-natural.webp','historical-cast.webp'].includes(name)?'assets/':'../web/assets/')+name
   const esc=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))
@@ -21,7 +21,8 @@
   }
   const storageKey='wolnam-archive.v1'
   let state,screen='menu',currentDialog='',selection=null,activeSlot=0,lastEval=null,readEvidence=null,storageOK=true
-  let musicEnabled=true,conversation=null
+  let musicEnabled=true,conversation=null,fieldFeedback=null,finishDelay=null
+  const reducedMotion=window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches??false
   const audio=new Audio(ASSET('score.mp3'));audio.preload='none';audio.loop=true;audio.volume=.25
   try{const raw=JSON.parse(localStorage.getItem(storageKey));if(L.validate(cases,raw))state=raw;musicEnabled=localStorage.getItem('wolnam-archive.music')!=='off'}catch{}
   if(!state)state=L.empty(cases)
@@ -29,8 +30,8 @@
   function upgradeState(){
     if(!E.validate(events,state.events,state.index))state.events=E.create(events)
     if(!Array.isArray(state.sideVisited)||state.sideVisited.length!==cases.length||state.sideVisited.some((row,i)=>!Array.isArray(row)||new Set(row).size!==row.length||row.some(id=>!cases[i].ambient.some(a=>a.id===id))))state.sideVisited=emptySide()
-    if(!Array.isArray(state.fieldTasks)||state.fieldTasks.length!==cases.length)state.fieldTasks=cases.map(()=>({started:false,items:[],elapsed:0}))
-    state.fieldTasks=state.fieldTasks.map((f,i)=>({started:f?.started===true,items:Array.isArray(f?.items)?[...new Set(f.items.filter(x=>Number.isInteger(x)&&x>=0&&x<3))]:[],elapsed:Number.isFinite(f?.elapsed)?Math.max(0,Math.min(999,f.elapsed)):0}))
+    if(!Array.isArray(state.fieldTasks)||state.fieldTasks.length!==cases.length)state.fieldTasks=cases.map(()=>F.create())
+    state.fieldTasks=state.fieldTasks.map((f,i)=>F.normalize(f,story[i].field))
   }
   upgradeState()
   let selectionCase=-1
@@ -43,13 +44,22 @@
   const eventSites=story.map(s=>({x:64,depth:s.depth*.48}))
   const field=()=>state.fieldTasks[state.index]
   const currentStory=()=>story[state.index]
-  const fieldActive=()=>eventPhase()==='pending'&&field().started&&field().items.length<3
-  const fieldTargets=()=>currentStory().field.positions.map(([x,z],i)=>({x,depth:z*currentStory().depth,kind:'field',name:currentStory().field.verb,frame:currentStory().field.frame,item:i,inactive:field().items.includes(i)}))
+  const fieldDef=()=>currentStory().field
+  const fieldActive=()=>eventPhase()==='pending'&&field().started&&!F.complete(field())
+  const fieldTargets=()=>F.targets(fieldDef(),field(),currentStory().depth,reducedMotion)
+  const visibleField=()=>fieldActive()||(field().started&&F.complete(field())&&['pending','resolved'].includes(eventPhase())&&['blackout','threads'].includes(fieldDef().mode))
+  const fieldInstruction=()=>F.instruction(fieldDef(),field())
+  const fieldOffset=()=>allTargets[state.index].length
+  function nearIndex(){
+    const list=targets()
+    if(fieldActive()){const n=W.nearest(motion,list.slice(fieldOffset()));if(n>=0)return n+fieldOffset()}
+    return W.nearest(motion,list)
+  }
   const targets=()=>[...allTargets[state.index],...(eventPhase()==='deferred'?[{...eventSites[state.index],kind:'event',name:events[state.index].title}]:fieldActive()?fieldTargets():[])]
   const visitCount=()=>state.sideVisited[state.index].length
   const eventPhase=()=>state.events.chapters[state.index].phase
   function halt(){held.clear();W.stop(motion);updateMotion()}
-  function resetMotion(){motionCase=state.index;motion=W.create(current().hero,currentStory().depth);held.clear()}
+  function resetMotion(){motionCase=state.index;motion=W.create(current().hero,currentStory().depth);held.clear();fieldFeedback=null;finishDelay=null}
   function moveTo(x,depth=motion.depth){if(screen==='play'&&!dialog.open){held.clear();W.go(motion,x,depth)}}
   function approach(i){
     if(screen!=='play'||dialog.open||!targets()[i]||targets()[i].inactive)return
@@ -58,7 +68,7 @@
   }
   function talk(){
     if(screen!=='play'||dialog.open)return
-    const i=W.nearest(motion,targets())
+    const i=nearIndex()
     if(i>=0)approach(i)
   }
   function updateMotion(){
@@ -74,38 +84,105 @@
     actor.style.setProperty('--depth',Math.round(motion.depth))
     let f=W.frame(motion)
     spr.style.backgroundPosition=(f%4)*100/3+'% '+(f>=4?'100%':'0%')
-    const nearest=W.nearest(motion,targets())
+    const nearest=nearIndex()
     for(let i=0;i<targets().length;i++){
       document.getElementById('spot-'+i)?.classList.toggle('near',nearest===i)
     }
     const label=document.getElementById('walk-status'),interact=document.getElementById('interact')
-    const near=targets()[nearest],status=near?near.name+(near.kind==='resident'?' · 가까이에서 대화':near.kind==='event'?' · 상황 다시 살펴보기':near.kind==='field'?' · E로 획득':' · 대화·조사'):motion.pending!==null?'가까이 다가가는 중…':'방향키 또는 바닥을 눌러 자유 탐험'
+    const near=targets()[nearest],status=near?near.name+(near.kind==='resident'?' · 가까이에서 대화':near.kind==='event'?' · 상황 다시 살펴보기':near.kind==='field'?' · E 또는 클릭':' · 대화·조사'):motion.pending!==null?'가까이 다가가는 중…':'방향키 또는 바닥을 눌러 자유 탐험'
     if(label&&label.textContent!==status)label.textContent=status
+    if(fieldActive())updateFieldVisuals()
     if(interact){
       const text=nearest<0?'가까이 가서 대화·조사':'E · '+near.name
       interact.disabled=nearest<0
       if(interact.textContent!==text)interact.textContent=text
     }
   }
+  function updateFieldVisuals(){
+    const stage=document.getElementById('world-scene')
+    if(stage){
+      stage.style.setProperty('--hero-x',motion.x+'%')
+      stage.style.setProperty('--hero-y',(100-current().floor-motion.depth-current().heroSize*.22*W.scale(motion.depth,motion.maxDepth))+'%')
+      stage.style.setProperty('--lamps',field().items.length)
+    }
+    for(const e of fieldTargets()){
+      const el=document.getElementById('spot-'+(fieldOffset()+e.item))
+      if(!el||!e.show)continue
+      if(e.moving){
+        el.style.setProperty('--x',e.x.toFixed(2)+'%')
+        el.style.setProperty('--bottom',(current().floor+e.depth).toFixed(2)+'%')
+        el.style.setProperty('--layer',W.layer(current().floor+e.depth))
+        el.style.setProperty('--size',(13*W.scale(e.depth,currentStory().depth)).toFixed(2)+'%')
+      }
+      if(fieldDef().mode==='ink'){
+        const visible=Math.abs(motion.x-e.x)<15&&Math.abs(motion.depth-e.depth)<6
+        el.classList.toggle('revealed',visible)
+        const scanning=field().scan?.item===e.item
+        el.classList.toggle('scanning',scanning)
+        el.style.setProperty('--scan',scanning?F.ratio(field()):0)
+      }
+    }
+    const meter=document.getElementById('rush-meter')
+    if(meter)meter.style.setProperty('--rush',Math.max(0,1-field().elapsed/fieldDef().pace))
+    const scan=document.getElementById('scan-meter')
+    if(scan){scan.style.setProperty('--scan',F.ratio(field()));scan.classList.toggle('active',!!field().scan)}
+    const mission=document.getElementById('field-directive')
+    if(mission&&mission.textContent!==fieldInstruction())mission.textContent=fieldInstruction()
+  }
   function tick(time){
-    const dt=lastTick===null?0:(time-lastTick)/1000
+    const dt=lastTick===null?0:Math.max(0,Math.min(.10,(time-lastTick)/1000))
     lastTick=time
     if(screen==='play'&&!dialog.open&&!document.hidden){
-      const before=motion.distance
-      const arrival=W.step(motion,dt,axis(),depthAxis())
+      const before=motion.distance,ax=axis(),dz=depthAxis()
+      let pursuing=null
+      if(fieldActive()){
+        F.clock(field(),dt)
+        // Auto-approach follows the actual moving paper rather than its old spot.
+        const p=motion.pending
+        if(!ax&&!dz&&p!==null){
+          const target=targets()[p]
+          if(target?.kind==='field'&&target.moving&&!target.inactive){motion.target=target.x;motion.targetDepth=target.depth;pursuing=p}
+        }
+      }
+      let arrival=W.step(motion,dt,ax,dz)
+      if(pursuing!==null&&W.isNear(motion,targets()[pursuing])){arrival=pursuing;W.stop(motion)}
+      if(arrival!==null){
+        const target=targets()[arrival]
+        if(target&&!target.inactive&&W.isNear(motion,target)){motion.facing=target.x<motion.x?-1:1;inspect(arrival)}
+      }
+      if(fieldActive()&&!dialog.open&&field().scan){
+        const e=fieldTargets()[field().scan.item]
+        const outcome=F.stepScan(fieldDef(),field(),dt,!motion.moving&&W.isNear(motion,e))
+        if(outcome&&outcome.type!=='cancel')fieldOutcome(outcome)
+        else if(outcome){feedback('움직였어요. 다시 멈춰 복원해 보세요.',1.5);save()}
+      }
       updateMotion()
-      if(arrival!==null&&targets()[arrival]&&!targets()[arrival].inactive){motion.facing=targets()[arrival].x<motion.x?-1:1;inspect(arrival)}
-      if(fieldActive()&&!dialog.open){
-        field().elapsed=Math.min(999,field().elapsed+Math.min(dt,.1))
-        const meter=document.getElementById('rush-meter')
-        if(meter)meter.style.setProperty('--rush',Math.max(0,1-field().elapsed/20))
+      if(fieldFeedback){fieldFeedback.left-=dt;if(fieldFeedback.left<=0){fieldFeedback=null;document.getElementById('field-feedback')?.classList.add('faded')}}
+      if(finishDelay!==null&&eventPhase()==='pending'&&F.complete(field())&&!dialog.open){
+        finishDelay-=dt
+        if(finishDelay<=0){finishDelay=null;showEventChoices(events[state.index])}
       }
       if(!dialog.open&&!state.results[state.index]&&dt>0)maybeEvent(dt,motion.distance-before)
     }
     window.requestAnimationFrame(tick)
   }
   const save=()=>{try{localStorage.setItem(storageKey,JSON.stringify(state));storageOK=true}catch{storageOK=false}}
-  function sound(){if(musicEnabled&&screen!=='menu'){audio.play().catch(()=>{})}}
+  let fxAudio=null
+  function initFx(){if(!musicEnabled)return;try{const C=window.AudioContext||window.webkitAudioContext;if(C){fxAudio??=new C();fxAudio.resume().catch(()=>{})}}catch{}}
+  // Short aperiodic noise cues only: rustle, soft click, air release. No music.
+  function cue(type){
+    if(!musicEnabled||!fxAudio||fxAudio.state!=='running')return
+    try{
+      const ctx=fxAudio,now=ctx.currentTime,duration=type==='start'?.30:type==='catch'||type==='carry'?.16:.10
+      const frames=Math.max(1,Math.floor(ctx.sampleRate*duration)),buffer=ctx.createBuffer(1,frames,ctx.sampleRate),samples=buffer.getChannelData(0)
+      for(let i=0;i<frames;i++){let t=i/frames;samples[i]=(Math.random()*2-1)*Math.sin(Math.PI*t)*Math.exp(-3*t)}
+      const src=ctx.createBufferSource(),filter=ctx.createBiquadFilter(),gain=ctx.createGain()
+      filter.type='lowpass';filter.frequency.value=type==='start'?650:type==='catch'||type==='carry'?2100:1050
+      gain.gain.setValueAtTime(.075,now);gain.gain.exponentialRampToValueAtTime(.001,now+duration)
+      src.buffer=buffer;src.connect(filter);filter.connect(gain);gain.connect(ctx.destination);src.start(now)
+    }catch{}
+  }
+  function sound(){if(musicEnabled&&screen!=='menu'){audio.play().catch(()=>{});initFx()}}
   function toggleSound(){musicEnabled=!musicEnabled;try{localStorage.setItem('wolnam-archive.music',musicEnabled?'on':'off')}catch{};if(musicEnabled)sound();else audio.pause();render()}
   const current=()=>cases[state.index]
   const historic=()=>chapters[state.index]
@@ -149,28 +226,51 @@
     const outdoor=i===0||i===2
     return '<div class="world-fx '+(outdoor?'outdoor':'indoor')+'" aria-hidden="true">'+Array.from({length:13},(_,j)=>'<i style="--px:'+((j*37+13)%99)+'%;--py:'+((j*23+7)%90)+'%;--delay:-'+(j*.71).toFixed(2)+'s;--dur:'+(7+j%5*1.6)+'s;--sz:'+(2+j%4)+'px"></i>').join('')+'</div>'
   }
+  function fieldVisual(e){
+    if(!e.show)return ''
+    const c=current(),mode=fieldDef().mode,idx=fieldOffset()+e.item,active=!e.inactive
+    const css='--x:'+e.x+'%;--bottom:'+(c.floor+e.depth)+'%;--layer:'+W.layer(c.floor+e.depth)+';--size:'+(13*W.scale(e.depth,currentStory().depth))+'%;'
+    const display=e.display
+    let art=sprite('object',e.frame)
+    if(mode==='wind')art='<span class="wind-sheet" aria-hidden="true"></span>'
+    if(mode==='blackout')art=sprite('object',e.frame)+'<span class="lamp-light-halo" aria-hidden="true"></span>'
+    if(mode==='rain'&&e.item===3)art='<span class="shelter-symbol">'+icon('book')+'</span>'
+    if(mode==='ink')art='<span class="ink-sheet" aria-hidden="true"><i></i></span><span class="scan-ring"></span>'
+    if(mode==='threads')art='<span class="thread-knot">'+icon('link')+'</span>'
+    const label=display==='done'?'완료':display==='locked'?(mode==='blackout'?'다음 등잔':mode==='threads'?'기다리는 마음':'다음 기록'):display==='shelter-idle'?'마른 곳':e.name
+    const tag=active?'button':'span'
+    return '<'+tag+' id="spot-'+idx+'" class="field-item mode-'+mode+' '+display+'" '+(active?'data-action="inspect" data-index="'+idx+'" aria-label="'+esc(e.name)+'"':'aria-hidden="true"')+' style="'+css+'"><span class="field-glow"></span>'+art+'<span class="field-dot"></span><span class="field-label">'+esc(label)+'</span></'+tag+'>'
+  }
+  function fieldDecor(){
+    if(!visibleField())return ''
+    if(fieldDef().mode==='blackout')return '<div class="field-darkness" aria-hidden="true"></div>'
+    if(fieldDef().mode==='threads')return '<div class="thread-path '+(field().items.length>0?'first':'')+' '+(field().items.length>1?'second':'')+'" aria-hidden="true"><i></i><b></b></div>'
+    return ''
+  }
   function scene(){
     const c=current(),h=historic(),pr=progress(),ev=events[state.index],phase=eventPhase()
     const art=(a,i)=>'<button id="spot-'+(i+c.evidence.length)+'" class="ambient background-person resident'+(state.sideVisited[state.index].includes(a.id)?' visited':'')+'" style="--x:'+a.x+'%;--bottom:'+a.bottom+'%;--layer:'+W.layer(a.bottom)+';--size:'+a.size+'%;--facing:'+(a.facing||1)+';" data-action="inspect" data-index="'+(i+c.evidence.length)+'" aria-label="'+esc(a.name)+' 대화"><span class="contact"></span>'+sprite('person',a.frame)+'<span class="resident-name">'+esc(a.name)+' · 대화</span></button>'
     const pp=W.project(motion,c.floor,c.heroSize)
-    const actor='<span id="player-actor" class="ambient hero" style="--x:'+motion.x+'%;--bottom:'+pp.bottom+'%;--size:'+pp.size+'%;--layer:'+pp.layer+';--facing:'+motion.facing+';"><span class="contact"></span><span id="player-sprite" class="sprite hero-sprite" aria-hidden="true"></span><span class="player-indicator" aria-label="주인공"></span></span>'
+    const actor='<span id="player-actor" class="ambient hero" style="--x:'+motion.x+'%;--bottom:'+pp.bottom+'%;--size:'+pp.size+'%;--layer:'+pp.layer+';--facing:'+motion.facing+';"><span class="contact"></span><span id="player-sprite" class="sprite hero-sprite" aria-hidden="true"></span>'+(fieldActive()&&field().carrying!==null?'<span class="carried-sheet" title="옮기는 기록">'+icon('book')+'</span>':'')+'<span class="player-indicator" aria-label="주인공"></span></span>'
     const points=allTargets[state.index].slice(0,3).map((e,i)=>'<button id="spot-'+i+'" class="hotspot '+(e.kind==='object'?'object':'person')+(found(e.id)?' collected':'')+'" style="--x:'+e.x+'%;--bottom:'+e.bottom+'%;--layer:'+W.layer(e.bottom)+';--size:'+e.size+'%;" data-action="inspect" data-index="'+i+'" aria-label="'+esc(e.name)+(found(e.id)?' 다시 대화':' 대화·조사')+'"><span class="contact"></span>'+sprite(e.cast!==null?'cast':e.kind,e.cast??e.frame)+'<span class="hotspot-name"><b>'+ (found(e.id)?icon('check'):e.kind==='person'?'…':icon('search'))+'</b>'+esc(e.name)+'</span></button>').join('')
-    const items=fieldActive()?fieldTargets().map((e,i)=>e.inactive?'':'<button id="spot-'+(allTargets[state.index].length+i)+'" class="field-item" data-action="inspect" data-index="'+(allTargets[state.index].length+i)+'" style="--x:'+e.x+'%;--bottom:'+(c.floor+e.depth)+'%;--layer:'+W.layer(c.floor+e.depth)+';--size:'+(13*W.scale(e.depth,currentStory().depth))+'%;" aria-label="'+esc(e.name)+' '+(i+1)+'"><span class="field-glow"></span>'+sprite('object',e.frame)+'<span class="field-dot"></span></button>').join(''):''
-    const effect=phase==='pending'?ev.effect:''
+    const items=visibleField()?fieldTargets().map(fieldVisual).join(''):''
+    const effect=phase==='pending'&&!F.complete(field())?ev.effect:''
     const site=eventSites[state.index]
     const pin=phase==='deferred'?'<button id="spot-'+allTargets[state.index].length+'" class="event-pin" style="--pin-x:'+site.x+'%;--pin-y:'+(c.floor+site.depth)+'%" data-action="inspect" data-index="'+allTargets[state.index].length+'" aria-label="'+esc(ev.title)+' 상황 다시 살펴보기">'+icon('alert')+'<span>'+esc(ev.title)+'</span></button>':''
     const entering=lastRenderedChapter!==state.index
     lastRenderedChapter=state.index
-    const eventFx=effect?'<div class="encounter-effects '+esc(effect)+'" aria-hidden="true">'+Array.from({length:10},(_,i)=>'<i style="--p:'+((i*17+9)%97)+'%;--q:'+((i*29+5)%94)+'%;--d:-'+(i*.49).toFixed(2)+'s"></i>').join('')+'</div><div class="event-notice">'+icon('alert')+' '+(fieldActive()?esc(currentStory().field.name)+' <b>'+field().items.length+' / 3</b><span id="rush-meter" class="rush-meter" style="--rush:'+Math.max(0,1-field().elapsed/20)+'"><i></i></span>':esc(ev.notice))+'</div>':''
+    const eventFx=phase==='pending'?(effect?'<div class="encounter-effects '+esc(effect)+'" aria-hidden="true">'+Array.from({length:10},(_,i)=>'<i style="--p:'+((i*17+9)%97)+'%;--q:'+((i*29+5)%94)+'%;--d:-'+(i*.49).toFixed(2)+'s"></i>').join('')+'</div>':'')+'<div class="event-notice '+(fieldActive()?'active-field':'')+'">'+icon(F.complete(field())?'check':'alert')+' '+(fieldActive()?'<span>'+esc(fieldDef().name)+'</span><b>'+field().items.length+' / 3</b><span id="rush-meter" class="rush-meter" aria-label="빠른 해결 보너스" title="빠른 해결 보너스 · 시간 제한 아님" style="--rush:'+Math.max(0,1-field().elapsed/fieldDef().pace)+'"><i></i></span>':F.complete(field())?'현장 임무 완료':esc(ev.notice))+'</div>':''
+    const feed='<div id="field-feedback" class="field-feedback '+(fieldFeedback?'':'faded')+'" aria-live="polite">'+esc(fieldFeedback?.text||'')+'</div>'
+    const scan=fieldActive()&&fieldDef().mode==='ink'?'<div id="scan-meter" class="scan-meter '+(field().scan?'active':'')+'" style="--scan:'+F.ratio(field())+'"><span>글자 복원 중</span><i></i></div>':''
     return '<section class="scene-shell"><div class="scene-title"><div><p>'+h.year+'년 · '+esc(h.location)+'</p><h1>'+esc(c.mission)+'</h1></div><span class="scene-count">'+count()+' / '+c.evidence.length+' 조사</span></div>'+
-      '<div class="scene '+(entering?'scene-enter ':'')+(effect?'event-active':'')+'" data-chapter="'+state.index+'" style="--bg:'+url(bg(state.index))+';--dark:'+(.56*(1-pr.light)).toFixed(2)+';--warm:'+(.10*pr.light).toFixed(2)+'"><div class="scene-bg"></div>'+
-      c.ambient.map(art).join('')+points+actor+items+pin+atmosphere(state.index)+'<div class="scene-tone"></div><div class="scene-grain"></div>'+eventFx+'<div class="scene-caption"><span>기록자</span><span>'+icon('search')+' 주변 사람들과도 대화할 수 있어요</span></div></div>'+
+      '<div id="world-scene" class="scene '+(entering?'scene-enter ':'')+(effect?'event-active':'')+(visibleField()?' field-mode-'+fieldDef().mode:'')+(F.complete(field())?' field-fulfilled':'')+(finishDelay!==null?' field-celebrate':'')+'" data-chapter="'+state.index+'" style="--bg:'+url(bg(state.index))+';--dark:'+(.56*(1-pr.light)).toFixed(2)+';--warm:'+(.10*pr.light).toFixed(2)+';--lamps:'+field().items.length+'"><div class="scene-bg"></div>'+
+      c.ambient.map(art).join('')+points+actor+items+pin+atmosphere(state.index)+'<div class="scene-tone"></div><div class="scene-grain"></div>'+eventFx+fieldDecor()+scan+feed+'<div class="scene-caption"><span>기록자</span><span>'+icon('search')+' 주변 사람들과도 대화할 수 있어요</span></div></div>'+
       '<div class="walk-controls"><div class="walk-directions">'+button('walk-left','←','walk-button','aria-label="왼쪽으로 걷기"')+button('walk-up','↑','walk-button','aria-label="안쪽으로 걷기"')+button('walk-down','↓','walk-button','aria-label="앞쪽으로 걷기"')+button('walk-right','→','walk-button','aria-label="오른쪽으로 걷기"')+'</div><span id="walk-status" aria-live="off">방향키 또는 바닥을 눌러 이동</span>'+button('interact','가까이 가서 조사','walk-interact','id="interact" disabled')+'</div>'+
-      '<div class="mission"><div class="mission-icon">'+icon('pen')+'</div><div><small>현재 임무</small><h2>'+esc(fieldActive()?currentStory().field.verb+' · '+field().items.length+'/3':currentStory().hint)+'</h2></div>'+button('advance-story',state.results[state.index]?'다음 기억 '+icon('arrow'):'기억을 잇기 '+icon('arrow'),'primary',count()!==c.evidence.length||fieldActive()?'disabled':'')+'</div></section>'
+      '<div class="mission"><div class="mission-icon">'+icon('pen')+'</div><div><small>현재 임무</small><h2 id="field-directive">'+esc(fieldActive()?fieldInstruction():currentStory().hint)+'</h2></div>'+button('advance-story',state.results[state.index]?'다음 기억 '+icon('arrow'):'기억을 잇기 '+icon('arrow'),'primary',count()!==c.evidence.length||eventPhase()==='pending'?'disabled':'')+'</div></section>'
   }
   function notebook(){
     const c=current(),pr=progress(),ev=events[state.index],phase=eventPhase()
-    const encounter=phase==='idle'?'<div class="encounter-card waiting"><small>현장 이야기</small><p>자유롭게 탐험해 보세요.</p></div>':phase==='resolved'?'<div class="encounter-card resolved"><small>현장 이야기 · 완료</small><strong>'+esc(ev.title)+'</strong></div>':'<div class="encounter-card urgent"><small>현장 이야기</small><strong>'+esc(ev.title)+'</strong><p>'+esc(ev.status)+'</p>'+(fieldActive()?'<p>'+field().items.length+' / 3</p>'+button('field-pause','잠시 쉬기','small-event'):button('event-resume','상황 살펴보기 '+icon('arrow'),'small-event'))+'</div>'
+    const encounter=phase==='idle'?'<div class="encounter-card waiting"><small>현장 이야기</small><p>자유롭게 탐험해 보세요.</p></div>':phase==='resolved'?'<div class="encounter-card resolved"><small>현장 이야기 · 완료</small><strong>'+esc(ev.title)+'</strong></div>':'<div class="encounter-card urgent"><small>현장 이야기</small><strong>'+esc(ev.title)+'</strong><p>'+esc(ev.status)+'</p>'+(fieldActive()?'<p>'+esc(fieldInstruction())+' · '+field().items.length+' / 3</p>'+button('field-pause','잠시 쉬기','small-event'):button('event-resume','상황 살펴보기 '+icon('arrow'),'small-event'))+'</div>'
     return '<aside class="notebook"><div class="notebook-heading">'+icon('book')+'<div><h2>기록 수첩</h2><span>찾은 단서 '+count()+' / '+c.evidence.length+'</span></div></div><div class="evidence-list">'+c.evidence.map((e,i)=>'<button data-action="inspect" data-index="'+i+'" class="evidence-card '+(found(e.id)?'known':'unknown')+'"><span class="evidence-number">'+(found(e.id)?icon('check'):String(i+1).padStart(2,'0'))+'</span><span><strong>'+esc(found(e.id)?e.title:allTargets[state.index][i].name)+'</strong><small>'+esc(found(e.id)?'기록됨':'가까이 가서 만나기')+'</small></span>'+icon(found(e.id)?'book':'search')+'</button>').join('')+'</div><div class="resident-progress">'+icon('heart')+' 주변 인물 대화 <b>'+visitCount()+' / '+c.ambient.length+'</b></div>'+encounter+'<div class="notebook-foot"><span>복원한 기록 <b>'+pr.restored+' / '+cases.length+'</b></span><div class="record-marks">'+cases.map((_,i)=>'<i class="'+(state.results[i]?.restored?'done':state.results[i]?'partial':'')+'"></i>').join('')+'</div><button class="text-button" data-action="journal">전체 역사 기록 '+icon('arrow')+'</button></div></aside>'
   }
   function play(){
@@ -194,30 +294,46 @@
   }
   function close(){
     const was=currentDialog
-    currentDialog='';if(dialog.open)dialog.close();if(was==='conversation')conversation=null
+    clearSpeaker();currentDialog='';if(dialog.open)dialog.close();if(was==='conversation')conversation=null
     if(['encounter','field-intro'].includes(was)&&eventPhase()==='pending'){
       E.defer(state.events,state.index);save();render()
     }
   }
   function showEvent(ev){
-    if(field().items.length===3)return showEventChoices(ev)
+    if(F.complete(field())){finishDelay=null;return showEventChoices(ev)}
     if(field().started){if(dialog.open){currentDialog='';dialog.close()}render();return}
-    open('field-intro','<div class="story-intro"><span class="dialogue-kicker">'+icon('alert')+' '+esc(ev.title)+'</span><h2 id="dialog-title" tabindex="-1">'+esc(currentStory().person)+'</h2><p>'+esc(currentStory().field.cue)+'</p></div><footer>'+button('close','잠시 후','quiet')+button('field-start','지금 도울게! '+icon('arrow'),'primary')+'</footer>','story-dialog field-intro')
+    open('field-intro','<div class="story-intro"><span class="dialogue-kicker">'+icon('alert')+' '+esc(ev.title)+'</span><h2 id="dialog-title" tabindex="-1">'+esc(currentStory().person)+'</h2><p>'+esc(currentStory().field.cue)+'</p><small class="pace-note">빠른 해결 보너스 · 시간 제한 없음</small></div><footer>'+button('close','잠시 후','quiet')+button('field-start','지금 도울게! '+icon('arrow'),'primary')+'</footer>','story-dialog field-intro')
   }
   function showEventChoices(ev){
     const choices=ev.choices.map(c=>button('event-choice',esc(c.label)+icon('arrow'),'dialogue-choice','data-id="'+esc(c.id)+'"')).join('')
-    open('encounter','<div class="story-intro"><span class="dialogue-kicker">'+icon('check')+' '+esc(currentStory().field.name)+' 3/3</span><h2 id="dialog-title" tabindex="-1">'+esc(currentStory().person)+'</h2><p>'+esc(currentStory().field.done)+'</p></div><div class="dialogue-choices">'+choices+'</div>','story-dialog')
+    open('encounter','<div class="story-intro"><span class="dialogue-kicker">'+icon('check')+' '+esc(fieldDef().name)+' 3/3'+(field().pace===true?' · 빠른 해결!':'')+'</span><h2 id="dialog-title" tabindex="-1">'+esc(currentStory().person)+'</h2><p>'+esc(currentStory().field.done)+'</p></div><div class="dialogue-choices">'+choices+'</div>','story-dialog')
+  }
+  function feedback(message,duration=2.6){
+    fieldFeedback={text:message,left:duration}
+    const el=document.getElementById('field-feedback')
+    if(el){el.textContent=message;el.classList.toggle('faded',false)}
   }
   function startField(){
     if(eventPhase()!=='pending')return
-    field().started=true;currentDialog='';if(dialog.open)dialog.close();save();render()
+    field().started=true;currentDialog='';if(dialog.open)dialog.close()
+    feedback(fieldInstruction(),4);save();render()
+    document.getElementById('world-scene')?.classList.add('field-started')
+    cue('start')
   }
   function collectField(e){
-    if(!fieldActive()||e.inactive||field().items.includes(e.item))return
-    field().items.push(e.item);save();render()
-    const stage=document.querySelector('.scene')
-    stage?.classList.add('field-pickup')
-    if(field().items.length===3){currentDialog='';showEventChoices(events[state.index])}
+    if(!fieldActive()||e.inactive||!W.isNear(motion,e))return
+    const outcome=F.act(fieldDef(),field(),e)
+    if(outcome)fieldOutcome(outcome)
+  }
+  function fieldOutcome(outcome){
+    const text={catch:'잡았다!',light:'등잔에 불이 돌아왔어.',carry:'기록 획득! 마른 곳으로 옮기자.',deliver:'소중한 기록을 지켰어.',scan:'움직이지 말고 잠시 기다려.',restore:'글줄이 돌아왔어!',relay:['내 마음을 전해 줘.','그 마음, 나도 함께하겠어.','두 사람이 함께 빛을 이었어.'][outcome.item===2?1:outcome.item===1?2:0]}[outcome.type]
+    if(text)feedback(text)
+    if(F.complete(field())){
+      feedback('현장 임무 완료!',2.6);finishDelay=.95;W.stop(motion)
+    }
+    save();render()
+    document.getElementById('world-scene')?.classList.add('field-pickup')
+    cue(outcome.type)
   }
   function chooseEvent(id){
     if(currentDialog!=='encounter')return
@@ -225,7 +341,7 @@
     if(!choice)return
     const ev=events[state.index]
     currentDialog='';save();render()
-    open('event-result','<div class="story-intro"><span class="dialogue-kicker">'+icon('lamp')+' 기억 '+(choice.light>=0?'+':'')+Math.round(choice.light*100)+'% · 신뢰 +'+choice.trust+'</span><h2 id="dialog-title" tabindex="-1">기록자</h2><p>'+esc(choice.result)+'</p></div><footer>'+button('close','계속 탐험 '+icon('arrow'),'primary')+'</footer>','story-dialog')
+    open('event-result','<div class="dialogue-line"><div class="dialogue-portrait">'+sprite('cast',state.index)+'</div><div class="dialogue-copy"><div class="dialogue-kicker">꿈속 재현 · 창작 대사</div><h2 id="dialog-title" tabindex="-1">'+esc(currentStory().person)+'</h2><p>'+esc(choice.reply||choice.result)+'</p></div></div><footer><span class="dialogue-progress">'+icon('lamp')+' 기억 '+(choice.light>=0?'+':'')+Math.round(choice.light*100)+'% · 신뢰 +'+choice.trust+'</span>'+button('close','계속 탐험 '+icon('arrow'),'primary')+'</footer>','story-dialog')
   }
   function resumeEvent(){
     if(screen!=='play')return
@@ -249,6 +365,14 @@
     conversation={lines,step:0,completion}
     showConversation()
   }
+  let speakingElement=null
+  function clearSpeaker(){speakingElement?.classList.toggle('speaking',false);speakingElement=null}
+  function markSpeaker(who,target){
+    clearSpeaker()
+    const i=who==='person'?0:who==='lee'?2:who==='resident'?allTargets[state.index].findIndex(e=>e.id===target.id):-1
+    speakingElement=document.getElementById(i>=0?'spot-'+i:'player-actor')
+    speakingElement?.classList.toggle('speaking',true)
+  }
   function showConversation(){
     if(!conversation)return
     const [who,line]=conversation.lines[conversation.step]
@@ -256,12 +380,13 @@
     const name=who==='person'?cast.person:who==='lee'?'이상재':who==='resident'?target.name:'기록자'
     const portrait=who==='person'?sprite('cast',state.index):who==='lee'?sprite('cast',cast.leeFrame):who==='resident'?sprite('person',target.frame):sprite('hero',0)
     const last=conversation.step===conversation.lines.length-1
+    markSpeaker(who,target)
     open('conversation','<div class="dialogue-line"><div class="dialogue-portrait">'+portrait+'</div><div class="dialogue-copy"><div class="dialogue-kicker">꿈속 재현 · 창작 대사</div><h2 id="dialog-title" tabindex="-1">'+esc(name)+'</h2><p>'+esc(line)+'</p></div></div><footer><span class="dialogue-progress">'+(conversation.step+1)+' / '+conversation.lines.length+'</span>'+button('dialogue-next',last?'계속 '+icon('check'):'다음 '+icon('arrow'),'primary')+'</footer>','story-dialog')
   }
   function dialogueNext(){
     if(currentDialog!=='conversation'||!conversation)return
     if(++conversation.step<conversation.lines.length)return showConversation()
-    const {type,target}=conversation.completion;conversation=null;currentDialog='';dialog.close()
+    const {type,target}=conversation.completion;conversation=null;clearSpeaker();currentDialog='';dialog.close()
     if(type==='resident'&&!state.sideVisited[state.index].includes(target.id))state.sideVisited[state.index].push(target.id)
     if(type==='clue')L.collect(cases,state,target.id)
     save();render()
@@ -317,11 +442,11 @@
     open('journal',modalHead('역사 기록 수첩',h.year+'년 · '+c.mission)+
       '<div class="journal-tabs">'+cases.map((_,i)=>button('journal-tab',String(chapters[i].year),'tab '+(i===index?'active':''),'data-index="'+i+'" '+(i>state.index?'disabled':''))).join('')+'</div>'+
       '<div class="journal-records">'+c.evidence.map(e=>'<article class="fact"><span>'+esc(e.name)+'</span><h3>'+esc(state.found[index].includes(e.id)?e.title:'아직 찾지 못한 단서')+'</h3>'+(state.found[index].includes(e.id)?'<p>'+esc(e.text)+'</p>'+refs(e.sources):'')+'</article>').join('')+'</div>'+note+
-      '<footer>'+((index===state.index&&count()===3&&!state.results[state.index]&&!fieldActive())?button('puzzle','선택형 기록 퍼즐','secondary'):'')+button('close','돌아가기','primary')+'</footer>','reading-modal')
+      '<footer>'+((index===state.index&&count()===3&&!state.results[state.index]&&eventPhase()!=='pending')?button('puzzle','선택형 기록 퍼즐','secondary'):'')+button('close','돌아가기','primary')+'</footer>','reading-modal')
   }
   function guide(){
     open('guide',modalHead('기억의 등불','여정을 시작하기 전에')+
-      '<div class="guide"><p>'+esc(readingGuide)+'</p><ol><li><b>탐험</b> — 방향키 또는 WASD로 가까운 바닥을 자유롭게 걷거나 바닥을 누르세요. 인물·물건을 누르면 가까이 다가가 대화하거나 조사합니다.</li><li><b>돌발 상황</b> — 탐험 중 이야기가 예고 없이 펼쳐집니다. 선택하거나 잠시 미뤄도 됩니다. 주변 인물 대화도 자유예요.</li><li><b>기록</b> — 주요 인물과 대화하고 단서를 찾으면 기록됩니다. 수첩에서 선택형 퍼즐도 풀 수 있습니다.</li><li><b>복원</b> — 돌발 임무에서 물건이나 등불을 직접 찾아 해결하고 다음 기억으로 이동하세요.</li><li><b>이어짐</b> — 다섯 기록을 복원한 결과에 따라 꿈속의 등불과 결말이 달라집니다. 실제 역사적 사건 자체는 달라지지 않습니다.</li></ol><p>E로 가까운 단서를 조사하고, 숫자 1–3으로 해당 단서에게 걸어갈 수 있습니다. 화면의 이동 버튼도 사용할 수 있습니다. 진행은 이 브라우저에 저장됩니다.</p></div><footer>'+button('close','알겠어요 '+icon('check'),'primary')+'</footer>','reading-modal')
+      '<div class="guide"><p>'+esc(readingGuide)+'</p><ol><li><b>탐험</b> — 방향키 또는 WASD로 가까운 바닥을 자유롭게 걷거나 바닥을 누르세요. 인물·물건을 누르면 가까이 다가가 대화하거나 조사합니다.</li><li><b>돌발 상황</b> — 탐험 중 이야기가 예고 없이 펼쳐집니다. 선택하거나 잠시 미뤄도 됩니다. 주변 인물 대화도 자유예요.</li><li><b>기록</b> — 주요 인물과 대화하고 단서를 찾으면 기록됩니다. 수첩에서 선택형 퍼즐도 풀 수 있습니다.</li><li><b>복원</b> — 종이를 쫓아 잡거나 등잔을 밝히고, 기록을 안전한 곳으로 옮기고, 글자를 복원하고, 사람들의 마음을 이으세요. 빠른 해결 보너스는 있지만 제한 시간은 없습니다.</li><li><b>이어짐</b> — 다섯 기록을 복원한 결과에 따라 꿈속의 등불과 결말이 달라집니다. 실제 역사적 사건 자체는 달라지지 않습니다.</li></ol><p>E로 가까운 단서를 조사하고, 숫자 1–3으로 해당 단서에게 걸어갈 수 있습니다. 화면의 이동 버튼도 사용할 수 있습니다. 진행은 이 브라우저에 저장됩니다.</p></div><footer>'+button('close','알겠어요 '+icon('check'),'primary')+'</footer>','reading-modal')
   }
   function start(reset=false){
     if(reset){state=L.empty(cases);upgradeState();selectionCase=-1;lastRenderedChapter=-1;resetMotion();save()}
@@ -349,7 +474,7 @@
       case 'walk-down':return moveTo(motion.x,motion.depth-2.5)
       case 'event-resume':return resumeEvent()
       case 'field-start':return startField()
-      case 'field-pause':if(fieldActive()){E.defer(state.events,state.index);save();render()}return
+      case 'field-pause':if(fieldActive()){halt();F.cancelScan(field());E.defer(state.events,state.index);save();render()}return
       case 'dialogue-next':return dialogueNext()
       case 'advance-story':return storyAdvance()
       case 'story-skip':return storyAdvance(true)
@@ -357,7 +482,7 @@
       case 'event-choice':return chooseEvent(id)
       case 'interact':return talk()
       case 'collect':if(readEvidence){L.collect(cases,state,readEvidence.id);save();close();render();maybeEvent(0,0,count()===current().evidence.length&&eventPhase()==='idle')}return
-      case 'puzzle':if(eventPhase()==='idle'&&count()===current().evidence.length){currentDialog='';if(dialog.open)dialog.close();if(maybeEvent(0,0,true))return}if(fieldActive())return;return puzzle()
+      case 'puzzle':if(eventPhase()==='idle'&&count()===current().evidence.length){currentDialog='';if(dialog.open)dialog.close();if(maybeEvent(0,0,true))return}if(eventPhase()==='pending')return;return puzzle()
       case 'slot':if(currentDialog==='puzzle'&&current().puzzle.type==='slots'&&idx>=0&&idx<selection.length){activeSlot=idx;if(selection[idx])selection[idx]=null;lastEval=null;return puzzle()}return
       case 'card':if(currentDialog==='puzzle'&&current().puzzle.type==='slots'){const p=current().puzzle;if(L.assign(p,selection,activeSlot,id)){const n=selection.indexOf(null);activeSlot=n>=0?n:activeSlot;lastEval=null}return puzzle()}return
       case 'schedule':if(currentDialog==='puzzle'&&current().puzzle.type==='schedule'){selection=id;lastEval=null;return puzzle()}return
