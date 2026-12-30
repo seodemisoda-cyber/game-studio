@@ -24,7 +24,7 @@ const launch=(data={},realTravel=false)=>{
   const T=sb.WolnamTravel
   sb.WolnamTravel={...T,create(_canvas,o){const sim=T.makeSimulation(o.route);let sent=false;return {update(dt){sim.update(dt);const state=sim.getState();o.onStatus(state);if(state.arrived&&!sent){sent=true;o.onArrive()}},setInput:sim.setInput,clearInput:sim.clearInput,dispose(){sim.clearInput()},resize(){},setReducedMotion(){},getState:sim.getState}}}
  }
- if(single){assert.equal(Object.keys(sb.WC_ASSETS).length,17);assert.ok(Object.entries(sb.WC_ASSETS).every(([id,v])=>v.startsWith(id==='score'?'data:audio/mpeg;':'data:image/webp;')))}
+ if(single){assert.equal(Object.keys(sb.WC_ASSETS).length,18);assert.ok(Object.entries(sb.WC_ASSETS).every(([id,v])=>v.startsWith(id==='score'?'data:audio/mpeg;':'data:image/webp;')))}
  const click=(action,attrs={})=>doc.events.click({target:{closest:()=>({dataset:{action,...attrs},disabled:false})}})
  const s=()=>JSON.parse(data[key])
  const node=()=>episode.nodes[s().node]

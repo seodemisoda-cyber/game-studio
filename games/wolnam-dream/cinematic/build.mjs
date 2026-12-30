@@ -10,6 +10,7 @@ vm.runInContext(read('engine.js'),context)
 context.WolnamCinema.validateEpisode(episode)
 const shots=['street','alley','lee','press','storm','choice','dawn','room','ymca-street','ymca-hall','ymca-lee','ymca-class','ymca-crisis','ymca-night','ymca-open','ymca-dawn']
 const assets=Object.fromEntries(shots.map(name=>[name,{path:'assets/'+name+'.webp',mime:'image/webp'}]))
+assets.travelMaterials={path:'assets/travel-materials.webp',mime:'image/webp'}
 assets.score={path:'../web/assets/score.mp3',mime:'audio/mpeg'}
 for(const [id,value] of Object.entries(assets))if(statSync(join(root,value.path)).size<100)throw Error('Missing asset '+id)
 const stringify=o=>JSON.stringify(o).replace(/</g,'\\u003c')

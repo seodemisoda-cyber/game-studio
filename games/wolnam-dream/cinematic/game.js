@@ -6,6 +6,17 @@ const $=id=>document.getElementById(id),app=$('app'),dialog=$('dialog'),content=
 const ASSET=id=>window.WC_ASSETS?.[id]||(id==='score'?'../web/assets/score.mp3':'assets/'+id+'.webp')
 const shots=['street','alley','lee','press','storm','choice','dawn','room','ymca-street','ymca-hall','ymca-lee','ymca-class','ymca-crisis','ymca-night','ymca-open','ymca-dawn']
 for(const id of shots)document.documentElement.style.setProperty('--shot-'+id,'url("'+ASSET(id)+'")')
+// Camera targets are authored from our original illustrations, never from the reference video.
+const framing={
+ alley:{'나래':[32,39,1.23],'한결':[70,32,1.22]},
+ choice:{'나래':[32,36,1.22],'한결':[77,30,1.20]},
+ lee:{'이상재':[58,34,1.15]},
+ 'ymca-hall':{'나래':[14,31,1.20],'한결':[36,29,1.18],'김정식':[78,26,1.22]},
+ 'ymca-lee':{'이상재':[73,24,1.19],'한결':[24,29,1.15]},
+ 'ymca-class':{'나래':[44,28,1.17],'민우':[63,39,1.22],'한결':[84,28,1.18]},
+ 'ymca-night':{'나래':[28,23,1.20],'한결':[55,22,1.17],'민우':[85,29,1.20]},
+ 'ymca-open':{'나래':[25,26,1.16],'민우':[54,28,1.15],'한결':[83,24,1.15]}
+}
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))
 const paths={
  arrow:'<path d="M4 12h15m-6-6 6 6-6 6"/>',
@@ -74,6 +85,7 @@ function showNotice(text,title='관계의 변화',tone='neutral',person=''){
  el.dataset.tone=tone;el.classList.remove('impulse');void el.offsetWidth;el.classList.add('impulse')
  el.innerHTML='<span class="memory-icon" aria-hidden="true">'+icon(tone==='warm'?'check':tone==='wary'?'eye':'book')+'</span><div><strong>'+esc(title)+'</strong><span>'+esc(text)+'</span>'+(person?'<small>'+esc(person)+' · 관계에 남은 기억</small>':'')+'</div>'
  el.hidden=false;noticeLeft=5.5
+ if(tone==='warm'||tone==='wary'){const f=$('film');if(f){f.dataset.consequence=tone;f.classList.remove('consequence');void f.offsetWidth;f.classList.add('consequence')}}
  if(tone==='warm'||tone==='wary')cue(tone==='warm'?'page':'storm')
 }
 function choiceNotice(h){
@@ -83,7 +95,7 @@ function choiceNotice(h){
 }
 function stopTravel(){
  travelController?.clearInput?.();travelController?.dispose?.();travelController=null;travelNode=null;travelReady=false;travelFallback=false
- const layer=$('travel-layer');if(layer){layer.hidden=true;layer.innerHTML=''}
+ const layer=$('travel-layer');if(layer){layer.hidden=true;layer.innerHTML='';layer.classList.remove('arrived')}
 }
 function travelPanel(n){
  const layer=$('travel-layer'),story=$('storybox'),film=$('film')
@@ -96,7 +108,7 @@ function travelPanel(n){
   const expected=state.node
   const onArrive=()=>{
    if(state?.node!==expected||travelNode!==expected)return
-   travelReady=true;travelController?.clearInput?.();setText($('travel-status'),'목적지에 도착했습니다.');cue('page');renderNode();showNotice('목표를 달성했습니다.','도착','warm')
+   travelReady=true;layer.classList.add('arrived');travelController?.clearInput?.();setText($('travel-status'),'목적지에 도착했습니다.');cue('page');renderNode();showNotice('목표를 달성했습니다.','도착','warm')
   }
   const onStatus=v=>{if(state?.node!==expected)return;if(v?.unavailable){travelFallback=true;layer.classList.add('fallback');renderNode();setText($('travel-status'),'3D 연결이 끊겼습니다. 장면 계속을 눌러주세요.');return}const text=typeof v==='string'?v:v?.text??(Number.isFinite(v?.distance)?'목적지까지 약 '+Math.ceil(v.distance)+'m':'목적지로 이동 중');setText($('travel-status'),text);const arrow=$('travel-arrow'),bar=$('travel-progress');if(arrow&&Array.isArray(v?.target)){const angle=Math.atan2(v.target[0]-v.x,-(v.target[1]-v.z));arrow.style.setProperty('--heading',angle+'rad')}if(bar&&Number.isFinite(v?.progress))bar.style.setProperty('--progress',Math.max(0,Math.min(1,v.progress))+'')}
   try{travelController=window.WolnamTravel?.create(canvas,{route:n.travel.route,onArrive,onStatus,reducedMotion:!settings.motion})||null}catch{travelController=null}
@@ -119,6 +131,11 @@ function renderNode(callback=''){
  if(!n||!film||!art)return
  const previous=enteredNode,first=previous!==state.node;enteredNode=state.node
  film.dataset.shot=n.shot;film.dataset.speaker=n.speaker;film.classList.toggle('action-mode',!!n.action);film.classList.toggle('travel-mode',!!n.travel)
+ const focus=!n.travel&&!n.action&&!n.chapterEnd&&!n.end?framing[n.shot]?.[n.speaker]:null;
+ film.classList.toggle('speaker-focus',!!focus);
+ if(focus){art.style.setProperty('--focus-x',focus[0]+'%');art.style.setProperty('--focus-y',focus[1]+'%');art.style.setProperty('--focus-scale',String(focus[2]));}
+ // The 3D-to-illustration cut is a short dissolve, independent of story input.
+ if(first&&previous&&ep.nodes[previous]?.travel&&!n.travel){film.classList.remove('travel-cut');void film.offsetWidth;film.classList.add('travel-cut');}else if(first)film.classList.remove('travel-cut');
  const chapter=n.chapter||1,epLabel=$('episode-label');if(epLabel)epLabel.innerHTML='EPISODE 0'+chapter+'<strong>'+esc(ep.chapters?.[chapter]||'목소리가 남는 밤')+'</strong>';if(!n.travel&&travelNode)stopTravel()
  // Preserve the image across spoken lines; camera cuts happen only on shot changes.
  if(lastShot!==n.shot){

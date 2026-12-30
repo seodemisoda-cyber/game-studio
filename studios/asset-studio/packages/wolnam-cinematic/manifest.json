@@ -2,7 +2,7 @@
   "schema_version": 1,
   "id": "wolnam-cinematic",
   "title": "월남의 꿈 시네마틱 제1·2화 전용 아트",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "mount": "games/wolnam-dream/cinematic/assets",
   "exclusive_mount": true,
   "assets": [
@@ -451,6 +451,34 @@
           "internal-review"
         ],
         "basis": "이 프로젝트용 AI 생성 원화. 역사적 실제 사진이 아닌 재해석 일러스트이며, 외부 배포 권리 검토 및 시대·인물 감수가 필요함.",
+        "attribution": "Game Studio · AI 생성 원화"
+      }
+    },
+    {
+      "id": "travel-materials",
+      "kind": "image",
+      "path": "travel-materials.webp",
+      "bytes": 136836,
+      "sha256": "491866ef53f6686b3b9e1d7550c443013f8407f2a219eb44e977ecdabb3ea3f4",
+      "image": {
+        "width": 1024,
+        "height": 512
+      },
+      "origin": {
+        "method": "derived",
+        "creator": "Game Studio 제작 세션",
+        "description": "독자 4×2 원화 아틀라스를 1024×512 WebP로 최적화. 월드 단위 트라이플래너 샘플링에 사용.",
+        "sources": [
+          "master-travel-materials-v03"
+        ],
+        "tools": []
+      },
+      "rights": {
+        "status": "review",
+        "uses": [
+          "internal-review"
+        ],
+        "basis": "이 프로젝트용 독자 AI 생성 재질 원화. 참고 영상의 픽셀, 캐릭터, 미술 또는 음악을 추출하거나 복제하지 않음. 외부 배포 전 권리 검토 필요.",
         "attribution": "Game Studio · AI 생성 원화"
       }
     }

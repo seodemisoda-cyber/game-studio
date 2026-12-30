@@ -3,7 +3,7 @@ import vm from 'node:vm'
 import assert from 'node:assert/strict'
 const sb={console};vm.createContext(sb);vm.runInContext(readFileSync(new URL('./travel.js',import.meta.url),'utf8'),sb)
 const T=sb.WolnamTravel
-assert.ok(T&&T.version===1)
+assert.ok(T&&T.version===2)
 const run=(s,dirs,seconds,dt=1/60)=>{
  for(const d of dirs)s.setInput(d,true)
  for(let t=0;t<seconds-1e-8;t+=dt)s.update(Math.min(dt,seconds-t))
@@ -47,13 +47,13 @@ assert.equal(T.makeSimulation('unknown').getState().route,'street')
 /* Mock WebGL execution verifies shader pipeline calls, real nonempty geometry data,
  * route arrival callback only once, resize and disposal. Does not verify pixels. */
 function fakeGL(){
- let data=[],calls={draw:0,viewport:0,deleted:0,shaderSources:[]}
+ let data=[],calls={draw:0,viewport:0,deleted:0,shaderSources:[],poseMix:[],textureUploads:0}
  const gl={ARRAY_BUFFER:1,STATIC_DRAW:2,DYNAMIC_DRAW:3,VERTEX_SHADER:4,FRAGMENT_SHADER:5,COMPILE_STATUS:6,LINK_STATUS:7,DEPTH_TEST:8,LEQUAL:9,CULL_FACE:10,COLOR_BUFFER_BIT:16,DEPTH_BUFFER_BIT:32,FLOAT:33,TRIANGLES:34,
   createShader:()=>({}),shaderSource:(s,text)=>calls.shaderSources.push(text),compileShader(){},getShaderParameter:()=>true,deleteShader(){},createProgram:()=>({}),attachShader(){},linkProgram(){},getProgramParameter:()=>true,createBuffer:()=>({}),bindBuffer(){},
-  bufferData:(kind,v,mode)=>{assert.ok(v.length>0&&v.length%6===0);if(mode===2||data.length<2)data.push({length:v.length,mode,finite:v.every(Number.isFinite)});},
-  getAttribLocation:(p,k)=>k==='aPos'?0:1,getUniformLocation:()=>({}),enable(){},depthFunc(){},disable(){},clearColor(){},viewport:()=>calls.viewport++,
+  bufferData:(kind,v,mode)=>{assert.ok(v.length>0&&v.length%10===0);if(mode===2||data.length<2)data.push({length:v.length,mode,finite:v.every(Number.isFinite)});},
+  getAttribLocation:(p,k)=>['aPos','aColor','aNormal','aMaterial','aNextPos'].indexOf(k),getUniformLocation:(_,k)=>k,enable(){},depthFunc(){},disable(){},clearColor(){},viewport:()=>calls.viewport++,
   enableVertexAttribArray(){},vertexAttribPointer(){},drawArrays:(_,first,count)=>{assert.ok(count>0&&count%3===0);calls.draw++;},clear(){},useProgram(){},
-  uniformMatrix4fv:(loc,tr,m)=>assert.ok(m.length===16&&m.every(Number.isFinite)),uniform3fv(){},uniform1f(){},deleteBuffer(){calls.deleted++},deleteProgram(){calls.deleted++},isContextLost:()=>false
+  uniformMatrix4fv:(loc,tr,m)=>assert.ok(m.length===16&&m.every(Number.isFinite)),uniform3fv(){},uniform1f(loc,v){if(loc==='uPoseMix')calls.poseMix.push(v)},uniform1i(){},createTexture:()=>({}),activeTexture(){},bindTexture(){},texParameteri(){},texImage2D(){calls.textureUploads++},deleteTexture(){calls.deleted++},deleteBuffer(){calls.deleted++},deleteProgram(){calls.deleted++},isContextLost:()=>false
  }
  return {gl,calls,data}
 }
@@ -64,6 +64,11 @@ assert.ok(game&&game.resize&&game.dispose&&game.setReducedMotion)
 assert.ok(calls.draw>=2&&data[0].length>10000&&data[0].finite&&data[1].finite)
 game.setInput('up',true);for(let t=0;t<80;t++)game.update(.2)
 assert.equal(n,1);assert.equal(status.arrived,true)
+assert.ok(calls.poseMix.some(x=>x>0&&x<1),'continuous interpolation between gait poses')
+assert.equal(calls.textureUploads,1,'safe texture fallback initialized even without Image')
+const actorFrames=data.filter(x=>x.mode===2&&x.length!==data[0].length);
+assert.ok(actorFrames.length>=12&&actorFrames.length<=25);
+assert.ok(actorFrames.every(x=>x.length===actorFrames[0].length&&x.finite),'matching vertex topology across gait keyframes')
 game.update(.2);assert.equal(n,1)
-game.setReducedMotion(true);game.resize();game.dispose();let draw=calls.draw;game.update(.2);assert.equal(calls.draw,draw);assert.equal(calls.deleted,3)
+game.setReducedMotion(true);game.resize();game.dispose();let draw=calls.draw;game.update(.2);assert.equal(calls.draw,draw);assert.ok(calls.deleted>=5&&calls.deleted<=29)
 console.log('Travel: true 3D mesh/render pipeline mock, 2 walkable routes, collision, normalized diagonal speed, frame-rate independence, distance-driven phase, goal/status once, WebGL fallback, resize and disposal passed.')
