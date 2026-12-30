@@ -1,35 +1,110 @@
 <!doctype html>
 <html lang="ko">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<meta name="theme-color" content="#101923"><meta name="description" content="월남의 꿈: Log-in, He:story — 이상재 선생의 시대를 탐험하는 역사 어드벤처">
-<title>월남의 꿈: Log-in, He:story</title>
-<link rel="stylesheet" href="style.css">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#111a20">
+  <meta name="description" content="이상재 선생의 삶을 따라 다섯 시대를 걷고 기록을 모으는 역사 이야기 게임">
+  <title>월남의 꿈: Log-인, He:story</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' rx='5' fill='%2399342a'/%3E%3Ctext x='20' y='31' font-size='30' text-anchor='middle' fill='%23ffe8bf'%3E月%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="style.css">
 </head>
 <body>
-<div id="game-shell">
-  <header class="topbar"><div class="brand"><span class="brand-mark">月</span><div><b>월남의 꿈</b><small>LOG-IN, HE:STORY</small></div></div><div class="top-meta"><span class="chapter-tag">PROLOGUE · 기록의 빛</span><button id="sources-btn" class="icon-btn" aria-label="역사 자료 열기">자료실 ↗</button><button id="sound-btn" class="icon-btn" aria-label="사운드 기능 준비 중">♪ AUDIO</button></div></header>
-  <main>
-    <section id="title-screen" class="screen title-screen">
-      <div class="title-art"><div class="sun-disc"></div><div class="mountain m1"></div><div class="mountain m2"></div><div class="archivist"> <span class="coat"></span><span class="head"></span><span class="scarf"></span></div><div class="paper-float p1">記</div><div class="paper-float p2">史</div><div class="paper-float p3">光</div></div>
-      <div class="title-copy"><p class="eyebrow">A HISTORICAL STORY ADVENTURE</p><h1>월남의 꿈<span>Log-in, He:story</span></h1><p class="title-lead">한 사람의 삶을 따라 걷고,<br>기록 속에서 우리 역사의 빛을 찾다.</p><div class="title-actions"><button id="start-btn" class="primary-btn">이야기 시작하기 <span>→</span></button><button id="continue-btn" class="secondary-btn">이어하기</button></div><p class="tiny-note">본 게임은 역사적 사실과 가상 미션을 구분하는 교육용 프로토타입입니다.</p></div>
-      <div class="title-bottom"><span>WOLNAM LEE SANG-JAE · 1850/1851—1927</span><span>BUILD 0.1.0 · WEB DEMO</span></div>
+  <svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" class="symbols" aria-hidden="true">
+    <symbol id="i-next" viewBox="0 0 24 24"><path d="M3 12h18m-7-7 7 7-7 7"/></symbol>
+    <symbol id="i-back" viewBox="0 0 24 24"><path d="M21 12H3m7 7-7-7 7-7"/></symbol>
+    <symbol id="i-close" viewBox="0 0 24 24"><path d="m5 5 14 14M19 5 5 19"/></symbol>
+    <symbol id="i-pause" viewBox="0 0 24 24"><path d="M8 5v14m8-14v14" stroke-width="3"/></symbol>
+    <symbol id="i-play" viewBox="0 0 24 24"><path d="m7 4 13 8-13 8Z" fill="currentColor"/></symbol>
+    <symbol id="i-book" viewBox="0 0 24 24"><path d="M12 6C9 4 5 3.5 2 4v14c3-.5 7 0 10 2 3-2 7-2.5 10-2V4c-3-.5-7 0-10 2v14m-7-11 4 1m6 0 4-1m-14 4 4 1m6 0 4-1"/></symbol>
+    <symbol id="i-source" viewBox="0 0 24 24"><path d="M2 9h20L12 3 2 9Zm2 10h16M2 22h20M6 12v4m4-4v4m4-4v4m4-4v4"/></symbol>
+    <symbol id="i-settings" viewBox="0 0 24 24"><path d="M3 6h4m4 0h10M3 12h10m4 0h4M3 18h6m4 0h8"/><circle cx="9" cy="6" r="2"/><circle cx="15" cy="12" r="2"/><circle cx="11" cy="18" r="2"/></symbol>
+    <symbol id="i-full" viewBox="0 0 24 24"><path d="M3 9V4h5M16 4h5v5M3 15v5h5m8 0h5v-5"/></symbol>
+    <symbol id="i-small" viewBox="0 0 24 24"><path d="M8 4v5H3m18 0h-5V4m-8 16v-5H3m18 0h-5v5"/></symbol>
+    <symbol id="i-sound" viewBox="0 0 24 24"><path d="M3 9v6h4l5 5V4L7 9Zm13-1c2 2 2 6 0 8m3-11c4 4 4 10 0 14"/></symbol>
+    <symbol id="i-mute" viewBox="0 0 24 24"><path d="M3 9v6h4l5 5V4L7 9Zm13 0 6 6m-6 0 6-6"/></symbol>
+    <symbol id="i-lamp" viewBox="0 0 24 24"><path d="M9 6c-2-6 8-6 6 0M6 9l3-3h6l3 3ZM7 10l1 9h8l1-9M7 22h10m-5-10v4m-2-2h4"/></symbol>
+    <symbol id="i-note" viewBox="0 0 24 24"><path d="M5 3h10l4 4v14H5ZM14 3v5h5M8 12h8m-8 4h6"/></symbol>
+    <symbol id="i-search" viewBox="0 0 24 24"><circle cx="10" cy="10" r="6.5"/><path d="m15 15 6 6"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="m4 13 5 5L20 6"/></symbol>
+    <symbol id="i-external" viewBox="0 0 24 24"><path d="M10 5H4v15h15v-6M13 4h7v7m0-7L10 14"/></symbol>
+    <symbol id="i-jump" viewBox="0 0 24 24"><path d="M12 18V4m-7 7 7-7 7 7M4 21h16"/></symbol>
+    <symbol id="i-repeat" viewBox="0 0 24 24"><path d="M4 5v6h6M4 11a8 8 0 1 1 1 6"/></symbol>
+    <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="5"/><path d="M12 1v3m0 16v3M1 12h3m16 0h3M4 4l2 2m12 12 2 2M4 20l2-2M18 6l2-2"/></symbol>
+    <symbol id="i-star" viewBox="0 0 24 24"><path d="m12 1 2.2 8.8L23 12l-8.8 2.2L12 23l-2.2-8.8L1 12l8.8-2.2Z" fill="currentColor" stroke="none"/></symbol>
+  </svg>
+  <main id="game" data-scene="title" aria-label="월남의 꿈">
+    <div id="landscape">
+      <canvas id="world" width="1280" height="720" aria-label="기록을 찾아 걷는 거리. 바닥을 누르거나 방향키로 이동합니다."></canvas>
+      <div id="objects" hidden></div>
+      <div id="transition" aria-hidden="true"></div>
+    </div>
+    <div id="utility">
+      <button class="round" id="sound" aria-label="효과음 끄기" title="효과음 끄기"><svg><use href="#i-sound"/></svg></button>
+      <button class="round" id="full" aria-label="전체 화면" title="전체 화면"><svg><use href="#i-full"/></svg></button>
+      <button class="round" id="settings" aria-label="환경 설정" title="환경 설정"><svg><use href="#i-settings"/></svg></button>
+    </div>
+    <section id="title-screen" aria-labelledby="title">
+      <div class="title-block">
+        <div class="years" aria-label="1898년부터 1927년까지"><i></i> 1898 <svg><use href="#i-star"/></svg> 1927 <i></i></div>
+        <h1 id="title">월남의 꿈<span class="seal" aria-hidden="true">月<br>南</span></h1>
+        <div class="sub">Log-인, He:story</div>
+        <p class="tagline">이상재 선생의 발자취를 따라<br>사라진 기록의 빛을 찾아서</p>
+        <div id="start-actions">
+          <button class="primary" id="continue" hidden><span>이어하기</span><svg><use href="#i-next"/></svg></button>
+          <button class="primary" id="start">이야기 시작<svg><use href="#i-next"/></svg></button>
+        </div>
+      </div>
+      <div id="title-foot">
+        <button id="library"><svg><use href="#i-source"/></svg>역사 자료실</button>
+        <i></i>
+        <button id="help"><svg><use href="#i-book"/></svg>놀이 방법</button>
+      </div>
     </section>
-    <section id="play-screen" class="screen play-screen hidden">
-      <div class="hud"><div class="quest-block"><span class="hud-label">현재 임무</span><b id="quest-title">흩어진 기록을 찾아라</b><small id="quest-progress">기록 조각 0 / 3</small></div><div class="stats"><div class="stat"><span>지식</span><b id="knowledge-val">0</b></div><div class="stat"><span>연대</span><b id="solidarity-val">0</b></div><div class="stat"><span>신뢰</span><b id="trust-val">0</b></div></div><button id="pause-btn" class="icon-btn">Ⅱ</button></div>
-      <div class="world-wrap"><canvas id="world" width="1280" height="620" aria-label="횡스크롤 역사 탐험 장면"></canvas><div class="world-vignette"></div><div id="interaction-hint" class="interaction-hint hidden">E  조사하기</div><div class="location-label"><span class="pin">⌖</span><span id="location-name">기억의 서고</span><small>ARCHIVE DISTRICT · 1920s INSPIRED</small></div><div class="objective-toast" id="toast" aria-live="polite"></div></div>
-      <div class="control-bar"><div class="control-help"><span><kbd>←</kbd><kbd>→</kbd> 이동</span><span><kbd>SPACE</kbd> 점프</span><span><kbd>E</kbd> 조사 / 선택</span></div><div class="mobile-controls"><button data-key="left">◀</button><button data-key="right">▶</button><button data-key="jump">점프</button><button data-key="interact">조사</button></div><div class="control-caption">기록을 살피고, 사실을 연결하세요.</div></div>
+    <section id="play-screen" aria-labelledby="chapter-title" hidden>
+      <div id="hud">
+        <div class="chapter">
+          <div id="subtitle"></div>
+          <h2 id="chapter-title"></h2>
+          <button id="goal" title="다음 목표로 걸어가기"></button>
+        </div>
+        <div class="hud-end">
+          <div class="lamp-meter" id="light-meter" role="meter" aria-label="기록의 빛" aria-valuemin="0" aria-valuemax="100">
+            <svg><use href="#i-lamp"/></svg>
+            <div><span>기록의 빛</span><div class="bar"><div id="light"></div></div></div>
+          </div>
+          <button id="journal" class="round" title="기록장 (J)" aria-label="기록장"><svg><use href="#i-book"/></svg></button>
+          <button id="pause" class="round" title="잠시 멈추기 (Esc)" aria-label="잠시 멈추기"><svg><use href="#i-pause"/></svg></button>
+        </div>
+      </div>
+      <div id="controls">
+        <div id="directions">
+          <button class="round" id="left" aria-label="왼쪽으로 걷기"><svg><use href="#i-back"/></svg></button>
+          <button class="round" id="right" aria-label="오른쪽으로 걷기"><svg><use href="#i-next"/></svg></button>
+        </div>
+        <div id="timeline" aria-label="이야기 진행도"></div>
+        <div class="actions">
+          <button class="round" id="jump" aria-label="뛰어오르기"><svg><use href="#i-jump"/></svg></button>
+          <button class="primary" id="inspect"><svg><use href="#i-search"/></svg><span>살피기</span></button>
+        </div>
+      </div>
+      <div id="intro" hidden>
+        <span id="intro-text"></span>
+        <button id="intro-close" aria-label="안내 닫기"><svg><use href="#i-close"/></svg></button>
+      </div>
     </section>
-    <section id="ending-screen" class="screen ending-screen hidden"><div class="ending-symbol">✦</div><p class="eyebrow">PROLOGUE COMPLETE</p><h2 id="ending-title">기록에 빛이 들다</h2><p id="ending-copy">작은 기록 하나가 다음 시대를 비춥니다.</p><div class="ending-stats" id="ending-stats"></div><button id="restart-btn" class="primary-btn">처음부터 다시 걷기 →</button></section>
+    <section id="ending" hidden></section>
+    <div id="notice" role="status" aria-live="polite"></div>
+    <dialog id="panel" aria-labelledby="panel-title">
+      <div class="paper">
+        <button id="close-panel" aria-label="닫기"><svg><use href="#i-close"/></svg></button>
+        <div id="panel-content"></div>
+      </div>
+    </dialog>
+    <noscript>이 게임을 실행하려면 브라우저에서 자바스크립트를 켜 주세요.</noscript>
   </main>
-  <footer class="footer"><span>© WOLNAM DREAM · EDUCATIONAL GAME PROTOTYPE</span><button id="history-note-btn">역사적 사실과 게임 설정 안내</button></footer>
-</div>
-<div id="dialog-backdrop" class="backdrop hidden"><article class="dialog" role="dialog" aria-modal="true" aria-labelledby="dialog-title"><div class="dialog-top"><span id="dialog-kicker">ARCHIVE NOTE</span><button class="close-btn" id="dialog-close" aria-label="닫기">×</button></div><h2 id="dialog-title"></h2><div id="dialog-content" class="dialog-content"></div><div id="dialog-actions" class="dialog-actions"></div></article></div>
-<div id="source-drawer" class="drawer hidden"><div class="drawer-head"><div><span class="eyebrow">HISTORICAL REFERENCE</span><h2>역사 자료실</h2></div><button id="drawer-close" class="close-btn">×</button></div><p class="drawer-intro">게임 속 역사 설명의 출발점이 된 자료입니다. 현재는 기초 출처 목록이며, 장면별 대본 확정 전 원문·1차 사료 및 전문가 검토가 필요합니다.</p><div class="source-list">
-<a href="https://theme.archives.go.kr/next/indy/viewPatriot.do?patriotid=0000000027" target="_blank" rel="noopener"><span>01 · 국가기록원</span><b>독립유공자 이력 — 이상재</b><small>기본 생애 및 독립운동 관련 활동. 출생연도는 다른 자료와 차이가 있어 교차 확인 필요.</small><i>원문 열기 ↗</i></a>
-<a href="https://encykorea.aks.ac.kr/Article/E0044608" target="_blank" rel="noopener"><span>02 · 한국민족문화대백과사전</span><b>이상재(李商在)</b><small>인물의 생애와 활동을 살펴보는 참고 항목. 출생연도 표기 차이를 함께 확인.</small><i>원문 열기 ↗</i></a>
-<a href="https://www.ymca.or.kr/history/" target="_blank" rel="noopener"><span>03 · 서울YMCA</span><b>서울YMCA 연혁</b><small>서울YMCA 창립 연혁 및 기관의 역사. 이상재를 단독 창립자로 표현하지 않도록 주의.</small><i>원문 열기 ↗</i></a>
-<a href="https://www.newswire.co.kr/newsRead.php?no=136310" target="_blank" rel="noopener"><span>04 · 보훈 관련 보도자료 아카이브</span><b>월남 이상재 선생 관련 자료</b><small>독립협회·YMCA·신간회 활동 관련 참고 자료. 공식 기록과 추가 대조 필요.</small><i>원문 열기 ↗</i></a>
-</div><div class="source-warning"><b>고증 메모</b><p>서울YMCA는 1903년 창립된 기관입니다. 이상재 선생은 초기 지도자이자 중요한 조직 활동가로 다루며, ‘혼자 창립했다’고 서술하지 않습니다. 1927년 서거를 기준으로 2027년은 서거 100주기입니다. 출생연도(1850/1851)는 현재 자료 간 차이가 있어 게임 본편에서 확정 표기하지 않습니다.</p></div></div>
-<script src="game.js"></script>
-</body></html>
+  <script src="chapters.js"></script>
+  <script src="stage.js"></script>
+  <script src="game.js"></script>
+</body>
+</html>
