@@ -2,7 +2,15 @@
 // A chapter plate is cropped once, then tracked at a slower rate than the street.
 (() => {
   'use strict'
-  const W = 1280, H = 720, WIDTH = 2400, FLOOR = 591
+  const W = 1280, H = 720, WIDTH = 2400
+  // Calibrated against the actual illustrated ground/wooden floor in each plate.
+  const scenes = [
+    {floor:620,zoom:1.30,anchorY:.82,warm:.52,lampX:.20,kind:'outdoor'},
+    {floor:624,zoom:1.25,anchorY:.84,warm:.74,lampX:.63,kind:'wood'},
+    {floor:615,zoom:1.25,anchorY:.84,warm:.42,lampX:.52,kind:'outdoor'},
+    {floor:630,zoom:1.25,anchorY:.84,warm:.68,lampX:.47,kind:'wood'},
+    {floor:636,zoom:1.25,anchorY:.84,warm:.88,lampX:.81,kind:'wood'}
+  ]
   const CAMERA_MAX = WIDTH - W
   const PLAYER_SCALE = .64, JUMP_SPEED = 430, GRAVITY = 2240
   const spots = [620, 1330, 2080]
@@ -35,6 +43,17 @@
   glow.addColorStop(1, '#ff913000')
   s.fillStyle = glow
   s.fillRect(0,0,256,256)
+  // Radial texture reused for contact shadows (soft, unlike flat black ellipses).
+  const shadowTexture = document.createElement('canvas')
+  shadowTexture.width=shadowTexture.height=128
+  const sh=shadowTexture.getContext('2d')
+  const shadowGradient=sh.createRadialGradient(64,64,1,64,64,64)
+  shadowGradient.addColorStop(0,'rgba(8,12,18,.88)')
+  shadowGradient.addColorStop(.36,'rgba(9,14,19,.55)')
+  shadowGradient.addColorStop(.77,'rgba(10,15,20,.17)')
+  shadowGradient.addColorStop(1,'rgba(10,15,20,0)')
+  sh.fillStyle=shadowGradient
+  sh.fillRect(0,0,128,128)
   function create(canvas, callbacks) {
     const ctx = canvas.getContext('2d', {alpha: false})
     const dpr = clamp(Math.max(1, innerWidth / W * devicePixelRatio), 1, 1.5)
@@ -55,6 +74,38 @@
     const baseline = [457,451,452,452,454,315,441,452]
     const npcCenter = [226,195,225,209,221,207,200,208]
     const npcFeet = [462,461,462,461,463,463,462,462]
+    const sceneInfo=()=>scenes[chapter]||scenes[0]
+    const floor=()=>sceneInfo().floor
+    const localLight=(x)=>Math.exp(-Math.pow((x-W*sceneInfo().lampX)/410,2))
+    function shadow(x,y,r,depth=0,air=0) {
+      const radius=r*(1+Math.min(45,air)*.003)
+      ctx.save()
+      ctx.globalAlpha=(.72+localLight(x)*.12)*Math.max(.48,1-air*.009)
+      ctx.drawImage(shadowTexture,x-radius,y-10-depth*.04,radius*2,25+depth*.09)
+      if(air<2) {
+        ctx.globalAlpha=.48
+        ctx.drawImage(shadowTexture,x-r*.45,y-4,r*.9,10)
+      }
+      ctx.restore()
+    }
+    // The world as a whole receives a shared evening grade after foreground drawing.
+    function grade() {
+      const darkness=.23+.19*(1-light)
+      ctx.fillStyle='rgba(7,18,35,' + darkness*(1-light) + ')'
+      ctx.fillRect(0,0,W,H)
+      const warm=sceneInfo().warm
+      ctx.fillStyle='rgba(255,199,130,'+(.035+.065*light)*warm+')'
+      ctx.fillRect(0,0,W,H)
+      const edge=ctx.createRadialGradient(W*.51,H*.47,290,W*.51,H*.47,830)
+      edge.addColorStop(0,'#09142400')
+      edge.addColorStop(1,'rgba(3,11,20,'+(.35-.15*light)+')')
+      ctx.fillStyle=edge
+      ctx.fillRect(0,0,W,H)
+    }
+    function playerFilter(x) {
+      const illumination=localLight(x)
+      return 'brightness('+(.87+.08*illumination+.07*light)+') saturate('+(.83+.11*light)+') sepia('+(.035+.075*sceneInfo().warm)+')'
+    }
 
     function shade(x,y,r,a) {
       if (a<=0) return
@@ -69,10 +120,10 @@
       const picture = img[bg(chapter)] || img[bg(0)]
       if (picture) {
         const cover = Math.max(W / picture.width, H / picture.height)
-        const rate = title ? 1.03 : 1.36
+        const rate = title ? 1.03 : sceneInfo().zoom
         const anchor = title ? .5 + .35*Math.sin(time*.11) : p.camera / CAMERA_MAX
         const w = picture.width * cover * rate, h = picture.height * cover * rate
-        ctx.drawImage(picture, (W-w)*anchor, (H-h)*.82, w,h)
+        ctx.drawImage(picture, (W-w)*anchor, (H-h)*(title?.82:sceneInfo().anchorY), w,h)
       } else {
         const wash = ctx.createLinearGradient(0,0,0,H)
         wash.addColorStop(0,'#0a1c2c')
@@ -81,20 +132,18 @@
         ctx.fillStyle=wash
         ctx.fillRect(0,0,W,H)
       }
-      const dim = title ? .22 : .62 * (1 - light)
+      const dim = title ? .22 : .16 * (1 - light)
       ctx.fillStyle = 'rgba(6,20,39,' + dim + ')'
       ctx.fillRect(0,0,W,H)
       if (!title) {
-        const sunlight = 0.09 + Math.max(0,light-.3) * .72
-        shade(880-p.camera*.23,190,620,sunlight)
-        ctx.fillStyle = 'rgba(255,206,139,' + (.06 * light) + ')'
-        ctx.fillRect(0,0,W,H)
+        const sunlight = .05 + Math.max(0,light-.25) * .49
+        shade(W*sceneInfo().lampX,220,620,sunlight)
       }
-      const edge = ctx.createRadialGradient(640,335,230,640,335,815)
-      edge.addColorStop(0,'#05102000')
-      edge.addColorStop(1,'#020b16a8')
-      ctx.fillStyle=edge
-      ctx.fillRect(0,0,W,H)
+      if(title) {
+        const edge=ctx.createRadialGradient(640,335,230,640,335,815)
+        edge.addColorStop(0,'#05102000');edge.addColorStop(1,'#020b16a8')
+        ctx.fillStyle=edge;ctx.fillRect(0,0,W,H)
+      }
     }
     function portrait() {
       const title = scene==='title'
@@ -120,35 +169,35 @@
       ctx.fillStyle=wash
       ctx.fillRect(0,480,W,240)
     }
-    function drawActor(frame,x,y,scale,facing) {
+    function drawActor(frame,x,y,scale,facing,stretch=1) {
       const image = img[atlas]
       if (!image) return
       const w = image.width/4, h = Math.floor(image.height/2)
       ctx.save()
       ctx.translate(x,y)
-      ctx.scale(scale*facing,scale)
+      ctx.scale(scale*facing,scale*stretch)
+      if(scene==='play') ctx.filter=playerFilter(x)
       ctx.drawImage(image,(frame%4)*w,frame>=4?h:0,w,h,-cut[frame],-baseline[frame],w,h)
       ctx.restore()
     }
     function actor() {
       const x = p.x-p.camera
-      ctx.beginPath()
-      ctx.ellipse(x,FLOOR+2,62+p.y*.11,8,0,0,Math.PI*2)
-      ctx.fillStyle = 'rgba(13,17,23,' + (.58+p.y*.0024) + ')'
-      ctx.fill()
+      shadow(x,floor()+1,51,0,-p.y)
       const moving = Math.abs(p.vx)>12
       const airborne = p.y < -.5
       const frame = airborne ? (p.y < -18 && Math.abs(p.vy)<270 ? 5 : 4) : pose || (moving ? 1 + Math.floor(p.stride)%4 : 0)
-      const y = FLOOR + p.y
-      shade(x-8,y-166,180,.14+light*.12)
-      drawActor(frame,x,y,moving || airborne || pose ? PLAYER_SCALE : PLAYER_SCALE+Math.sin(time*2.1)*.0018,p.facing)
+      const y = floor() + p.y
+      // Grounded idle breathing, restrained takeoff/landing compression.
+      const stretch=airborne ? 1 : pose ? 1 : moving ? 1+Math.sin(p.stride*Math.PI)*.008 : 1+(slow?0:Math.sin(time*2.1)*.004)
+      drawActor(frame,x,y,PLAYER_SCALE,p.facing,stretch)
     }
     function people() {
       const list = data.chapters[chapter].people || []
       const sheet = img[npcAtlas]
-      list.forEach((person,index) => {
+      // Back-to-front depth: both body and its contact shadow follow the floor.
+      list.map((person,index)=>({person,index})).sort((a,b)=>b.person.depth-a.person.depth).forEach(({person,index}) => {
         const x = person.x-p.camera
-        const y = FLOOR-person.depth
+        const y = floor()-person.depth
         const cast = data.cast[person.id]
         const button = peopleLayer.children[index]
         const visible=x>-135 && x<W+135
@@ -159,21 +208,21 @@
             button.style.left=x/W*100+'%'
             button.style.top=top/H*100+'%'
             button.style.height=(y-top+12)/H*100+'%'
+            button.style.zIndex=String(100-Math.round(person.depth))
             button.classList.toggle('near',Math.abs(p.x-person.x)<153)
           }
         }
         if(!visible || !sheet || !cast) return
         const cellW=sheet.width/4, cellH=Math.floor(sheet.height/2), frame=cast.frame
         const facing=Math.abs(p.x-person.x)<170?(p.x<person.x?-1:1):person.facing
-        const float=slow?0:Math.sin(time*1.5+index)*.0012
+        const breath=slow?0:Math.sin(time*1.5+index)*.004
+        const glance=slow?0:Math.sin(time*.46+index*2.1)
+        const turn=Math.abs(p.x-person.x)<170?facing:(glance<-.78?-person.facing:person.facing)
+        shadow(x,y+1,42,person.depth)
         ctx.save()
-        ctx.beginPath()
-        ctx.ellipse(x,y+2,38,6,0,0,2*Math.PI)
-        ctx.fillStyle='rgba(5,12,20,.51)'
-        ctx.fill()
         ctx.translate(x,y)
-        ctx.scale((person.scale+float)*facing,person.scale+float)
-        ctx.filter='brightness('+(.77+light*.20)+')'
+        ctx.scale(person.scale*turn,person.scale*(1+breath))
+        ctx.filter=playerFilter(x)
         ctx.drawImage(sheet,(frame%4)*cellW,frame>=4?cellH:0,cellW,cellH,
           -npcCenter[frame],-npcFeet[frame],cellW,cellH)
         ctx.restore()
@@ -191,7 +240,9 @@
       const ready = !gate || found===3
       const near = Math.abs(p.x-spots[index]) < 144
       const pulse = Math.sin(time*2.7+index)
-      const y = FLOOR - (gate ? 102 : 68) + pulse*5
+      const ground=floor()-4
+      const h=gate?100:78
+      const y=ground-h*.43
       if (button) {
         button.hidden = false
         button.style.left = x/W*100+'%'
@@ -199,16 +250,13 @@
         button.classList.toggle('near',near)
       }
       if (complete) return
-      ctx.beginPath()
-      ctx.ellipse(x,FLOOR+2,42,6,0,0,Math.PI*2)
-      ctx.fillStyle='#0b10176b'
-      ctx.fill()
-      shade(x,y,gate?162:112,ready ? .85+pulse*.13 : .25)
+      shadow(x,ground+1,35)
+      shade(x,y,gate?132:82,ready ? .57+pulse*.09 : .18)
       if (ready) {
         for(let a=0;a<8;a++) {
           const phase = (time*.4 + a*.173)%1
           const px = x + Math.sin(a*26+time*1.4)*48
-          const py = FLOOR - phase*(gate?177:122)
+          const py = ground - phase*(gate?144:92)
           ctx.fillStyle='rgba(255,230,154,'+Math.sin(Math.PI*phase)+')'
           ctx.fillRect(px,py,2.1,2.1)
         }
@@ -217,8 +265,12 @@
       const item = img[ui]
       if (item) {
         const width = Math.floor(item.width/3), height = Math.floor(item.height/2)
-        const h = gate ? 128 : 95, w = h*width/height
-        ctx.drawImage(item,cell%3*width+2,cell>=3?height+2:2,width-4,height-4,x-w/2,y-h/2,w,h)
+        const w = h*width/height
+        ctx.save()
+        ctx.filter=playerFilter(x)
+        const foot=[.94,.84,.95,.96,.91,.96][cell]
+        ctx.drawImage(item,cell%3*width+2,cell>=3?height+2:2,width-4,height-4,x-w/2,ground-h*foot,w,h)
+        ctx.restore()
       } else {
         ctx.save()
         ctx.translate(x,y)
@@ -254,7 +306,7 @@
         const age = time-speck.t
         ctx.fillStyle='rgba(250,217,154,' + Math.max(0,.64-age*1.4) + ')'
         ctx.beginPath()
-        ctx.arc(speck.x-p.camera+age*speck.v,FLOOR-3-age*speck.h,2.2+age*3,0,Math.PI*2)
+        ctx.arc(speck.x-p.camera+age*speck.v,floor()-3-age*speck.h,2.2+age*3,0,Math.PI*2)
         ctx.fill()
       }
       while(dust.length && time-dust[0].t > .5) dust.shift()
@@ -266,7 +318,7 @@
     }
     function step() {
       callbacks.effect('step')
-      if (slow) return
+      if (slow || sceneInfo().kind==='wood') return
       for(let n=0;n<3;n++){
         dust.push({t:time,x:p.x-p.facing*18,v:-p.facing*(12+n*18),h:12+n*21})
       }
@@ -292,7 +344,7 @@
           }
         }
       }
-      const speed = travel*318
+      const speed = travel*278
       p.vx = mix(p.vx,speed,1-Math.exp(-dt*(travel ? 18 : 25)))
       if(Math.abs(p.vx)<.65) p.vx=0
       if(travel) p.facing=travel
@@ -302,8 +354,8 @@
       p.x=clamp(p.x+dist,58,WIDTH-58)
       if(p.x===before && (p.x<=58 || p.x>=WIDTH-58)) p.vx=0
       if(p.y || p.vy) {
+        p.y += p.vy*dt + .5*GRAVITY*dt*dt
         p.vy += dt*GRAVITY
-        p.y += p.vy*dt
         if(p.y>=0){p.y=p.vy=0;step()}
       } else {
         const old = Math.floor(p.stride/2)
@@ -314,7 +366,7 @@
       p.camera=slow ? next : mix(p.camera,next,1-Math.exp(-dt*8.8))
     }
     function frame(ms) {
-      const dt = Math.min(.05, (ms-last)*.001)
+      const dt = last ? clamp((ms-last)*.001,0,.05) : 1/60
       last = ms
       if (!slow && !busy) time+=dt
       if(scene==='play' && !busy) move(dt)
@@ -324,10 +376,11 @@
         people()
         for(let n=0;n<3;n++) hotspot(n)
         actor()
+        grade()
       } else portrait()
       atmosphere()
       if(flare>0 && !slow) {
-        shade(p.x-p.camera,FLOOR-86,240+(1-flare)*440,flare*.63)
+        shade(p.x-p.camera,floor()-86,240+(1-flare)*440,flare*.63)
         flare=Math.max(0,flare-dt*1.4)
       }
       if(reaction>0 && !slow){

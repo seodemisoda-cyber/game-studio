@@ -5,7 +5,7 @@ const makeEl=()=>({hidden:false,style:{},classList:{toggle(){}},children:[]})
 const objects=makeEl(),people=makeEl()
 objects.children=Array.from({length:3},makeEl)
 people.children=Array.from({length:5},makeEl)
-let lastActorY=591, actorScale=0, draws=0, cur={x:0,y:0,sx:1},stack=[]
+let lastActorY=620, actorScale=0, draws=0, cur={x:0,y:0,sx:1},stack=[]
 const gradient={addColorStop(){}}
 const ctx=new Proxy({save(){stack.push({...cur})},restore(){cur=stack.pop()||cur},translate(x,y){cur.x=x;cur.y=y},
  scale(x){cur.sx=x},drawImage(i){if(i.src?.includes('player-atlas.webp')){lastActorY=cur.y;actorScale=Math.abs(cur.sx)}if(i.src?.includes('npc-atlas.webp'))draws++},
@@ -27,17 +27,19 @@ assert.ok(actorScale>=.63 && actorScale<.65,'player is enlarged')
 assert.ok(draws>=3,'NPCs rendered')
 assert.equal(people.hidden,false)
 stage.jump()
+const groundY=lastActorY
 let peak=0
-for(let i=0;i<50;i++){tick();peak=Math.max(peak,591-lastActorY)}
+for(let i=0;i<50;i++){tick();peak=Math.max(peak,groundY-lastActorY)}
 assert.ok(peak>=25&&peak<=50,'jump stays low: '+peak)
-assert.equal(lastActorY,591)
+assert.equal(lastActorY,groundY)
 stage.walkPerson(0)
 for(let i=0;i<150&&met!==0;i++)tick()
 assert.equal(met,0,'NPC arrival opens person')
 stage.walk(0)
 for(let i=0;i<150&&inspected!==0;i++)tick()
 assert.equal(inspected,0,'standard clue arrival still works')
-for(let i=0;i<5;i++){stage.show('play',i,.45);tick();assert.equal(people.hidden,false);assert.equal(sandbox.window.WOLNAM.chapters[i].people.length,5)}
+const floors=[620,624,615,630,636]
+for(let i=0;i<5;i++){stage.show('play',i,.45);tick();assert.equal(people.hidden,false);assert.equal(lastActorY,floors[i],'calibrated floor '+i);assert.equal(sandbox.window.WOLNAM.chapters[i].people.length,5)}
 stage.show('ending',4,.8)
 tick();assert.equal(people.hidden,true)
 console.log('stage smoke passed — scale',actorScale.toFixed(2),'jump peak',Math.round(peak),'px; NPC and clue arrival, all 5 chapter layouts')

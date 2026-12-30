@@ -23,7 +23,7 @@
   const defaults = {
     audio:true, large:false, contrast:false,
     reduced:matchMedia('(prefers-reduced-motion: reduce)').matches,
-    keys:{left:'KeyA',right:'KeyD',jump:'Space',inspect:'KeyE',journal:'KeyJ'}
+    keys:{left:'KeyA',right:'KeyD',jump:'Space',inspect:'KeyE',talk:'KeyF',journal:'KeyJ'}
   }
   const prefs = {...defaults, ...load(prefsKey)}
   prefs.keys = {...defaults.keys, ...prefs.keys}
@@ -123,6 +123,7 @@
     $('jump').title=`점프 (${keyLabel('jump')})`
     $('inspect').title=`살피기 (${keyLabel('inspect')} / Enter)`
     $('journal').title=`기록장 (${keyLabel('journal')})`
+    $('game').dataset.talkKey=keyLabel('talk')
   }
   function keyLabel(name) {
     const code=prefs.keys[name]
@@ -202,13 +203,15 @@
     const position=(c.frame%4)*100/3
     const vert=c.frame>=4?100:0
     const extra=person.id==='lee'?'<p><b>이 장에서 살펴볼 기록</b><br>'+esc(current().historicalFact)+'</p>':''
+    const speaking=person.line&&!c.sources.length
     stage.pose=7
-    show('person','꿈속의 만남',esc(c.name),
+    show('person',speaking?'꿈속의 대화 · 창작':'기록 속 인물',esc(c.name),
       `<section class="reading"><span class="cast-portrait" style="background-position:${position}% ${vert}%"></span><div>
-        <span class="cast-role">${esc(c.role)}</span><p>${esc(c.bio)}</p>${extra}</div></section>
+        <span class="cast-role">${esc(c.role)}</span>
+        ${speaking?`<p class="spoken">${esc(person.line)}</p>`:`<p>${esc(c.bio)}</p>${extra}`}</div></section>
         ${c.sources.length?references(c.sources):''}
         <p class="subtle">꿈속 인물과 만남은 교육을 위한 창작 장면입니다.</p>`,
-      action('close','돌아가기 '+icon('check'),'primary'))
+      action('close','계속 걷기 '+icon('check'),'primary'),'conversation')
   }
   function visitPerson(index) {
     if(!stage.active || !current().people?.[index]) return
@@ -216,6 +219,16 @@
     const person=current().people[index]
     if(Math.abs(stage.x-person.x)<=153) {stage.stop();meet(index)}
     else stage.walkPerson(index)
+  }
+  function talkNearby() {
+    if(!stage.active) return
+    let nearest=-1,distance=Infinity
+    ;(current().people||[]).forEach((person,i)=>{
+      const d=Math.abs(stage.x-person.x)
+      if(d<distance){distance=d;nearest=i}
+    })
+    if(nearest>=0 && distance<=180) return visitPerson(nearest)
+    notice('인물에게 가까이 다가가 대화하세요.')
   }
   function travel(index=objective()) {
     if(!stage.active) return
@@ -386,12 +399,13 @@
       `<div class="guide">
         <p>${esc(readingGuide)}</p>
         <h3>두 기록을 찾아 등불 앞에서 선택하세요.</h3>
-        <p>반짝이는 물건을 누르면 그곳으로 걸어가요. ‘살피기’를 누르면 다음 물건을 찾아가요. 인물이나 이름표를 누르면 가까이 다가가 그 인물의 이야기를 읽을 수 있어요. 각 장에서 단서와 역사 기록을 모으고, 두 기록을 바탕으로 답을 골라 보세요.</p>
+        <p>반짝이는 물건을 누르면 그곳으로 걸어가요. ‘살피기’를 누르면 다음 물건을 찾아가요. 인물이나 이름표를 누르면 가까이 다가가 그 인물의 이야기를 읽을 수 있어요. 가까이에서는 대화 키로 만날 수 있어요. 각 장에서 단서와 역사 기록을 모으고, 두 기록을 바탕으로 답을 골라 보세요.</p>
         <p>기록에 잘 맞는 답을 고르면 등불이 밝아져요. 다섯 번의 선택이 결말을 바꿔요. 결말을 본 뒤 기록장에서 선택을 바꿀 수 있어요.</p>
         <div class="key-guide">
           <span>이동</span><span>← → 또는 ${keys(['left','right'])}</span>
           <span>뛰어오르기</span><span>${keys(['jump'])}</span>
           <span>살피기</span><span>${keys(['inspect'])} 또는 <kbd>Enter</kbd></span>
+          <span>인물과 대화</span><span>${keys(['talk'])}</span>
           <span>기록장</span><span>${keys(['journal'])}</span>
           <span>선택지</span><span><kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd></span>
           <span>멈춤 · 닫기</span><span><kbd>Esc</kbd></span>
@@ -399,7 +413,7 @@
         <p class="subtle">진행 상황은 이 브라우저에 자동 저장돼요. 브라우저의 저장 기능이 꺼져 있으면 창을 닫을 때 기록이 사라져요.</p>
       </div>`,action('close','알겠어요 '+icon('check'),'primary'),'wide')
   }
-  const keyNames={left:'왼쪽',right:'오른쪽',jump:'뛰기',inspect:'살피기',journal:'기록장'}
+  const keyNames={left:'왼쪽',right:'오른쪽',jump:'뛰기',inspect:'살피기',talk:'인물 대화',journal:'기록장'}
   function settings(note='') {
     const options=[['audio','배경 음악과 효과음'],['large','읽기 글자 크게'],['contrast','높은 명암 대비'],['reduced','움직임 줄이기']]
     show('settings','화면 · 소리 · 조작','환경 설정',
@@ -617,6 +631,7 @@
       stage.key(op,true)
     } else if(op==='jump') stage.jump()
     else if(op==='inspect') interact()
+    else if(op==='talk') talkNearby()
     else if(op==='journal') journal()
   })
   document.addEventListener('keyup',e=>{
