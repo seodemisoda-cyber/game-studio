@@ -6,7 +6,7 @@
       "id": "playability",
       "owner": "게임플레이",
       "status": "pending",
-      "criterion": "시네마틱 제1화의 조사 및 선택에서 세 결말 도달, 제한시간 종료와 저장 복구를 실제 브라우저에서 확인하고 이전 탐험판 회귀를 검사한다.",
+      "criterion": "두 시네마틱 에피소드의 선택 기억·3개 최종 결말, 3D 두 경로의 이동/도착, 제한시간 종료와 저장 복구를 실제 브라우저에서 확인하고 이전 탐험판 회귀를 검사한다.",
       "evidence": [
         "games/wolnam-dream/investigation/test.mjs",
         "games/wolnam-dream/investigation/field-test.mjs",
@@ -15,7 +15,10 @@
         "games/wolnam-dream/investigation/continuity-test.mjs",
         "games/wolnam-dream/investigation/decision-test.mjs",
         "games/wolnam-dream/cinematic/engine-test.mjs",
-        "games/wolnam-dream/cinematic/episode.json"
+        "games/wolnam-dream/cinematic/episode.json",
+        "games/wolnam-dream/cinematic/campaign-test.mjs",
+        "games/wolnam-dream/cinematic/controller-test.mjs",
+        "games/wolnam-dream/cinematic/travel-test.mjs"
       ]
     },
     {
@@ -25,7 +28,9 @@
       "criterion": "목표 기기와 브라우저를 기록하고 장면 전환·카메라 연출·선택 입력 중 프레임 간격과 입력 지연을 측정한다.",
       "evidence": [
         "games/wolnam-dream/investigation/actor-test.mjs",
-        "games/wolnam-dream/cinematic/style.css"
+        "games/wolnam-dream/cinematic/style.css",
+        "games/wolnam-dream/cinematic/travel.js",
+        "games/wolnam-dream/cinematic/travel-test.mjs"
       ]
     },
     {
@@ -51,7 +56,9 @@
         "research/history/lee-sang-jae.ko.md",
         "games/wolnam-dream/investigation/continuity-test.mjs",
         "games/wolnam-dream/cinematic/episode.json",
-        "games/wolnam-dream/cinematic/episode-notes.md"
+        "games/wolnam-dream/cinematic/episode-notes.md",
+        "games/wolnam-dream/cinematic/episode2.patch.json",
+        "games/wolnam-dream/cinematic/episode2-notes.md"
       ]
     },
     {
@@ -102,7 +109,8 @@
         "games/wolnam-dream/investigation/build.mjs",
         "games/wolnam-dream/investigation/continuity-test.mjs",
         "games/wolnam-dream/cinematic/README.md",
-        "games/wolnam-dream/cinematic/build.mjs"
+        "games/wolnam-dream/cinematic/build.mjs",
+        "games/wolnam-dream/cinematic/campaign-test.mjs"
       ]
     }
   ]

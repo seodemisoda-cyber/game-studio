@@ -1128,6 +1128,52 @@
         "basis": "이 프로젝트용 AI 생성 원화. 역사적 실제 사진이 아닌 재해석 일러스트이며, 외부 배포 권리 검토 및 시대·인물 감수가 필요함.",
         "attribution": "Game Studio · AI 생성 원화"
       }
+    },
+    {
+      "id": "master-cinematic-ymca-a",
+      "origin": "generated_images/exec-04274a33-cff7-4d76-842b-61ff2b8ffc55.png",
+      "production_history": "기존 자체 원화에 맞추어 1904년 제2화의 독자 일러스트 4컷 제작; 2×2 패널 ymca-street, ymca-hall, ymca-lee, ymca-class; 836×470 WebP 최적화.",
+      "inputs": [
+        "master-cinematic-sheet-a"
+      ],
+      "bytes": 3027766,
+      "sha256": "d105d4ba0c424fddb59e081ee33d2a1ffd02cfde34d5c85ae24e5a56b32ed990",
+      "creator": "Game Studio 제작 세션",
+      "image": {
+        "width": 1672,
+        "height": 941
+      },
+      "rights": {
+        "status": "review",
+        "uses": [
+          "internal-review"
+        ],
+        "basis": "이 프로젝트용 AI 생성 원화. 역사적 실제 사진이 아닌 재해석 일러스트이며, 외부 배포 권리 검토 및 시대·인물 감수가 필요함.",
+        "attribution": "Game Studio · AI 생성 원화"
+      }
+    },
+    {
+      "id": "master-cinematic-ymca-b",
+      "origin": "generated_images/exec-b198342b-8a05-410c-a1d4-9c313dc2ad15.png",
+      "production_history": "기존 자체 원화에 맞추어 1904년 제2화의 독자 일러스트 4컷 제작; 2×2 패널 ymca-crisis, ymca-night, ymca-open, ymca-dawn; 836×470 WebP 최적화.",
+      "inputs": [
+        "master-cinematic-sheet-a"
+      ],
+      "bytes": 3234645,
+      "sha256": "39f405ea07ce4db2432444775a2a9c8e577f49f3964c51fa2b1d1bdad426ca2d",
+      "creator": "Game Studio 제작 세션",
+      "image": {
+        "width": 1672,
+        "height": 941
+      },
+      "rights": {
+        "status": "review",
+        "uses": [
+          "internal-review"
+        ],
+        "basis": "이 프로젝트용 AI 생성 원화. 역사적 실제 사진이 아닌 재해석 일러스트이며, 외부 배포 권리 검토 및 시대·인물 감수가 필요함.",
+        "attribution": "Game Studio · AI 생성 원화"
+      }
     }
   ]
 }

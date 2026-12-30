@@ -5,7 +5,7 @@
 (() => {
   'use strict';
   const VERSION = 1;
-  const SHOTS = new Set(['street','alley','lee','press','storm','choice','dawn','room']);
+  const SHOTS = new Set(['street','alley','lee','press','storm','choice','dawn','room','ymca-street','ymca-hall','ymca-lee','ymca-class','ymca-crisis','ymca-night','ymca-open','ymca-dawn']);
   const STAT_KEYS = ['trust','light','record'];
   const STAT_RANGE = { trust:[-20,20], light:[0,100], record:[0,100] };
   const own = (o,k) => Object.prototype.hasOwnProperty.call(o,k);
@@ -35,6 +35,9 @@
       if(types.length!==1) fail(at+'exactly one of next/choice/action/branch/end is required');
       const type=types[0];
       if(!SHOTS.has(n.shot)||typeof n.speaker!=='string'||typeof n.line!=='string') fail(at+'invalid shot, speaker or line');
+      if(own(n,'chapter')&&![1,2].includes(n.chapter))fail(at+'invalid chapter');
+      if(own(n,'travel')&&(type!=='next'||!obj(n.travel)||!['street','courtyard'].includes(n.travel.route)||!str(n.travel.objective)))fail(at+'invalid travel route');
+      if(own(n,'chapterEnd')&&(type!=='next'||!obj(n.chapterEnd)||!str(n.chapterEnd.title)||!str(n.chapterEnd.summary)))fail(at+'invalid chapter recap');
       if(own(n,'location')&&!str(n.location))fail(at+'location must be nonempty');
       if(own(n,'fact')&&(!str(n.fact)||!own(facts,n.fact))) fail(at+'unknown fact '+n.fact);
       if(own(n,'set')&&!effectsValid(n.set))fail(at+'invalid stat deltas');
@@ -50,6 +53,7 @@
           if(own(o,'effects')&&!effectsValid(o.effects))fail(at+'invalid option effects '+o.id);
           if(own(o,'flag')&&!str(o.flag))fail(at+'invalid option flag '+o.id);
           if(own(o,'feedback')&&!str(o.feedback))fail(at+'invalid option feedback '+o.id);
+          if(own(o,'memory')&&(!obj(o.memory)||!str(o.memory.person)||!['warm','wary','neutral'].includes(o.memory.tone)||!str(o.memory.text)))fail(at+'invalid memory '+o.id);
           if(type==='action'&&(!inRange(o.x,0,100)||!inRange(o.y,0,100)))fail(at+'invalid action hotspot '+o.id);
         }
         if(own(c,'seconds')&&(!inRange(c.seconds,0.01,600)||!seen.has(c.default)))fail(at+'timed decision requires valid seconds and a safe default');
@@ -140,7 +144,7 @@
     const node=s.node;
     apply(s,o.effects);
     if(o.flag&&!s.flags.includes(o.flag))s.flags.push(o.flag);
-    s.history.push({node,id:o.id,label:o.label,feedback:o.feedback??'',timedOut});
+    s.history.push({node,id:o.id,label:o.label,feedback:o.feedback??'',timedOut,...(o.memory?{memory:{...o.memory}}:{})});
     enter(ep,s,o.next);return true;
   }
   function tick(ep,s,deltaSeconds,enabled=true){
@@ -178,13 +182,26 @@
         replay.history.length!==s.history.length)return false;
       for(let i=0;i<replay.history.length;i++){
         const a=replay.history[i],b=s.history[i];
-        if(!obj(b)||Object.keys(a).some(k=>a[k]!==b[k]))return false;
+        if(!obj(b)||Object.keys(a).some(k=>!eq(a[k],b[k])))return false;
       }
       const c=timing(ep,replay);
       return c?inRange(s.remaining,0,c.seconds):s.remaining===null;
     }catch{return false;}
   }
+  function migrateFirstChapter(ep,legacy){
+    try{
+      if(!obj(legacy)||legacy.version!==1||!Array.isArray(legacy.visited)||!Array.isArray(legacy.history))return null;
+      const migrated=JSON.parse(JSON.stringify(legacy));
+      if(!migrated.visited.every(id=>ep.nodes[id]?.chapter===1))return null;
+      for(const h of migrated.history){
+        const option=choiceOf(ep.nodes[h.node])?.options?.find(o=>o.id===h.id);
+        if(option?.memory)h.memory={...option.memory};
+      }
+      if(ep.nodes[migrated.node]?.chapterEnd)migrated.finished=false;
+      return validateState(ep,migrated)?migrated:null;
+    }catch{return null;}
+  }
   globalThis.WolnamCinema=Object.freeze({
-    VERSION,validateEpisode,create,restart:create,current,timing,validateState,advance,choose,tick
+    VERSION,validateEpisode,create,restart:create,current,timing,validateState,migrateFirstChapter,advance,choose,tick
   });
 })();

@@ -1,8 +1,8 @@
 {
   "schema_version": 1,
   "id": "wolnam-cinematic",
-  "title": "월남의 꿈 시네마틱 제1화 전용 아트",
-  "version": "1.0.0",
+  "title": "월남의 꿈 시네마틱 제1·2화 전용 아트",
+  "version": "1.1.0",
   "mount": "games/wolnam-dream/cinematic/assets",
   "exclusive_mount": true,
   "assets": [
@@ -218,6 +218,230 @@
         "description": "2×2 원화 2행 2열 패널 추출 및 WebP 변환.",
         "sources": [
           "master-cinematic-sheet-b"
+        ],
+        "tools": []
+      },
+      "rights": {
+        "status": "review",
+        "uses": [
+          "internal-review"
+        ],
+        "basis": "이 프로젝트용 AI 생성 원화. 역사적 실제 사진이 아닌 재해석 일러스트이며, 외부 배포 권리 검토 및 시대·인물 감수가 필요함.",
+        "attribution": "Game Studio · AI 생성 원화"
+      }
+    },
+    {
+      "id": "ymca-street",
+      "kind": "image",
+      "path": "ymca-street.webp",
+      "bytes": 121022,
+      "sha256": "498ecc40b5e24b2923b81eafcacf8fd55feb666096d3c7b2201cabbf8e8fb98c",
+      "image": {
+        "width": 836,
+        "height": 470
+      },
+      "origin": {
+        "method": "derived",
+        "creator": "Game Studio 제작 세션",
+        "description": "2×2 원화 1행 1열 패널 추출 및 WebP 품질 84 변환.",
+        "sources": [
+          "master-cinematic-ymca-a"
+        ],
+        "tools": []
+      },
+      "rights": {
+        "status": "review",
+        "uses": [
+          "internal-review"
+        ],
+        "basis": "이 프로젝트용 AI 생성 원화. 역사적 실제 사진이 아닌 재해석 일러스트이며, 외부 배포 권리 검토 및 시대·인물 감수가 필요함.",
+        "attribution": "Game Studio · AI 생성 원화"
+      }
+    },
+    {
+      "id": "ymca-hall",
+      "kind": "image",
+      "path": "ymca-hall.webp",
+      "bytes": 87266,
+      "sha256": "8625b362f17588db6b11eccff56005350c658bfa38f068699fc4e34c57f0df4b",
+      "image": {
+        "width": 836,
+        "height": 470
+      },
+      "origin": {
+        "method": "derived",
+        "creator": "Game Studio 제작 세션",
+        "description": "2×2 원화 1행 2열 패널 추출 및 WebP 품질 84 변환.",
+        "sources": [
+          "master-cinematic-ymca-a"
+        ],
+        "tools": []
+      },
+      "rights": {
+        "status": "review",
+        "uses": [
+          "internal-review"
+        ],
+        "basis": "이 프로젝트용 AI 생성 원화. 역사적 실제 사진이 아닌 재해석 일러스트이며, 외부 배포 권리 검토 및 시대·인물 감수가 필요함.",
+        "attribution": "Game Studio · AI 생성 원화"
+      }
+    },
+    {
+      "id": "ymca-lee",
+      "kind": "image",
+      "path": "ymca-lee.webp",
+      "bytes": 65706,
+      "sha256": "b0e46dd57f4a50e188773d7a569eb6d0df783146b4855b5f75920c98f31711fe",
+      "image": {
+        "width": 836,
+        "height": 470
+      },
+      "origin": {
+        "method": "derived",
+        "creator": "Game Studio 제작 세션",
+        "description": "2×2 원화 2행 1열 패널 추출 및 WebP 품질 84 변환.",
+        "sources": [
+          "master-cinematic-ymca-a"
+        ],
+        "tools": []
+      },
+      "rights": {
+        "status": "review",
+        "uses": [
+          "internal-review"
+        ],
+        "basis": "이 프로젝트용 AI 생성 원화. 역사적 실제 사진이 아닌 재해석 일러스트이며, 외부 배포 권리 검토 및 시대·인물 감수가 필요함.",
+        "attribution": "Game Studio · AI 생성 원화"
+      }
+    },
+    {
+      "id": "ymca-class",
+      "kind": "image",
+      "path": "ymca-class.webp",
+      "bytes": 88362,
+      "sha256": "8179d765f0aeea94d642adb787fb9d686fe98a36d2fccd068968cda86640b82b",
+      "image": {
+        "width": 836,
+        "height": 470
+      },
+      "origin": {
+        "method": "derived",
+        "creator": "Game Studio 제작 세션",
+        "description": "2×2 원화 2행 2열 패널 추출 및 WebP 품질 84 변환.",
+        "sources": [
+          "master-cinematic-ymca-a"
+        ],
+        "tools": []
+      },
+      "rights": {
+        "status": "review",
+        "uses": [
+          "internal-review"
+        ],
+        "basis": "이 프로젝트용 AI 생성 원화. 역사적 실제 사진이 아닌 재해석 일러스트이며, 외부 배포 권리 검토 및 시대·인물 감수가 필요함.",
+        "attribution": "Game Studio · AI 생성 원화"
+      }
+    },
+    {
+      "id": "ymca-crisis",
+      "kind": "image",
+      "path": "ymca-crisis.webp",
+      "bytes": 123530,
+      "sha256": "c841d6b0f707c5d0e9a8e0196237231d1b1b7379f30a930cc8e8bedaac7ee1ae",
+      "image": {
+        "width": 836,
+        "height": 470
+      },
+      "origin": {
+        "method": "derived",
+        "creator": "Game Studio 제작 세션",
+        "description": "2×2 원화 1행 1열 패널 추출 및 WebP 품질 84 변환.",
+        "sources": [
+          "master-cinematic-ymca-b"
+        ],
+        "tools": []
+      },
+      "rights": {
+        "status": "review",
+        "uses": [
+          "internal-review"
+        ],
+        "basis": "이 프로젝트용 AI 생성 원화. 역사적 실제 사진이 아닌 재해석 일러스트이며, 외부 배포 권리 검토 및 시대·인물 감수가 필요함.",
+        "attribution": "Game Studio · AI 생성 원화"
+      }
+    },
+    {
+      "id": "ymca-night",
+      "kind": "image",
+      "path": "ymca-night.webp",
+      "bytes": 88636,
+      "sha256": "348e7c00430d044909806067ecc5760a9c9d2f8d024174503db5b299feb23f8e",
+      "image": {
+        "width": 836,
+        "height": 470
+      },
+      "origin": {
+        "method": "derived",
+        "creator": "Game Studio 제작 세션",
+        "description": "2×2 원화 1행 2열 패널 추출 및 WebP 품질 84 변환.",
+        "sources": [
+          "master-cinematic-ymca-b"
+        ],
+        "tools": []
+      },
+      "rights": {
+        "status": "review",
+        "uses": [
+          "internal-review"
+        ],
+        "basis": "이 프로젝트용 AI 생성 원화. 역사적 실제 사진이 아닌 재해석 일러스트이며, 외부 배포 권리 검토 및 시대·인물 감수가 필요함.",
+        "attribution": "Game Studio · AI 생성 원화"
+      }
+    },
+    {
+      "id": "ymca-open",
+      "kind": "image",
+      "path": "ymca-open.webp",
+      "bytes": 92134,
+      "sha256": "9de1c7d62514361f374861ea8ded7331224ee85f931cdecdb2361ec912b2c010",
+      "image": {
+        "width": 836,
+        "height": 470
+      },
+      "origin": {
+        "method": "derived",
+        "creator": "Game Studio 제작 세션",
+        "description": "2×2 원화 2행 1열 패널 추출 및 WebP 품질 84 변환.",
+        "sources": [
+          "master-cinematic-ymca-b"
+        ],
+        "tools": []
+      },
+      "rights": {
+        "status": "review",
+        "uses": [
+          "internal-review"
+        ],
+        "basis": "이 프로젝트용 AI 생성 원화. 역사적 실제 사진이 아닌 재해석 일러스트이며, 외부 배포 권리 검토 및 시대·인물 감수가 필요함.",
+        "attribution": "Game Studio · AI 생성 원화"
+      }
+    },
+    {
+      "id": "ymca-dawn",
+      "kind": "image",
+      "path": "ymca-dawn.webp",
+      "bytes": 104238,
+      "sha256": "ba76adca14b9b161e12913374ea35b4de255c47f305222e246091252d61b87a5",
+      "image": {
+        "width": 836,
+        "height": 470
+      },
+      "origin": {
+        "method": "derived",
+        "creator": "Game Studio 제작 세션",
+        "description": "2×2 원화 2행 2열 패널 추출 및 WebP 품질 84 변환.",
+        "sources": [
+          "master-cinematic-ymca-b"
         ],
         "tools": []
       },

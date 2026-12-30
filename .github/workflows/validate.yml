@@ -44,3 +44,5 @@ jobs:
       - run: git diff --exit-code -- data.js
       - run: node engine-test.mjs
       - run: node controller-test.mjs --standalone=/tmp/wolnam-cinematic.html
+      - run: node travel-test.mjs
+      - run: node campaign-test.mjs

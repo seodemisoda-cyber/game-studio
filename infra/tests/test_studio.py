@@ -40,7 +40,7 @@ class StudioIntegration(unittest.TestCase):
         game = self.studio.games["wolnam-dream"]
         self.assertEqual(game["entry"], "cinematic/index.html")
         self.assertIn("wolnam-cinematic", game["asset_packages"])
-        self.assertEqual(len(self.studio.packages["wolnam-cinematic"]["assets"]), 8)
+        self.assertEqual(len(self.studio.packages["wolnam-cinematic"]["assets"]), 16)
         self.assertTrue((ROOT / game["path"] / "investigation/index.html").is_file())
         self.assertIn('href="games/wolnam-dream/investigation/index.html"', (ROOT / "index.html").read_text())
         self.assertIn("wolnam-walk", self.studio.clips)
