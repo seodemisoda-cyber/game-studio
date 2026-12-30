@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
 import './engine.js'
 import {loadCampaign} from './campaign.mjs'
-const E=globalThis.WolnamCinema,ep=loadCampaign(),base=JSON.parse(readFileSync(new URL('episode.json',import.meta.url),'utf8'))
+const E=globalThis.WolnamCinema,ep=loadCampaign({through:2}),base=JSON.parse(readFileSync(new URL('episode.json',import.meta.url),'utf8'))
 const copy=o=>JSON.parse(JSON.stringify(o))
 assert.equal(E.validateEpisode(ep),true)
 let total=0;const reached=new Set(),ends={},memories=new Set()

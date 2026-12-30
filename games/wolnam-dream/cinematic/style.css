@@ -150,3 +150,19 @@ dialog{padding:0;width:min(510px,calc(100vw - 24px));max-height:min(80vh,700px);
 .travel-layer.arrived .travel-objective{border-left-color:#f0d095}
 .reduce-motion .film.speaker-focus .art{transform:none!important}
 .reduce-motion .film.travel-cut .visual-space,.reduce-motion .film.consequence .edge{animation:none!important}
+
+/* Chapter 3: separate original art, rain urgency and speaker-focused framing. */
+.art[data-shot="y3-street"]{background-image:var(--shot-y3-street)}
+.art[data-shot="y3-meeting"]{background-image:var(--shot-y3-meeting)}
+.art[data-shot="y3-crisis"]{background-image:var(--shot-y3-crisis)}
+.art[data-shot="y3-dawn"]{background-image:var(--shot-y3-dawn)}
+.film[data-shot="y3-crisis"] .rain,.film[data-shot="y3-crisis"] .loose-papers{display:block}
+.film[data-shot="y3-crisis"] .shading{background:linear-gradient(0deg,#081412e8,transparent 50%),linear-gradient(180deg,#081412a0,transparent 25%),radial-gradient(ellipse at 50% 45%,transparent 40%,#23171080 100%)}
+.film[data-shot="y3-crisis"] .visual-space{animation:storm-shift .60s ease-out both}
+.reduce-motion .film[data-shot="y3-crisis"] .visual-space{animation:none!important}
+
+/* Plain, high-contrast last-five-second feedback (no strobe or extra overlay). */
+.choice-timer.urgent>i{background:#ec8c69;box-shadow:0 0 6px #e6a27b9c}
+.film[data-shot="y3-crisis"].action-mode .choice{line-height:1.45;min-height:44px}
+.film[data-shot="y3-crisis"].action-mode .hotspot{border-color:#f5c57b;box-shadow:0 0 0 4px #f1bc5c24,0 4px 12px #0009}
+@media(max-height:620px) and (min-width:761px){.menu-content{padding:30px 0 60px}.title{font-size:clamp(55px,7vw,95px)}.menu-btn{padding:9px 14px}.menu-blurb{margin-bottom:16px}.title-en{margin-bottom:12px}}

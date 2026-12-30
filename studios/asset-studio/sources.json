@@ -1195,6 +1195,47 @@
         "basis": "이 프로젝트용 독자 AI 생성 재질 원화. 참고 영상의 픽셀, 캐릭터, 미술 또는 음악을 추출하거나 복제하지 않음. 외부 배포 전 권리 검토 필요.",
         "attribution": "Game Studio · AI 생성 원화"
       }
+    },
+    {
+      "id": "master-cinematic-y3-a",
+      "origin": "generated_images/exec-64f6d6b8-654d-4613-b19a-5e44e89cb4d8.png",
+      "production_history": "제3화에 맞춘 1913–1914년 독자 2×2 시네마틱 장면 원화: 벽돌 회관 거리, 비공식 편지 준비, 폭우에 흩어진 편지, 봄날의 기록 전달. 기존 자체 캐릭터를 나이가 든 모습으로 재해석.",
+      "inputs": [
+        "master-cinematic-ymca-a"
+      ],
+      "bytes": 3439949,
+      "sha256": "12ea9e2ec662b4a67e983af0191b7a70393b110825702949eef9d4bec96000f4",
+      "image": {
+        "width": 1672,
+        "height": 941
+      },
+      "creator": "Game Studio 제작 세션",
+      "rights": {
+        "status": "review",
+        "uses": [
+          "internal-review"
+        ],
+        "basis": "이 프로젝트용 AI 생성 원화. 자체 캐릭터와 기존 제작 원화를 참고한 역사적 창작 장면으로, 실제 건축과 사건의 사진 또는 정밀 복원을 표방하지 않음. 공개 배포 권리 및 교육·시대 감수 필요.",
+        "attribution": "Game Studio · AI 생성 원화"
+      }
+    },
+    {
+      "id": "hangeol-rig-master-v1",
+      "origin": "studios/model-rigging/character/hangeol-v1.glb",
+      "creator": "Game Studio 제작 세션",
+      "production_history": "독자 Blender 모델·22관절 스킨, 가중치 및 idle/walk 클립. build_hangeol.py로 재생성 가능.",
+      "inputs": [],
+      "archive_path": "studios/model-rigging/character/hangeol-v1.glb",
+      "bytes": 815752,
+      "sha256": "a45666a507385fa9dde45141c7e3a30708bbea93c04adecce3f0e295804ae724",
+      "rights": {
+        "status": "review",
+        "uses": [
+          "internal-review"
+        ],
+        "basis": "Game Studio에서 독자 제작한 한결의 스타일화 모델 및 애니메이션. SMPL-X 데이터·상용 게임 자산·외부 모델을 사용하지 않았음. 공개 배포 및 의상 고증은 별도 검토.",
+        "attribution": "Game Studio · 오리지널 모델"
+      }
     }
   ]
 }

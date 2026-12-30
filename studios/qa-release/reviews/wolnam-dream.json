@@ -6,7 +6,7 @@
       "id": "playability",
       "owner": "게임플레이",
       "status": "pending",
-      "criterion": "두 시네마틱 에피소드의 선택 기억·3개 최종 결말, 3D 두 경로의 이동/도착, 제한시간 종료와 저장 복구를 실제 브라우저에서 확인하고 이전 탐험판 회귀를 검사한다.",
+      "criterion": "세 시네마틱 에피소드의 선택 기억·3개 최종 결말, 3D 세 경로의 이동/도착, 제한시간 종료와 저장 복구를 실제 브라우저에서 확인하고 이전 탐험판 회귀를 검사한다.",
       "evidence": [
         "games/wolnam-dream/investigation/test.mjs",
         "games/wolnam-dream/investigation/field-test.mjs",
@@ -18,7 +18,9 @@
         "games/wolnam-dream/cinematic/episode.json",
         "games/wolnam-dream/cinematic/campaign-test.mjs",
         "games/wolnam-dream/cinematic/controller-test.mjs",
-        "games/wolnam-dream/cinematic/travel-test.mjs"
+        "games/wolnam-dream/cinematic/travel-test.mjs",
+        "games/wolnam-dream/cinematic/chapter3-test.mjs",
+        "games/wolnam-dream/cinematic/rig-test.mjs"
       ]
     },
     {
@@ -58,7 +60,9 @@
         "games/wolnam-dream/cinematic/episode.json",
         "games/wolnam-dream/cinematic/episode-notes.md",
         "games/wolnam-dream/cinematic/episode2.patch.json",
-        "games/wolnam-dream/cinematic/episode2-notes.md"
+        "games/wolnam-dream/cinematic/episode2-notes.md",
+        "games/wolnam-dream/cinematic/episode3-notes.md",
+        "games/wolnam-dream/cinematic/episode3.patch.json"
       ]
     },
     {
@@ -90,7 +94,9 @@
         "studios/asset-studio/clips/wolnam-step-toward-v12.json",
         "studios/asset-studio/clips/wolnam-step-away-v12.json",
         "games/wolnam-dream/cinematic/style.css",
-        "studios/asset-studio/packages/wolnam-cinematic/manifest.json"
+        "studios/asset-studio/packages/wolnam-cinematic/manifest.json",
+        "studios/model-rigging/character/README.md",
+        "studios/model-rigging/character/validate_hangeol.py"
       ]
     },
     {

@@ -1,0 +1,493 @@
+{
+  "entry": "y3-start",
+  "subtitle": "멀리 닿는 불빛",
+  "facts": {
+    "y3-new-hall": {
+      "title": "1908년, 종로의 새 회관",
+      "text": "황성기독교청년회는 국내 후원자와 해외 후원 등의 도움으로 1908년 3층 벽돌 회관을 마련했다. 청년들의 배움과 활동 공간이 넓어졌다.",
+      "source": "https://www.ymca.or.kr/history/"
+    },
+    "y3-colonial-rule": {
+      "title": "국권 피탈 이후의 청년회",
+      "text": "1910년 일본에 국권을 빼앗긴 뒤 식민 통치가 이어졌다. 청년회 또한 탄압과 지도자들의 투옥 등으로 어려움을 겪었다.",
+      "source": "https://encykorea.aks.ac.kr/Article/E0044608"
+    },
+    "y3-1913": {
+      "title": "1913년, 이상재의 청년회 활동",
+      "text": "이상재가 1913년 총무가 되어 어려움에 놓인 청년회 활동을 이어 나갔다. 같은 해 황성기독교청년회는 조선중앙기독교청년회라는 명칭으로 바뀌었다.",
+      "source": "https://encykorea.aks.ac.kr/Article/E0076744"
+    },
+    "y3-regional-network": {
+      "title": "지역 청년들의 연결",
+      "text": "서울뿐 아니라 광주·전주·군산·개성 등지의 학생 YMCA가 전국적 교류에 참여했다. 재일 한국 YMCA와의 연계도 발전했다.",
+      "source": "https://encykorea.aks.ac.kr/Article/E0061101"
+    },
+    "y3-federation": {
+      "title": "1914년 4월, 전국연합회",
+      "text": "1914년 4월 2일부터 5일까지 개성에서 여러 학생 기독교청년회 등이 모여 조선기독교청년회 전국연합회를 결성했다. 이상재는 각 지역 청년회가 연대하는 데 중요한 역할을 했다.",
+      "source": "https://encykorea.aks.ac.kr/Article/E0076744"
+    }
+  },
+  "nodes": {
+    "y3-start": {
+      "shot": "y3-street",
+      "speaker": "나래",
+      "line": "옛 인사동 마당이 그립네. 1908년에 새 벽돌 회관이 생겼을 때는, 이곳도 이렇게 조용하지 않았는데.",
+      "chapter": 3,
+      "next": "y3-colonial",
+      "fact": "y3-new-hall",
+      "location": "1913년 · 경성 종로"
+    },
+    "y3-colonial": {
+      "shot": "y3-street",
+      "speaker": "한결",
+      "line": "1910년에 나라를 빼앗긴 뒤, 사람들 앞에서 우리 뜻을 말하기도 어려워졌지. 그래도 청년회 문은 열려 있어.",
+      "chapter": 3,
+      "next": "y3-travel",
+      "fact": "y3-colonial-rule"
+    },
+    "y3-travel": {
+      "shot": "y3-street",
+      "speaker": "",
+      "line": "청년회 회관에서 기다리는 사람들을 만나자.",
+      "chapter": 3,
+      "next": "y3-lee-welcome",
+      "travel": {
+        "route": "federation",
+        "objective": "안쪽 뜰을 지나 모임방 입구의 등불까지 이동하세요."
+      }
+    },
+    "y3-lee-welcome": {
+      "shot": "y3-meeting",
+      "speaker": "이상재",
+      "line": "어서 오게. 올해 총무 일을 맡았네. 이름도 조선중앙기독교청년회로 바뀌었지만, 사람들을 만나고 가르치는 일은 계속해야지.",
+      "chapter": 3,
+      "next": "y3-memory-gate",
+      "fact": "y3-1913",
+      "location": "1913년 · 청년회 회관, 작은 모임방"
+    },
+    "y3-memory-gate": {
+      "shot": "y3-meeting",
+      "speaker": "",
+      "line": "",
+      "chapter": 3,
+      "branch": [
+        {
+          "if": {
+            "flag": "ym-turned-away"
+          },
+          "next": "y3-old-hurt"
+        },
+        {
+          "if": {
+            "flag": "ym-reconnect"
+          },
+          "next": "y3-old-trust"
+        },
+        {
+          "if": {
+            "flag": "ym-exclude"
+          },
+          "next": "y3-old-hurt"
+        }
+      ],
+      "fallback": "y3-old-wait"
+    },
+    "y3-old-hurt": {
+      "shot": "y3-meeting",
+      "speaker": "민우",
+      "line": "그때 제 이야기를 끝까지 듣지 않으셨던 일, 기억하세요? 저도 그 뒤 글을 계속 배웠어요. 오늘은 수연 씨 부탁으로 왔습니다.",
+      "chapter": 3,
+      "next": "y3-suyeon-intro",
+      "set": {
+        "trust": -1
+      }
+    },
+    "y3-old-trust": {
+      "shot": "y3-meeting",
+      "speaker": "민우",
+      "line": "그때 마지막에는 제 얘길 기다려 주셨죠. 저도 이제 다른 분들 이야기를 받아 적을 수 있어요. 오늘은 수연 씨를 만나 보세요.",
+      "chapter": 3,
+      "next": "y3-suyeon-intro",
+      "set": {
+        "trust": 1
+      }
+    },
+    "y3-old-wait": {
+      "shot": "y3-meeting",
+      "speaker": "민우",
+      "line": "오래전에 다시 이야기하자고 하셨던 것 기억하세요? 오늘은 제가 들어야 할 이야기를 한 분 모셔 왔어요.",
+      "chapter": 3,
+      "next": "y3-suyeon-intro"
+    },
+    "y3-suyeon-intro": {
+      "shot": "y3-meeting",
+      "speaker": "수연",
+      "line": "동네 사람들끼리 글을 읽고 배우는 모임을 하고 있어요. 다른 곳에 있는 청년들이 어떻게 배우는지도 궁금해요.",
+      "chapter": 3,
+      "next": "y3-letter-plan"
+    },
+    "y3-letter-plan": {
+      "shot": "y3-meeting",
+      "speaker": "이상재",
+      "line": "멀리 있는 청년들과 서로의 경험을 주고받으면 어떨까. 작은 모임도 서로 단단히 이어질 수 있지. 자네들이 주고받을 편지부터 시작해 보게.",
+      "chapter": 3,
+      "next": "y3-narae-plan"
+    },
+    "y3-narae-plan": {
+      "shot": "y3-meeting",
+      "speaker": "나래",
+      "line": "지역마다 사정이 다르대. 장사하는 사람은 늦게 오고 일하는 학생은 아침 시간이 어렵지. 다음 모임 날짜를 어떻게 정할까?",
+      "chapter": 3,
+      "next": "y3-plan-choice"
+    },
+    "y3-plan-choice": {
+      "shot": "y3-meeting",
+      "speaker": "",
+      "line": "",
+      "chapter": 3,
+      "choice": {
+        "prompt": "서로 다른 모임을 이어 줄 편지를 어떻게 쓸까?",
+        "options": [
+          {
+            "id": "consult",
+            "label": "각자 가능한 시간을 물어 보고 함께 정하자.",
+            "next": "y3-plan-consult",
+            "effects": {
+              "trust": 2,
+              "light": 9,
+              "record": 2
+            },
+            "flag": "y3-consulted",
+            "feedback": "수연은 자신의 사정을 물어 준 마음을 기억합니다.",
+            "memory": {
+              "person": "수연",
+              "tone": "warm",
+              "text": "수연은 자신의 사정을 물어 준 마음을 기억합니다."
+            }
+          },
+          {
+            "id": "propose",
+            "label": "먼저 가능한 날짜를 제안하고 답이 오면 조정하자.",
+            "next": "y3-plan-propose",
+            "effects": {
+              "trust": 1,
+              "light": 3,
+              "record": 2
+            },
+            "flag": "y3-proposed",
+            "feedback": "민우는 빠르게 제안하되 답을 기다리겠다는 약속을 기억합니다.",
+            "memory": {
+              "person": "민우",
+              "tone": "neutral",
+              "text": "민우는 빠르게 제안하되 답을 기다리겠다는 약속을 기억합니다."
+            }
+          },
+          {
+            "id": "impose",
+            "label": "우리 날짜로 정했으니 그대로 따르라고 전하자.",
+            "next": "y3-plan-impose",
+            "effects": {
+              "trust": -2,
+              "light": -10,
+              "record": 1
+            },
+            "flag": "y3-imposed",
+            "feedback": "수연은 자신의 사정을 묻지 않고 정해 버린 결정을 기억합니다.",
+            "memory": {
+              "person": "수연",
+              "tone": "wary",
+              "text": "수연은 자신의 사정을 묻지 않고 정해 버린 결정을 기억합니다."
+            }
+          }
+        ]
+      }
+    },
+    "y3-plan-consult": {
+      "shot": "y3-meeting",
+      "speaker": "수연",
+      "line": "고마워요. 저도 다른 모임에 가능한 날을 물어 볼게요. 모두 답할 때까지 기다려 주세요.",
+      "chapter": 3,
+      "next": "y3-spring"
+    },
+    "y3-plan-propose": {
+      "shot": "y3-meeting",
+      "speaker": "민우",
+      "line": "우선 제안부터 해 보죠. 다만 어려운 사람이 있다면 날짜는 꼭 바꿔야 해요.",
+      "chapter": 3,
+      "next": "y3-spring"
+    },
+    "y3-plan-impose": {
+      "shot": "y3-meeting",
+      "speaker": "수연",
+      "line": "그렇군요. 그런데 그날 일을 쉬지 못하는 분은요? 저 혼자 결정한 것처럼 전하지는 않을게요.",
+      "chapter": 3,
+      "next": "y3-spring"
+    },
+    "y3-spring": {
+      "shot": "y3-meeting",
+      "speaker": "한결",
+      "line": "해가 바뀌고 봄이 왔다. 그동안 오가던 편지를 정리한 나와 나래는, 더 넓은 청년들의 연대가 준비되고 있다는 소식을 들었다.",
+      "chapter": 3,
+      "next": "y3-regions",
+      "location": "1914년 봄 · 경성 청년회"
+    },
+    "y3-regions": {
+      "shot": "y3-meeting",
+      "speaker": "이상재",
+      "line": "배재학당뿐 아니라 광주, 전주, 군산, 개성의 학생청년회와도 마음을 모아야 하네. 서로 연결되는 일은 한곳에서 다 정한다고 되는 게 아니지.",
+      "chapter": 3,
+      "next": "y3-door-courier",
+      "fact": "y3-regional-network"
+    },
+    "y3-door-courier": {
+      "shot": "y3-meeting",
+      "speaker": "나래",
+      "line": "한결아! 수연 씨가 가져온 마지막 편지부터 정리하자. 곧 편지를 받아 갈 분이 오실 거야.",
+      "chapter": 3,
+      "next": "y3-rain-hit"
+    },
+    "y3-rain-hit": {
+      "shot": "y3-crisis",
+      "speaker": "수연",
+      "line": "앗, 창문이! 바람에 종이가 떨어졌어요. 물에 젖어서 받는 곳 이름이 번졌어요!",
+      "chapter": 3,
+      "next": "y3-minu-crisis"
+    },
+    "y3-minu-crisis": {
+      "shot": "y3-crisis",
+      "speaker": "민우",
+      "line": "이름이 반쯤 지워졌어요. 아까 본 것 같기는 한데 확신이 없어요. 받으러 온 분이 곧 떠난대요!",
+      "chapter": 3,
+      "next": "y3-urgent-choice"
+    },
+    "y3-urgent-choice": {
+      "shot": "y3-crisis",
+      "speaker": "",
+      "line": "이대로 보낼 수는 없어. 지금 어떻게 움직일까?",
+      "chapter": 3,
+      "action": {
+        "prompt": "확실하지 않은 주소의 편지를 어떻게 처리할까?",
+        "options": [
+          {
+            "id": "confirm",
+            "label": "수연에게 주소를 확인해 다시 쓴다.",
+            "next": "y3-confirm-address",
+            "effects": {
+              "trust": 3,
+              "light": 12,
+              "record": 3
+            },
+            "flag": "y3-confirmed",
+            "feedback": "수연은 당신이 서두르기보다 정확한 확인을 기다린 일을 기억합니다.",
+            "memory": {
+              "person": "수연",
+              "tone": "warm",
+              "text": "수연은 당신이 서두르기보다 정확한 확인을 기다린 일을 기억합니다."
+            },
+            "x": 60,
+            "y": 56,
+            "hotspotLabel": "수연에게 확인"
+          },
+          {
+            "id": "acknowledge",
+            "label": "확인된 연락처에 지연 사실을 알린다.",
+            "next": "y3-ack-address",
+            "effects": {
+              "trust": 1,
+              "light": 2,
+              "record": 2
+            },
+            "flag": "y3-acknowledged",
+            "feedback": "민우는 틀린 소식을 보내지 않으려는 신중함을 기억합니다.",
+            "memory": {
+              "person": "민우",
+              "tone": "neutral",
+              "text": "민우는 틀린 소식을 보내지 않으려는 신중함을 기억합니다."
+            },
+            "x": 87,
+            "y": 38,
+            "hotspotLabel": "민우와 지연 알림"
+          },
+          {
+            "id": "guess",
+            "label": "기억나는 주소로 일단 보내 버린다.",
+            "next": "y3-guess-address",
+            "effects": {
+              "trust": -3,
+              "light": -15,
+              "record": 0
+            },
+            "flag": "y3-guessed",
+            "feedback": "나래는 확실하지 않은 소식을 보내기로 한 결정을 잊지 못할 것입니다.",
+            "memory": {
+              "person": "나래",
+              "tone": "wary",
+              "text": "나래는 확실하지 않은 소식을 보내기로 한 결정을 잊지 못할 것입니다."
+            },
+            "x": 26,
+            "y": 83,
+            "hotspotLabel": "젖은 편지 발송"
+          }
+        ],
+        "seconds": 16,
+        "default": "confirm"
+      }
+    },
+    "y3-confirm-address": {
+      "shot": "y3-crisis",
+      "speaker": "수연",
+      "line": "여기요, 제 수첩에 이름을 적어 두었어요. 새로 쓴 편지에는 틀린 것이 없어요. 기다려 주셔서 감사해요.",
+      "chapter": 3,
+      "next": "y3-reply-gate"
+    },
+    "y3-ack-address": {
+      "shot": "y3-crisis",
+      "speaker": "민우",
+      "line": "연락이 닿는 분에게는 편지를 다시 정리 중이라고 전했어요. 늦더라도 제대로 보내야죠.",
+      "chapter": 3,
+      "next": "y3-reply-gate"
+    },
+    "y3-guess-address": {
+      "shot": "y3-crisis",
+      "speaker": "나래",
+      "line": "…정말 여기 맞아? 편지는 이미 떠났어. 혹시 우리가 틀렸다면 다시 돌아오기만을 기다려야 해.",
+      "chapter": 3,
+      "next": "y3-reply-gate"
+    },
+    "y3-reply-gate": {
+      "shot": "y3-meeting",
+      "speaker": "",
+      "line": "",
+      "chapter": 3,
+      "branch": [
+        {
+          "if": {
+            "flag": "y3-consulted"
+          },
+          "next": "y3-reply-open"
+        },
+        {
+          "if": {
+            "flag": "y3-imposed"
+          },
+          "next": "y3-reply-tense"
+        }
+      ],
+      "fallback": "y3-reply-careful"
+    },
+    "y3-reply-open": {
+      "shot": "y3-meeting",
+      "speaker": "수연",
+      "line": "먼저 사정을 물어 봐 주셨으니 다른 분들도 답을 보내려 하고 있어요. 이번 편지가 조금 늦더라도 같이 방법을 찾아볼게요.",
+      "chapter": 3,
+      "next": "y3-historical-news"
+    },
+    "y3-reply-careful": {
+      "shot": "y3-meeting",
+      "speaker": "민우",
+      "line": "가능하다는 답도 왔고 아직 기다리는 분도 있어요. 날짜가 바뀌면 그분들에게도 잊지 말고 다시 알려야겠어요.",
+      "chapter": 3,
+      "next": "y3-historical-news"
+    },
+    "y3-reply-tense": {
+      "shot": "y3-meeting",
+      "speaker": "수연",
+      "line": "몇 분은 처음 정한 날짜가 어렵다고 돌아섰어요. 다음에는 우리 사정부터 들어 주시면 좋겠어요. 아직 늦지 않았겠죠?",
+      "chapter": 3,
+      "next": "y3-historical-news"
+    },
+    "y3-historical-news": {
+      "shot": "y3-meeting",
+      "speaker": "나래",
+      "line": "좋은 소식이야! 4월에 개성에서 각지 학생청년회가 모여 조선기독교청년회 전국연합회를 결성했대.",
+      "chapter": 3,
+      "next": "y3-lee-future",
+      "fact": "y3-federation",
+      "location": "1914년 4월 · 경성, 개성에서 온 소식"
+    },
+    "y3-lee-future": {
+      "shot": "y3-meeting",
+      "speaker": "이상재",
+      "line": "멀리 있는 사람들이 서로를 알게 되면, 어려울 때에도 혼자가 아니란 걸 기억하겠지. 우리 곁의 작은 약속도 소홀히 하지 말게.",
+      "chapter": 3,
+      "next": "y3-ending-gate"
+    },
+    "y3-ending-gate": {
+      "shot": "y3-meeting",
+      "speaker": "",
+      "line": "",
+      "chapter": 3,
+      "branch": [
+        {
+          "if": {
+            "flag": "y3-guessed"
+          },
+          "next": "y3-end-lost"
+        },
+        {
+          "if": {
+            "flag": "y3-confirmed",
+            "flagNot": "y3-imposed",
+            "trustGte": 3
+          },
+          "next": "y3-end-connected"
+        }
+      ],
+      "fallback": "y3-end-waiting"
+    },
+    "y3-end-connected": {
+      "shot": "y3-dawn",
+      "speaker": "수연",
+      "line": "답장이 왔어요! 서로 가능한 시간을 적어 보내 주셨어요. 다음에는 더 많은 분들과 함께 읽을 수 있겠어요.",
+      "chapter": 3,
+      "end": {
+        "title": "서로에게 닿은 편지",
+        "summary": "한결은 확인과 기다림으로 작은 독서모임의 신뢰를 이었다. 지역 청년들의 교류라는 역사적 흐름 속에서 스스로도 힘을 보탰다. 실제 전국연합회는 1914년 4월에 결성되었고, 이 편지의 이야기는 창작이다."
+      }
+    },
+    "y3-end-waiting": {
+      "shot": "y3-meeting",
+      "speaker": "민우",
+      "line": "아직 답을 못 받은 분도 있어요. 다음 모임 전에 우리가 직접 사정을 다시 물어보면 어떨까요?",
+      "chapter": 3,
+      "end": {
+        "title": "다시 쓸 편지",
+        "summary": "연락은 일부 이어졌지만 서로의 사정과 약속을 모두 확인하지는 못했다. 신뢰를 되찾을 기회가 남아 있다. 실제 전국연합회의 결성은 한결의 선택과 무관하다."
+      }
+    },
+    "y3-end-lost": {
+      "shot": "y3-meeting",
+      "speaker": "나래",
+      "line": "편지가 잘못 전해졌다는 소식이 왔어. 기다리던 사람들에게 다시 사과하고, 정확한 곳을 확인해야겠어.",
+      "chapter": 3,
+      "end": {
+        "title": "돌아오지 않은 답장",
+        "summary": "확실하지 않은 내용을 급히 보낸 탓에 한결의 작은 독서모임 연락은 끊겼다. 잘못을 인정하고 다시 시작할 수 있다. 이 손실은 교육적 가상 결과이며, 실제 전국연합회 결성과 독립운동의 역사는 변하지 않는다."
+      }
+    }
+  },
+  "recap": {
+    "ym-end-open": {
+      "next": "y3-start",
+      "chapterEnd": {
+        "title": "다시 열린 문",
+        "summary": "민우와 사람들이 서로의 목소리를 받아 주며 배움을 이었다. 더 넓은 곳의 청년들을 만나는 다음 여정으로 넘어간다. 실제 역사는 플레이 선택으로 달라지지 않는다."
+      }
+    },
+    "ym-end-promise": {
+      "next": "y3-start",
+      "chapterEnd": {
+        "title": "고쳐 쓸 약속",
+        "summary": "기록은 남았지만 민우와의 약속은 반쯤 비어 있다. 한결은 다음 만남에서 말이 행동으로 이어지는지를 확인하게 된다. 실제 역사는 달라지지 않는다."
+      }
+    },
+    "ym-end-empty": {
+      "next": "y3-start",
+      "chapterEnd": {
+        "title": "비어 있는 의자",
+        "summary": "민우가 돌아간 빈자리가 한결의 마음에 남았다. 시간이 흘러 다시 만나게 되면 무엇부터 이야기할까? 창작 선택과 달리 실제 역사는 변하지 않는다."
+      }
+    }
+  }
+}

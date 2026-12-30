@@ -2,6 +2,7 @@ import {readFileSync} from 'node:fs'
 import vm from 'node:vm'
 import assert from 'node:assert/strict'
 import {loadCampaign} from './campaign.mjs'
+import './engine.js'
 const episode=loadCampaign()
 const key='wolnam-cinema.v2.campaign'
 const single=process.argv.find(x=>x.startsWith('--standalone='))?.slice(13)
@@ -24,7 +25,7 @@ const launch=(data={},realTravel=false)=>{
   const T=sb.WolnamTravel
   sb.WolnamTravel={...T,create(_canvas,o){const sim=T.makeSimulation(o.route);let sent=false;return {update(dt){sim.update(dt);const state=sim.getState();o.onStatus(state);if(state.arrived&&!sent){sent=true;o.onArrive()}},setInput:sim.setInput,clearInput:sim.clearInput,dispose(){sim.clearInput()},resize(){},setReducedMotion(){},getState:sim.getState}}}
  }
- if(single){assert.equal(Object.keys(sb.WC_ASSETS).length,18);assert.ok(Object.entries(sb.WC_ASSETS).every(([id,v])=>v.startsWith(id==='score'?'data:audio/mpeg;':'data:image/webp;')))}
+ if(single){assert.equal(Object.keys(sb.WC_ASSETS).length,23);assert.ok(Object.entries(sb.WC_ASSETS).every(([id,v])=>v.startsWith(id==='score'?'data:audio/mpeg;':id==='hangeolRig'?'data:application/octet-stream;':'data:image/webp;')))}
  const click=(action,attrs={})=>doc.events.click({target:{closest:()=>({dataset:{action,...attrs},disabled:false})}})
  const s=()=>JSON.parse(data[key])
  const node=()=>episode.nodes[s().node]
@@ -72,8 +73,24 @@ walk.choose('exclude');assert.match(walk.els.notice.innerHTML,/민우/);assert.e
 walk.toDecision();walk.choose('own');walk.toDecision();assert.equal(walk.s().node,'ym-travel-courtyard')
 walk.click('travel-skip',{node:walk.s().node});walk.toDecision();assert.equal(walk.s().node,'ym-crisis-choice')
 walk.choose('scold');walk.toDecision();assert.ok(walk.s().visited.includes('ym-return-hurt'))
-walk.choose('leave');walk.toDecision();assert.equal(walk.s().finished,true);assert.equal(walk.s().node,'ym-end-empty')
+walk.choose('leave');walk.toDecision();assert.equal(walk.s().finished,false);assert.equal(walk.s().node,'ym-end-empty');assert.match(walk.els.endcard.innerHTML,/제3화 계속/)
+walk.step();walk.toDecision();assert.equal(walk.s().node,'y3-travel');assert.match(walk.els['travel-layer'].innerHTML,/travel-canvas/)
+walk.click('travel-skip',{node:walk.s().node});walk.toDecision();assert.equal(walk.s().node,'y3-plan-choice');assert.ok(walk.s().visited.includes('y3-old-hurt'))
+walk.choose('impose');assert.equal(walk.els.notice.dataset.tone,'wary');walk.toDecision();assert.equal(walk.s().node,'y3-urgent-choice')
+assert.equal((walk.els['interact-area'].innerHTML.match(/class="hotspot"/g)||[]).length,3)
+assert.match(walk.els['interact-area'].innerHTML,/수연에게 확인/);assert.match(walk.els.storybox.innerHTML,/선택할 시간/)
+walk.choose('guess');walk.toDecision();assert.equal(walk.s().finished,true);assert.equal(walk.s().node,'y3-end-lost')
+assert.match(walk.els.endcard.innerHTML,/제3화 · 끝/);assert.match(walk.els['episode-label'].innerHTML,/멀리 닿는 불빛/)
 const fallback=launch({...chapterOneSaved});fallback.click('continue');fallback.step();fallback.toDecision();assert.match(fallback.els.storybox.innerHTML,/3D 미지원/);fallback.click('travel-arrive',{node:fallback.s().node});fallback.toDecision();assert.equal(fallback.s().node,'ym-minu-choice')
 const preview=launch();preview.click('preview-confirm');assert.match(preview.els['dialog-content'].innerHTML,/기본 선택/);preview.click('preview-start');assert.equal(preview.s().node,'ym-start');assert.equal(preview.s().history.length,4);preview.click('journal');assert.match(preview.els['dialog-content'].innerHTML,/사람들에게 남긴 말/);preview.click('close')
+const p3=launch();p3.click('preview-confirm',{chapter:'3'});assert.match(p3.els['dialog-content'].innerHTML,/제3화 바로 시작/);p3.click('preview-start');assert.equal(p3.s().node,'y3-start');assert.equal(p3.s().history.length,8)
+p3.toDecision();assert.equal(p3.s().node,'y3-travel');p3.click('travel-arrive',{node:p3.s().node});p3.toDecision();p3.choose('consult');p3.toDecision();const oldTimer=p3.s().remaining;assert.equal(oldTimer,16)
+p3.advance(2);p3.click('settings');const held=p3.s().remaining;p3.advance(20);assert.equal(p3.s().remaining,held);p3.click('close');p3.advance(17);assert.equal(p3.s().history.at(-1).id,'confirm');assert.equal(p3.s().history.at(-1).timedOut,true)
+p3.toDecision();assert.equal(p3.s().node,'y3-end-connected')
+const E=globalThis.WolnamCinema,oldEp=loadCampaign({through:2}),oldSave=E.create(oldEp)
+while(!oldSave.finished){const n=E.current(oldEp,oldSave),c=n.choice??n.action;c?E.choose(oldEp,oldSave,c.options[0].id):E.advance(oldEp,oldSave)}
+const fromOld=launch({[key]:JSON.stringify(oldSave)});assert.match(fromOld.els.app.innerHTML,/이어하기/);fromOld.click('continue');assert.equal(fromOld.s().finished,false);assert.equal(fromOld.s().node,oldSave.node);assert.match(fromOld.els.endcard.innerHTML,/제3화 계속/)
+fromOld.step();assert.equal(fromOld.s().node,'y3-start');assert.equal(fromOld.s().history.length,8)
+console.log('Chapter 3 controller: prior-memory callback, new route, direct scene hotspots, timer pause/default, both endings, preview, prior finished-save migration passed.')
 console.log('Campaign controller: chapter 2 memory feedback, actual travel simulation, movement pause, accessibility skip, fallback, later consequences, ending passed.')
 console.log('Controller: menu, keyboard, 3 hotspots, 15-second timed choice, settings pause/off, hidden-tab pause, safe timeout, three endings, source journal, save/reload/restart passed.')

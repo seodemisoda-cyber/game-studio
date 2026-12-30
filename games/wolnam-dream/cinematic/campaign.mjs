@@ -1,7 +1,9 @@
 import {readFileSync} from 'node:fs'
 const read=name=>JSON.parse(readFileSync(new URL(name,import.meta.url),'utf8'))
-export function loadCampaign(){
- const ep=read('episode.json'),patch=read('episode2.patch.json')
+export function loadCampaign({through=3}={}){
+ if(![1,2,3].includes(through))throw Error('Invalid campaign chapter count')
+ const ep=read('episode.json')
+ const chapters={1:'목소리가 남는 밤'}
  const memory={
   honest:{person:'나래',tone:'warm',text:'나래는 당신의 솔직함에 마음을 열었습니다.'},
   hide:{person:'나래',tone:'wary',text:'나래는 당신이 걱정을 숨겼다는 것을 기억할 것입니다.'},
@@ -17,14 +19,21 @@ export function loadCampaign(){
   n.chapter=1
   for(const o of (n.choice??n.action)?.options??[])if(memory[o.id])o.memory=memory[o.id]
  }
- for(const [id,r] of Object.entries(patch.recap)){
-  if(!ep.nodes[id]?.end)throw Error('Invalid recap '+id)
-  delete ep.nodes[id].end; Object.assign(ep.nodes[id],r)
+ // Build chapter patches independently. Older campaign fixtures remain reproducible
+ // for validating and migrating saves from v0.2/v0.3.
+ for(let chapter=2;chapter<=through;chapter++){
+  const patch=read('episode'+chapter+'.patch.json')
+  chapters[chapter]=patch.subtitle.replace(/^제[0-9]+화\s*·\s*/,'')
+  for(const [id,r] of Object.entries(patch.recap)){
+   if(!ep.nodes[id]?.end||ep.nodes[id].chapter!==chapter-1)throw Error('Invalid recap '+id)
+   if(!r.chapterEnd||r.next!==patch.entry)throw Error('Recap must link to new chapter entry '+id)
+   delete ep.nodes[id].end;Object.assign(ep.nodes[id],r)
+  }
+  for(const [id,n] of Object.entries(patch.nodes)){
+   if(id in ep.nodes)throw Error('Duplicate chapter node '+id)
+   ep.nodes[id]={...n,chapter}
+  }
+  for(const [id,f] of Object.entries(patch.facts)){if(id in ep.facts)throw Error('Duplicate chapter fact '+id);ep.facts[id]=f}
  }
- for(const [id,n] of Object.entries(patch.nodes)){
-  if(id in ep.nodes)throw Error('Duplicate chapter node '+id)
-  ep.nodes[id]={...n,chapter:2}
- }
- for(const [id,f] of Object.entries(patch.facts)){if(id in ep.facts)throw Error('Duplicate chapter fact '+id);ep.facts[id]=f}
- return {...ep,subtitle:'제1화 · 목소리가 남는 밤 / 제2화 · 누구에게나 열린 문',chapters:{1:'목소리가 남는 밤',2:'누구에게나 열린 문'}}
+ return {...ep,subtitle:Object.entries(chapters).map(([i,title])=>'제'+i+'화 · '+title).join(' / '),chapters}
 }

@@ -1,4 +1,4 @@
-/* Wolnam's independent procedural 3D travel scenes. No external engine, models or requests.
+/* Wolnam's independent 3D travel scenes: original rig, procedural scenery, local assets only.
  * World units are metres, right-handed Y-up, forward -Z. The visual design is a
  * stylised historic approximation, not a reconstruction of a particular 1904 building.
  * All locomotion and collision rules are independent from WebGL and the story controller.
@@ -6,21 +6,85 @@
 (() => {
 'use strict'
 const TAU=Math.PI*2,clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),lerp=(a,b,t)=>a+(b-a)*t;
+// Distances are metres. A complete left-right gait spans 1.20m; stance occupies
+// 60 percent of the cycle so each grounded sole moves .72m relative to the pelvis.
+const STRIDE=1.20,STANCE=.60,HALF_STEP=STRIDE*STANCE/2,PACE=1.55;
 const ROUTES={
  street:{start:[-.7,11],target:[0,-15.25],name:'청년회 입구',bounds:[-4.35,4.35,-16,13],obstacles:[[-4.5,-3.25,1.6,3.4],[3.4,4.5,-7.5,-5.5]],width:10},
- courtyard:{start:[-3.35,8.3],target:[4.1,-12.3],name:'배움터',bounds:[-6.1,6.1,-15,10],obstacles:[[-1.8,1.65,-5.5,-1.75],[-5.9,-4.2,-8.1,-5.4],[2.6,4.7,2.1,3.75]],width:14}
+ courtyard:{start:[-3.35,8.3],target:[4.1,-12.3],name:'배움터',bounds:[-6.1,6.1,-15,10],obstacles:[[-1.8,1.65,-5.5,-1.75],[-5.9,-4.2,-8.1,-5.4],[2.6,4.7,2.1,3.75]],width:14},
+ federation:{start:[-3.35,8.3],target:[4.1,-12.3],name:'모임방',bounds:[-6.1,6.1,-15,10],obstacles:[[-1.8,1.65,-5.5,-1.75],[-5.9,-4.2,-8.1,-5.4],[2.6,4.7,2.1,3.75]],width:14}
 };
 const DIR=['up','down','left','right'];
+const smoothstep=t=>t*t*(3-2*t);
+const angleDelta=(a,b)=>Math.atan2(Math.sin(a-b),Math.cos(a-b));
+const CROWD={
+ street:[
+  {id:'student',a:[-2.42,6.3],b:[-2.22,3.65],offset:.12,heading:1,pace:.76,scale:.98,model:'walker'},
+  {id:'visitor',a:[2.38,-.8],b:[2.28,6.8],offset:.64,heading:1,pace:.86,scale:1.05,model:'walker'},
+  {id:'vendor',at:[-2.83,2.5],yaw:1.32,scale:1.01,model:'merchant'}],
+ courtyard:[
+  {id:'student',a:[-4.77,.05],b:[-4.77,5.9],offset:.58,heading:-1,pace:.77,scale:.98,model:'walker'},
+  {id:'visitor',a:[2.35,-9.5],b:[2.40,.1],offset:.76,heading:-1,pace:.82,scale:1.05,model:'walker'},
+  {id:'vendor',at:[3.68,4.47],yaw:-1.45,scale:1.01,model:'merchant'}],
+ federation:[
+  {id:'student',a:[-4.77,.05],b:[-4.77,5.9],offset:.58,heading:-1,pace:.78,scale:.98,model:'walker'},
+  {id:'visitor',a:[2.35,-9.5],b:[2.40,.1],offset:.72,heading:-1,pace:.84,scale:1.05,model:'walker'},
+  {id:'vendor',at:[3.68,4.47],yaw:-1.45,scale:1.01,model:'merchant'}]
+};
+// Choreographed, continuous ambient motion. Walkers yield at close range and
+// turn in place at route ends: no teleporting, no immersion-breaking sliders.
+function makeCrowd(route){
+ const npcs=(CROWD[route]||CROWD.street).map((n,i)=>{
+  const len=n.a?Math.hypot(n.b[0]-n.a[0],n.b[1]-n.a[1]):0,u=n.a?n.offset:0,
+   dx=n.a?n.b[0]-n.a[0]:0,dz=n.a?n.b[1]-n.a[1]:0;
+  return {...n,baseYaw:n.yaw,index:i,len,dist:u*len,dx,dz,x:n.a?lerp(n.a[0],n.b[0],u):n.at[0],z:n.a?lerp(n.a[1],n.b[1],u):n.at[1],yaw:n.a?Math.atan2(dx*n.heading,-dz*n.heading):n.yaw,phase:i*.29,travelled:0,velocity:0,weight:0,turnPause:0,clock:i*1.33};
+ });
+ function step(dt,x,z,reduced){for(const n of npcs){
+  if(!reduced)n.clock+=dt;
+  if(!n.a){
+   const range=Math.hypot(x-n.x,z-n.z),target=range<2.4?Math.atan2(x-n.x,-(z-n.z)):n.baseYaw;
+   if(!reduced)n.yaw+=angleDelta(target,n.yaw)*(1-Math.exp(-dt*2.4));
+   // A restrained beckoning/working gesture, not constant repetitive waving.
+   n.phase=(n.clock/6.5)%1;n.weight=reduced?0:1;continue;
+  }
+  const near=Math.hypot(x-n.x,z-n.z),turning=n.turnPause>0;
+  n.turnPause=Math.max(0,n.turnPause-dt);
+  const target=Math.atan2(n.dx*n.heading,-n.dz*n.heading);
+  if(!reduced)n.yaw+=angleDelta(target,n.yaw)*(1-Math.exp(-dt*5.4));
+  const wanted=reduced||turning?0:n.pace*smoothstep(clamp((near-.77)/.63,0,1));
+  n.velocity=reduced?0:lerp(n.velocity,wanted,1-Math.exp(-dt*(wanted>n.velocity?4.8:8.5)));
+  if(n.velocity<.012)n.velocity=0;
+  let advance=n.velocity*dt;
+  const candidate=clamp(n.dist+n.heading*advance,0,n.len),px=lerp(n.a[0],n.b[0],candidate/n.len),pz=lerp(n.a[1],n.b[1],candidate/n.len);
+  // Do not walk through the player, even if he stops directly ahead.
+  if(Math.hypot(px-x,pz-z)<.65&&Math.hypot(px-x,pz-z)<near)advance=0;
+  const before=n.dist;n.dist=clamp(n.dist+n.heading*advance,0,n.len);
+  const delta=Math.abs(n.dist-before);
+  n.x=lerp(n.a[0],n.b[0],n.dist/n.len);n.z=lerp(n.a[1],n.b[1],n.dist/n.len);
+  n.travelled+=delta;n.phase=(n.travelled/(STRIDE*n.scale)+n.index*.29)%1;
+  if(!turning&&(n.heading===1?n.dist>=n.len-1e-6:n.dist<=1e-6)){
+   n.heading*=-1;n.turnPause=.78;n.velocity=0;
+  }
+  n.weight=reduced?0:lerp(n.weight,delta>1e-7?clamp(n.velocity/.43,0,1):0,1-Math.exp(-dt*8));
+ }}
+ return {step,get:()=>npcs.map(({id,index,model,x,z,yaw,phase,velocity,weight,travelled,scale})=>({id,index,model,x,z,yaw,phase,velocity,weight,travelled,scale})),canMove:(a,b,x,z)=>npcs.every(n=>{
+   const d=Math.hypot(a-n.x,b-n.z);return d>=.48||d>=Math.hypot(x-n.x,z-n.z)-1e-7;
+  })};
+}
+function gaitSample(phase,side=1){
+ const p=((phase+(side===1?.5:0))%1+1)%1,stance=p<STANCE,u=stance?p/STANCE:(p-STANCE)/(1-STANCE);
+ return {stance,z:stance?lerp(-HALF_STEP,HALF_STEP,u):lerp(HALF_STEP,-HALF_STEP,smoothstep(u)),lift:stance?0:.115*Math.sin(Math.PI*u),portion:u};
+}
 function makeSimulation(route='street'){
- const map=ROUTES[route]||ROUTES.street;
- let x=map.start[0],z=map.start[1],yaw=0,phase=0,travelled=0,velocity=0,arrived=false,moving=false;
+ const map=ROUTES[route]||ROUTES.street,crowd=makeCrowd(route);
+ let x=map.start[0],z=map.start[1],yaw=0,phase=0,travelled=0,velocity=0,arrived=false,moving=false,gaitWeight=0,reduced=false;
  const totalDistance=Math.hypot(map.start[0]-map.target[0],map.start[1]-map.target[1]);
  let pressed=new Set;
- const radius=.29,baseSpeed=2.45;
+ const radius=.29,baseSpeed=PACE;
  function free(a,b){
   const [minX,maxX,minZ,maxZ]=map.bounds;
   if(a<minX+radius||a>maxX-radius||b<minZ+radius||b>maxZ-radius)return false;
-  return !map.obstacles.some(([l,r,t,d])=>a>l-radius&&a<r+radius&&b>t-radius&&b<d+radius);
+  return !map.obstacles.some(([l,r,t,d])=>a>l-radius&&a<r+radius&&b>t-radius&&b<d+radius)&&crowd.canMove(a,b,x,z);
  }
  const distance=()=>Math.hypot(x-map.target[0],z-map.target[1]);
  function update(seconds){
@@ -30,7 +94,8 @@ function makeSimulation(route='street'){
    dz=Number(pressed.has('down'))-Number(pressed.has('up')),mag=Math.hypot(dx,dz);
   while(left>1e-8){
    const dt=Math.min(1/60,left);left-=dt;const ox=x,oz=z;
-   velocity=lerp(velocity,mag?baseSpeed:0,1-Math.exp(-dt*(mag?10:24)));
+   crowd.step(dt,x,z,reduced);
+   velocity=lerp(velocity,mag?baseSpeed:0,1-Math.exp(-dt*(mag?8.5:22)));
    if(mag){
     const vx=dx/mag*velocity*dt,vz=dz/mag*velocity*dt;
     const [minX,maxX,minZ,maxZ]=map.bounds;
@@ -48,16 +113,17 @@ function makeSimulation(route='street'){
     if(free(x,nz))z=nz;
     const d=Math.hypot(x-ox,z-oz);moved+=d;
     const target=Math.atan2(x-ox,-(z-oz));
-    if(d>1e-7){const turn=Math.atan2(Math.sin(target-yaw),Math.cos(target-yaw));yaw+=turn*(1-Math.exp(-dt*13));}
+    if(d>1e-7)yaw+=angleDelta(target,yaw)*(1-Math.exp(-dt*12));
    }
-   if(distance()<1.02){arrived=true;pressed.clear();velocity=0;break;}
+   const delta=Math.hypot(x-ox,z-oz);
+   gaitWeight=lerp(gaitWeight,delta>1e-7?clamp(delta/dt/.42,0,1):0,1-Math.exp(-dt*(delta>1e-7?11:9)));
+   if(distance()<1.02){arrived=true;pressed.clear();velocity=0;gaitWeight=0;break;}
   }
-  // One gait cycle per 1.22m; phase does not advance if collision blocked the body.
-  moving=moved>1e-6&&!arrived;travelled+=moved;phase=(travelled/1.22)%1;
+  moving=moved>1e-6&&!arrived;travelled+=moved;phase=(travelled/STRIDE)%1;
   return arrived;
  }
  return {update,setInput:(direction,on)=>{if(!DIR.includes(direction))return;if(on)pressed.add(direction);else pressed.delete(direction);},
-  clearInput:()=>{pressed.clear();velocity=0;moving=false;},getState:()=>({route:ROUTES[route]?route:'street',x,z,yaw,phase,velocity:pressed.size?velocity:0,moving,distance:distance(),totalDistance,arrived,target:[...map.target],destination:map.name,travelled,progress:arrived?1:clamp(1-distance()/totalDistance,0,1),text:arrived?map.name+'에 도착했습니다':map.name+'까지 약 '+Math.ceil(distance())+'m'}),map};
+  clearInput:()=>{pressed.clear();velocity=0;moving=false;},setReducedMotion:value=>{reduced=!!value;},getState:()=>({route:ROUTES[route]?route:'street',x,z,yaw,phase,gaitWeight,crowd:crowd.get(),velocity:pressed.size?velocity:0,moving,distance:distance(),totalDistance,arrived,target:[...map.target],destination:map.name,travelled,progress:arrived?1:clamp(1-distance()/totalDistance,0,1),text:arrived?map.name+'에 도착했습니다':map.name+'까지 약 '+Math.ceil(distance())+'m'}),map};
 }
 const hex=s=>[parseInt(s.slice(0,2),16)/255,parseInt(s.slice(2,4),16)/255,parseInt(s.slice(4,6),16)/255];
 const mul=(c,v)=>c.map(n=>clamp(n*v,0,1));
@@ -67,7 +133,7 @@ const C={
  roofEdge:hex('3b3732'),green:hex('485949'),leaf:hex('62715b'),leafGold:hex('9a9361'),
  gold:hex('d9b96b'),paper:hex('d7c5a0'),shadow:hex('5b5849'),skin:hex('c7a07d'),
  blue:hex('536c70'),coat:hex('454955'),trouser:hex('504137'),shoe:hex('443831'),hair:hex('332a28'),white:hex('e7d8b9'),
- glow:hex('ffe0a0'),bag:hex('795337'),blossom:hex('c59791')
+ glow:hex('ffe0a0'),bag:hex('795337'),blossom:hex('c59791'),brick:hex('93665a'),mortar:hex('c7b69a')
 };
 const vadd=(a,b)=>[a[0]+b[0],a[1]+b[1],a[2]+b[2]],vsub=(a,b)=>[a[0]-b[0],a[1]-b[1],a[2]-b[2]],vmul=(a,t)=>a.map(n=>n*t);
 const cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];
@@ -77,8 +143,8 @@ const tint=(a,b,t)=>a.map((v,i)=>lerp(v,b[i],t));
 const sun=norm([-.66,.75,.23]);
 // The texture atlas is a separate original painted asset; ids map to the 4x2 grid.
 // Surface categories are carried per vertex; triplanar UVs keep metres consistent.
-const MAT={stone:0,wood:1,tile:2,plaster:3,cloth:4,ceramic:5,bark:6,leaf:7,plain:8,glow:9};
-const VERTEX_SIZE=10,GAIT_POSES=24;
+const MAT={stone:0,wood:1,tile:2,plaster:3,cloth:4,ceramic:5,bark:6,leaf:7,plain:8,glow:9,brick:11};
+const VERTEX_SIZE=10,GAIT_POSES=24,NPC_POSES=12;
 const materialPalette=[
  [MAT.stone,C.ground,C.stone,C.rim,C.rock,C.earth,C.shadow],
  [MAT.wood,C.wood,C.woodLight,C.bag],
@@ -97,8 +163,9 @@ function materialFor(col){
  return best;
 }
 class Mesh {
- constructor(){this.data=[];this.mat=null}
- face(a,b,c,col,shade=true,normals=null,material=this.mat??materialFor(col)){
+ constructor(positionsOnly=false){this.data=[];this.mat=null;this.positionsOnly=positionsOnly}
+ face(a,b,c,col,shade=true,normals=null,material=this.mat??(this.positionsOnly?MAT.plain:materialFor(col))){
+  if(this.positionsOnly){this.data.push(...a,...b,...c);return;}
   const n=norm(cross(vsub(b,a),vsub(c,a)));
   [a,b,c].forEach((p,i)=>{
    const N=normals?.[i]||n,k=shade?.62+.38*Math.max(0,dot(N,sun)):1;
@@ -125,7 +192,7 @@ class Mesh {
   const co=Math.cos(yaw),si=Math.sin(yaw);
   const vertex=(t,p)=>{let nx=Math.sin(p)*Math.cos(t),ny=Math.cos(p),nz=Math.sin(p)*Math.sin(t),
     xx=rx*nx,zz=rz*nz,nnx=nx/rx,nnz=nz/rz;
-   return {p:[x+xx*co-zz*si,y+ry*ny,z+xx*si+zz*co],n:norm([nnx*co-nnz*si,ny/ry,nnx*si+nnz*co])};};
+   return {p:[x+xx*co-zz*si,y+ry*ny,z+xx*si+zz*co],n:this.positionsOnly?null:norm([nnx*co-nnz*si,ny/ry,nnx*si+nnz*co])};};
   for(let i=0;i<segments;i++)for(let j=0;j<rings;j++){const t=i/segments*TAU,T=(i+1)/segments*TAU,p=j/rings*Math.PI,P=(j+1)/rings*Math.PI;
    const a=vertex(t,p),b=vertex(T,p),c=vertex(T,P),d=vertex(t,P);
    this.face(a.p,b.p,c.p,col,true,[a.n,b.n,c.n]);this.face(a.p,c.p,d.p,col,true,[a.n,c.n,d.n]);}
@@ -269,8 +336,51 @@ function jars(m,x,z,s=.6){
   m.cylinder([q,.65*s,z],[q,.69*s,z],.175*s,.16*s,C.wood,10);
  }m.mat=null;
 }
+function archWindow(m,x,y,z,w,h,lit=true){
+ // Rectangular lower sash with a shallow arched crown. No exact archival claim.
+ m.mat=MAT.plain;m.box(x,y-.07,z,w+.16,h+.12,.10,C.mortar);
+ m.mat=MAT.glow;m.box(x,y,z+.068,w,h,.05,lit?C.glow:C.paper);
+ m.mat=MAT.wood;m.box(x,y,z+.111,.045,h,.04,C.wood);m.box(x,y+h*.48,z+.114,w,.045,.04,C.wood);
+ m.mat=MAT.plain;for(let k=0;k<12;k++){
+  const a=Math.PI*k/12,b=Math.PI*(k+1)/12,rx=w*.5+.05,ry=.23;
+  const pts=(r,t)=>[x+(rx+r)*Math.cos(t),y+h+(ry+r)*Math.sin(t),z+.125];
+  m.quad(pts(0,a),pts(.09,a),pts(.09,b),pts(0,b),C.mortar);
+ }
+ m.mat=MAT.glow;for(let k=0;k<10;k++){
+  const a=Math.PI*k/10,b=Math.PI*(k+1)/10;
+  m.face([x,y+h,z+.10],[x+w*.5*Math.cos(a),y+h+.22*Math.sin(a),z+.10],[x+w*.5*Math.cos(b),y+h+.22*Math.sin(b),z+.10],C.glow,false);
+ }m.mat=null;
+}
+function federationHall(m,x,z,r){
+ const w=10.3,d=4.7,front=z+d*.5;
+ m.mat=MAT.stone;m.box(x,0,z,w+.22,.4,d+.2,C.rock);
+ m.mat=MAT.brick;m.box(x,.4,z,w,7.53,d,C.brick);
+ m.mat=MAT.plain;for(const y of [.38,2.8,5.06,7.77])m.box(x,y,front,w+.16,.14,.16,C.mortar);
+ for(let side of [-1,1]){
+  for(const y of [1.12,3.25,5.57])for(let j=0;j<2;j++)archWindow(m,x+side*(2.13+j*1.75),y,front+.09,1.04,1.06,true);
+  m.mat=MAT.brick;
+  for(const q of [1.15,3.03,4.8]){
+   m.box(x+side*q,.4,front,q===4.8?.48:.13,7.44,q===4.8?.32:.15,mul(C.brick,1.06));
+   m.mat=MAT.plain;for(const y of [2.8,5.06,7.68])m.box(x+side*q,y,front+.09,q===4.8?.60:.20,.15,.21,C.mortar);m.mat=MAT.brick;
+  }m.mat=null;
+ }
+ archWindow(m,x,3.28,front+.1,1.05,1.06,true);archWindow(m,x,5.57,front+.1,1.05,1.06,true);
+ // Entry surround, stained timber double doors, three stone steps.
+ m.mat=MAT.plain;m.box(x,.4,front,1.86,2.28,.24,C.mortar);
+ m.mat=MAT.wood;m.box(x,.4,front+.14,1.54,2.10,.12,C.wood);
+ m.mat=MAT.glow;m.box(x,.4+1.16,front+.213,1.30,.70,.075,C.glow);
+ m.mat=MAT.wood;for(let j=-1;j<=1;j++)m.box(x+j*.43,1.56,front+.26,.06,.70,.035,C.wood);
+ m.box(x,.4,front+.25,.06,2.08,.042,C.woodLight);
+ m.mat=MAT.stone;for(let j=0;j<3;j++)m.box(x,.13*j,front+.40+j*.025,2.32-.12*j,.13,.95-.26*j,C.rock);
+ // Small portico under the original roof design.
+ for(const q of [-1,1]){m.mat=MAT.plain;m.box(x+q*1.15,.16,front+.85,.22,2.57,.22,C.mortar);}
+ m.mat=null;roof(m,x,2.77,front+.52,3.1,1.05,C.roof);
+ m.mat=MAT.plain;m.box(x,7.83,z,w+.32,.16,d+.32,C.mortar);m.mat=null;
+ roof(m,x,8.03,z,w+.35,d+.20,C.roof);
+ m.mat=MAT.brick;for(let k=0;k<2;k++)m.box(x+(k?3.3:-3.8),7.95,z-.8,.48,.92,.48,mul(C.brick,.87));m.mat=null;
+}
 function makeEnvironment(route){
- const m=new Mesh(),r=seedRandom(route==='courtyard'?23990:8820),courtyard=route==='courtyard',map=ROUTES[route]||ROUTES.street;
+ const m=new Mesh(),federation=route==='federation',courtyard=route!=='street',r=seedRandom(federation?91413:courtyard?23990:8820),map=ROUTES[route]||ROUTES.street;
  const width=map.width,extent=width/2;
  // Distant gradient sky surface behind the skyline. Fixed orientation keeps it stable while walking.
  m.mat=10;m.quad([-120,-1,-74],[120,-1,-74],[120,70,-74],[-120,70,-74],[1,1,1],false);m.mat=null;
@@ -301,8 +411,8 @@ function makeEnvironment(route){
   for(let s of [-1,1]){
    for(let j=0;j<5;j++){
     let z=11-j*6.3;
-    house(m,s*(7.7+r()*.3),z,4.4,5.6,2.8+r()*.5,r,{front:1,lit:j%2===0});
-    wall(m,s*4.92,z, .34,5.92, j===1?1.02:1.32,r);
+    house(m,s*(7.7+r()*.3),z,4.3+.22*(j%3),5.3+.2*(j%2),2.6+r()*.68,r,{front:1,lit:(j+s+4)%3!==1});
+    wall(m,s*4.92,z,.34,5.92,j===1?1.02:j%3===0?1.16:1.42,r);
     // lanterns and gates along the outer lane
     if(j%2===0)lantern(m,s*4.47,z-1.4,1.55);
    }
@@ -319,16 +429,26 @@ function makeEnvironment(route){
    for(let j=0;j<3;j++)tree(m,s*7.5,8-j*9,1.15,j===0&&s===-1);
   }
   // Study building, the goal is a distinct open front with rows of lattice panels.
-  house(m,-3.35,-17.8,5.3,4.2,2.7,r,{lit:true});
-  house(m,3.76,-17.4,5.0,4.0,2.9,r,{lit:true});
-  gate(m,4.1,-14.0,2.2);
-  wall(m,-.9,-14.0,5.6,.30,1.0,r);
+  if(federation){
+   federationHall(m,4.1,-18.0,r);
+   house(m,-5.9,-17.5,3.8,3.9,2.55,r,{lit:true});
+   // Low brick pilasters frame the route to the larger association hall.
+   m.mat=MAT.brick;m.box(2.55,0,-14.05,.60,2.3,.58,C.brick);m.box(5.65,0,-14.05,.60,2.3,.58,C.brick);m.mat=null;
+   m.box(2.55,2.25,-14.05,.78,.14,.76,C.mortar);m.box(5.65,2.25,-14.05,.78,.14,.76,C.mortar);
+   wall(m,-.9,-14,5.6,.3,.72,r);lantern(m,2.1,-13.5,1.85);lantern(m,5.9,-13.5,1.85);
+  }else{
+   house(m,-3.35,-17.8,5.3,4.2,2.7,r,{lit:true});house(m,3.76,-17.4,5.0,4.0,2.9,r,{lit:true});
+   gate(m,4.1,-14.0,2.2);wall(m,-.9,-14.0,5.6,.30,1.0,r);
+  }
   // The approach is open behind the start so the chase camera cannot clip a gate.
   wall(m,4.35,10.65,4,.33,.82,r);
   m.box(-.05,.025,-3.6,3.65,.24,4.0,C.rock);
   m.box(-.05,.265,-3.6,3.35,.12,3.65,C.earth);
-  tree(m,-.1,-3.6,1.40,true);
-  for(let i=0;i<4;i++){m.ellipsoid(-1+.58*i,.38,-2.45,.16,.11,.14,C.leaf,7,4);}
+  tree(m,-.1,-3.6,federation?1.13:1.40,!federation);
+  for(let i=0;i<4;i++){m.ellipsoid(-1+.58*i,.38,-2.45,.16,.11,.14,federation?C.leafGold:C.leaf,7,4);}
+  if(federation){
+   for(const side of [-1,1]){m.box(side*1.25,.36,-3.67,.26,.16,1.9,C.woodLight);for(const k of [-1,1])m.box(side*1.25,.20,-3.67+k*.67,.14,.16,.14,C.wood);}
+  }
   stall(m,-5,-6.8,r);stall(m,3.6,2.95,r);
   lantern(m,5.15,-12.6,1.7);lantern(m,-4.85,-11.8,1.7);jars(m,-5.4,5.7,.93);
  }
@@ -340,33 +460,41 @@ function makeEnvironment(route){
   m.face([x-w,y,z],[x+w,y,z-.1],[x+w*.25,y+.01,z+.07],mul(C.leafGold,.76+r()*.4),false);
   if(i%6===0)m.cylinder([x,y,z],[x+.05,.16+r()*.18,z+.02],.027,.003,C.leaf,4);
  }
- // Courtyard/street bystanders are static meshes: this keeps per-frame dynamic geometry small.
- const nearNPCs=route==='courtyard'?[
-    [-5.36,4.8,1.4,.96],[5.22,-6.7,-1.9,1.04],[-3.9,-10.2,.80,1.06],[4.9,6.6,-1.2,1.02],[-4.1,-9.7,1.9,1.01],[5.25,-.8,-1.1,.98]
-   ]:[[-3.7,8.8,1.1,.98],[3.72,2.25,-1.65,1.04],[-3.5,-8.1,1.1,1.02],[3.85,7.8,-1.4,1.02],[3.85,-12,-.7,1.06],[-3.65,-12.9,1.8,.95]];
- const palette=[{coat:hex('87725e'),pants:hex('b8a996'),longCoat:true},{coat:hex('66626e'),pants:hex('bdb19b'),hat:true,longCoat:true},{coat:hex('83755a'),pants:hex('5a5146')},{coat:hex('6b687b'),pants:hex('a6927c'),longCoat:true},{coat:hex('a19a8e'),pants:hex('554b42'),hat:true},{coat:hex('755c63'),pants:hex('a59682'),longCoat:true}];
- nearNPCs.forEach((a,i)=>person(m,a[0],a[1],a[2],0,false,palette[i%palette.length],a[3],i===2||i===5));
+ // A few quiet, static figures remain at the periphery; three ambient actors
+ // are separately animated in the GPU renderer and never baked into this mesh.
+ const nearNPCs=courtyard?[
+    [5.22,-6.7,-1.9,1.04],[-3.15,-11.2,.65,1.06],[-4.05,-11.0,1.9,1.01]
+   ]:[[-3.7,8.8,1.1,.98],[3.65,-7.85,-.7,1.06],[-3.65,-12.9,1.8,.95]];
+ const palette=[{coat:hex('87725e'),pants:hex('b8a996'),longCoat:true},{coat:hex('66626e'),pants:hex('bdb19b'),hat:true,longCoat:true},{coat:hex('83755a'),pants:hex('5a5146')}];
+ nearNPCs.forEach((a,i)=>person(m,a[0],a[1],a[2],0,false,palette[i%palette.length],a[3],i===2,{detail:.72}));
  return new Float32Array(m.data);
 }
-function person(m,x,z,yaw,phase,walk,colors={},scale=1,parcel=false){
+// Two-bone sagittal-plane leg solve. The lengths are fixed; the lifted foot
+// bends its knee forwards rather than shortening the calf or swinging in a tube.
+function solveKnee(ax,hy,ay,az){
+ const upper=.405,lower=.410,dy=ay-hy,dz=az,D=Math.max(1e-5,Math.hypot(dy,dz)),d=Math.min(upper+lower-1e-5,D),uy=dy/D,uz=dz/D,t=(upper*upper-lower*lower+d*d)/(2*d),h=Math.sqrt(Math.max(0,upper*upper-t*t));
+ return [ax,hy+t*uy-h*uz,t*uz+h*uy];
+}
+function person(m,x,z,yaw,phase,walk,colors={},scale=1,parcel=false,{detail=1,gesture=false,shadow=true}={}){
  const coat=colors.coat||C.coat,pants=colors.pants||C.trouser,skin=colors.skin||C.skin;
  const c=Math.cos(yaw),s=Math.sin(yaw);
  const world=(a,b,d)=>[x+scale*(a*c-d*s),b*scale,z+scale*(a*s+d*c)];
- const ell=(a,b,d,rx,ry,rz,col,segments=12,rings=8)=>{const [X,Y,Z]=world(a,b,d);m.ellipsoid(X,Y,Z,rx*scale,ry*scale,rz*scale,col,segments,rings,yaw);};
- const link=(a,b,r1,r2,col,n=14)=>m.cylinder(world(...a),world(...b),r1*scale,r2*scale,col,n);
- const bob=walk?.014*(1-Math.cos(phase*TAU*2)):0,hipY=.795+bob;
+ const quality=n=>Math.max(5,Math.round(n*detail));
+ const ell=(a,b,d,rx,ry,rz,col,segments=12,rings=8)=>{const [X,Y,Z]=world(a,b,d);m.ellipsoid(X,Y,Z,rx*scale,ry*scale,rz*scale,col,quality(segments),quality(rings),yaw);};
+ const link=(a,b,r1,r2,col,n=14)=>m.cylinder(world(...a),world(...b),r1*scale,r2*scale,col,quality(n));
+ const hipY=walk?.849+.021*(1-Math.cos(phase*TAU*2)):.890,
+  bob=hipY-.890+(gesture?.003*Math.sin(phase*TAU):0);
  // Soft concentric ground contact, tucked beneath the shoes.
- if(!parcel||x!==0||z!==0)m.oval(x,z,.18*scale,.14*scale,mul(C.shadow,.83),.035);
+ if(shadow)m.oval(x,z,.18*scale,.14*scale,mul(C.shadow,.83),.035);
  for(let side of [-1,1]){
-  const p=(phase+(side===1?.5:0))%1,stance=p<.59;
-  const fz=walk?(stance?lerp(-.36,.36,p/.59):lerp(.36,-.36,(p-.59)/.41)):-.025;
-  const fy=walk&&!stance?.115*Math.sin(Math.PI*(p-.59)/.41):0;
-  const ax=side*.104,ankle=[ax,.092+fy,fz],hip=[side*.105,hipY,0];
-  const knee=[ax,.427+fy*.32,(fz*.50)-.075-(fy*.42)];
+  const step=gaitSample(phase,side),fz=walk?step.z:side*.029,fy=walk?step.lift:0;
+  const ax=side*.104,ankle=[ax,.122+fy,fz],hip=[side*.105,hipY,0];
+  const knee=solveKnee(ax,hipY,ankle[1],fz);
   m.mat=MAT.cloth;link(hip,knee,.097,.082,pants);ell(...knee,.084,.09,.084,pants,12,7);link(knee,ankle,.081,.061,pants);
-  ell(ax,.125+fy,fz,.064,.053,.064,mul(pants,.76),10,6);
-  m.mat=MAT.plain;ell(ax,.047+fy,fz-.055,.077,.046,.143,C.shoe,14,7);
-  ell(ax,.028+fy,fz-.055,.079,.022,.145,mul(C.shoe,.75),12,5);
+  ell(ax,.155+fy,fz,.064,.053,.064,mul(pants,.76),10,6);
+  // The soles sit at y=.035m, registered to the irregular paving height.
+  m.mat=MAT.plain;ell(ax,.077+fy,fz-.055,.077,.046,.143,C.shoe,14,7);
+  ell(ax,.058+fy,fz-.055,.079,.022,.145,mul(C.shoe,.75),12,5);
  }
  // An anatomically tapered, layered silhouette rather than a tube torso.
  m.mat=MAT.cloth;
@@ -379,8 +507,9 @@ function person(m,x,z,yaw,phase,walk,colors={},scale=1,parcel=false){
  link([-.066,1.336+bob,-.066],[.056,1.17+bob,-.115],.021,.016,C.white,8);
  link([.065,1.336+bob,-.066],[.004,1.244+bob,-.121],.018,.012,C.white,8);
  for(let side of [-1,1]){
-  const sw=walk?Math.sin((phase+(side===1?.5:0))*TAU):0;
-  const zArm=sw*.15,shoulder=[side*.188,1.205+bob,0],elbow=[side*.244,1.01+bob,zArm],hand=[side*.225,.80+bob,zArm*1.35-.04];
+  const sw=walk?-gaitSample(phase,side).z*.44:0;
+  const g=gesture&&side===1?Math.pow(Math.sin(Math.PI*clamp((phase-.22)/.46,0,1)),2):0;
+  const shoulder=[side*.188,1.205+bob,0],elbow=[side*(.244+g*.04),1.01+bob+g*.07,sw-g*.10],hand=[side*(.225+g*.12),.80+bob+g*.34,sw*1.35-.04-g*.16];
   m.mat=MAT.cloth;ell(...shoulder,.080,.09,.081,coat,12,8);
   link(shoulder,elbow,.078,.056,coat);
   ell(...elbow,.056,.061,.056,coat,10,6);
@@ -410,8 +539,8 @@ function person(m,x,z,yaw,phase,walk,colors={},scale=1,parcel=false){
  ell(0,1.429+bob,-.107,.027,.004,.008,mul(skin,.66),12,5);
  if(colors.hat){
   const A=world(0,1.604+bob,.008),B=world(0,1.754+bob,.008);
-  m.cylinder(A,B,.115*scale,.100*scale,C.hair,20);
-  m.cylinder(A,world(0,1.620+bob,.008),.224*scale,.224*scale,mul(C.hair,.88),24);
+  m.cylinder(A,B,.115*scale,.100*scale,C.hair,quality(20));
+  m.cylinder(A,world(0,1.620+bob,.008),.224*scale,.224*scale,mul(C.hair,.88),quality(24));
  }
  if(parcel){
   // Wide leather strap and rectangular cross-body satchel match the illustrated messenger.
@@ -447,19 +576,21 @@ function matView(eye,target){
  return new Float32Array([x[0],y[0],z[0],0,x[1],y[1],z[1],0,x[2],y[2],z[2],0,-dot(x,eye),-dot(y,eye),-dot(z,eye),1]);
 }
 const VERT=`
-attribute vec3 aPos;attribute vec3 aNextPos;attribute vec3 aColor;attribute vec3 aNormal;attribute float aMaterial;
-uniform mat4 uProjection;uniform mat4 uView;uniform vec3 uActor;uniform float uPoseMix;
+attribute vec3 aPos;attribute vec3 aNextPos;attribute vec3 aRestPos;attribute vec3 aColor;attribute vec3 aNormal;attribute float aMaterial;
+uniform mat4 uProjection;uniform mat4 uView;uniform vec3 uActor;uniform float uPoseMix;uniform float uGaitWeight;uniform float uActorScale;uniform vec3 uClothTone;
 varying vec3 vColor;varying vec3 vWorld;varying vec3 vTexturePos;varying vec3 vNormal;varying float vMaterial;varying float vDepth;
-void main(){vec3 p=mix(aPos,aNextPos,uPoseMix);float co=cos(uActor.z),si=sin(uActor.z);
- vec3 world=vec3(p.x*co-p.z*si+uActor.x,p.y,p.x*si+p.z*co+uActor.y);
- vec4 v=uView*vec4(world,1.);gl_Position=uProjection*v;vColor=aColor;vWorld=world;vTexturePos=p;vNormal=aNormal;vMaterial=aMaterial;vDepth=-v.z;}
+void main(){vec3 p=mix(aRestPos,mix(aPos,aNextPos,uPoseMix),uGaitWeight);float co=cos(uActor.z),si=sin(uActor.z);
+ vec3 q=p*uActorScale;vec3 world=vec3(q.x*co-q.z*si+uActor.x,q.y,q.x*si+q.z*co+uActor.y);
+ vec4 v=uView*vec4(world,1.);gl_Position=uProjection*v;vColor=aColor*(abs(aMaterial-4.)<.25?mix(vec3(1.),uClothTone,1.-smoothstep(.38,.58,dot(aColor,vec3(.333)))):vec3(1.));vWorld=world;vTexturePos=p;vNormal=aNormal;vMaterial=aMaterial;vDepth=-v.z;}
 `;
 const FRAG=`
 precision mediump float;
 varying vec3 vColor;varying vec3 vWorld;varying vec3 vTexturePos;varying vec3 vNormal;varying float vMaterial;varying float vDepth;
-uniform vec3 uFog;uniform vec3 uPlayer;uniform float uCourtyard;uniform float uTextureReady;uniform sampler2D uAtlas;
+uniform vec3 uFog;uniform vec3 uPlayer;uniform vec3 uNpc0;uniform vec3 uNpc1;uniform vec3 uNpc2;uniform float uCourtyard;uniform float uFederation;uniform float uTextureReady;uniform sampler2D uAtlas;
 float hash(vec3 p){p=fract(p*.1031);p+=dot(p,p.yzx+33.33);return fract((p.x+p.y)*p.z);}
 float cloud(vec2 p){return sin(p.x*.73+sin(p.y*.96))*sin(p.y*.51+sin(p.x*.41))*.5+.5;}
+float contactAt(vec3 actor){vec2 d=vWorld.xz-actor.xy-vec2(.08,-.08);return (1.-smoothstep(.10,.36,length(d*vec2(1.10,.76))))*actor.z;}
+float brickMortar(vec2 uv){vec2 b=uv/vec2(.257,.083);float row=floor(b.y);b.x+=mod(row,2.)*.5;vec2 f=fract(b);float x=1.-smoothstep(.018,.041,min(f.x,1.-f.x)),y=1.-smoothstep(.045,.083,min(f.y,1.-f.y));return max(x,y);}
 vec3 paint(vec2 uv,float mat){
  vec2 tile=vec2(mod(mat,4.),floor(mat/4.));
  // Keep a few texels within each tile to avoid sampling the neighbouring material.
@@ -468,9 +599,9 @@ vec3 paint(vec2 uv,float mat){
 }
 void main(){
  float mat=floor(vMaterial+.5);
- if(mat>9.5){
+ if(mat>9.5&&mat<10.5){
   float h=clamp(vWorld.y/38.,0.,1.);
-  vec3 twilight=mix(vec3(.78,.58,.45),vec3(.31,.36,.49),smoothstep(0.,.85,h));
+  vec3 twilight=mix(mix(vec3(.78,.58,.45),vec3(.66,.68,.71),uFederation),vec3(.31,.36,.49),smoothstep(0.,.85,h));
   float clouds=smoothstep(.44,.83,cloud(vWorld.xz*.22+vWorld.y*.19)+.16*cloud(vWorld.xy*.52));
   gl_FragColor=vec4(mix(twilight,vec3(.61,.56,.59),clouds*.34*smoothstep(.05,.27,h)),1.);return;
  }
@@ -487,7 +618,12 @@ void main(){
   // Painterly neutral material grain, preserving the artist-designed scene palette.
   c=mix(c,c+vec3(tex.r-tex.g,0.,tex.b-tex.g)*.052,uTextureReady*.8);
  }
- if(mat>8.5){c=mix(c,vec3(1.,.77,.39),.30);}
+ if(mat>10.5){
+  vec2 uv=abs(vNormal.x)>abs(vNormal.z)?vWorld.zy:vWorld.xy;
+  float mortar=brickMortar(uv)*mix(1.,.48,smoothstep(16.,42.,vDepth)),brickGrain=hash(vec3(floor(uv/vec2(.257,.083)),.35));
+  c=mix(c*(.91+.13*brickGrain),vec3(.56,.48,.39),mortar*.8);
+ }
+ if(mat>8.5&&mat<9.5)c=mix(c,vec3(1.,.77,.39),.30);
  float lane=mix(4.7,6.45,uCourtyard);
  float nearFloor=1.-smoothstep(.02,.26,vWorld.y);
  float occlusion=smoothstep(lane-3.,lane,abs(vWorld.x));
@@ -495,34 +631,89 @@ void main(){
  vec2 tree=vWorld.xz-vec2(-.1,-3.6);
  shade+=uCourtyard*nearFloor*.18*(1.-smoothstep(1.,2.9,length(tree)));
 
- vec2 actorDelta=vWorld.xz-uPlayer.xy-vec2(.10,-.10);
- float contact=1.-smoothstep(.10,.37,length(actorDelta*vec2(1.10,.70)));
- shade+=nearFloor*contact*.42;
+ float contact=contactAt(uPlayer)+contactAt(uNpc0)+contactAt(uNpc1)+contactAt(uNpc2);
+ shade+=nearFloor*min(1.,contact)*.43;
  c*=1.-shade;
  // Soft warm light spilling from the illuminated windows and lanterns onto the paving.
  float spill=nearFloor*exp(-pow((abs(vWorld.x)-(lane-.8))*.55,2.))*(.5+.5*sin(vWorld.z*.94+1.2));
  c=mix(c,c*vec3(1.25,1.09,.88),spill*.48);
- c*=vec3(1.07,1.00,.94);
+ c*=mix(vec3(1.07,1.00,.94),vec3(1.02,1.03,1.05),uFederation);
  float fog=clamp((vDepth-10.)/52.,0.,.91);fog=fog*fog*(3.-2.*fog);
  c=mix(c,uFog,fog);gl_FragColor=vec4(c,1.);
 }
 `;
+// WCR1: local original skinned mesh + 25 baked joint palettes. Indexed vertices
+// keep the standalone small; pose streams are skinned once when first required.
+function decodeRig(bytes){
+ const d=new DataView(bytes),bad=()=>{throw Error('Invalid WCR1 character asset');};
+ if(d.byteLength<20||d.getUint32(0,false)!==0x57435231)bad();
+ const vertexCount=d.getUint32(4,true),indexCount=d.getUint32(8,true),frames=d.getUint32(12,true);
+ if(vertexCount<3||vertexCount>65535||indexCount<3||indexCount>600000||indexCount%3||frames!==GAIT_POSES)bad();
+ const endVertices=16+vertexCount*24,endIndices=endVertices+indexCount*2;
+ if(endIndices+4>d.byteLength)bad();
+ const jointCount=d.getUint32(endIndices,true),matrixOffset=endIndices+4;
+ if(jointCount<1||jointCount>128||d.byteLength!==matrixOffset+(frames+1)*jointCount*48)bad();
+ const rest=new Float32Array(vertexCount*VERTEX_SIZE),joints=new Uint8Array(vertexCount*4),weights=new Uint8Array(vertexCount*4),indices=new Uint16Array(indexCount),matrices=new Float32Array((frames+1)*jointCount*12);
+ for(let i=0;i<vertexCount;i++){
+  const v=16+i*24,r=i*VERTEX_SIZE,k=i*4;
+  for(let j=0;j<3;j++){rest[r+j]=d.getInt16(v+j*2,true)*.001;rest[r+3+j]=d.getUint8(v+9+j)/255;rest[r+6+j]=d.getInt8(v+6+j)/127;}
+  rest[r+9]=d.getUint8(v+12);if(![1,4,8].includes(rest[r+9]))bad();
+  let sum=0;for(let j=0;j<4;j++){joints[k+j]=d.getUint8(v+13+j);weights[k+j]=d.getUint8(v+17+j);sum+=weights[k+j];if(joints[k+j]>=jointCount)bad();}
+  if(sum!==255)bad();
+ }
+ for(let i=0;i<indexCount;i++){indices[i]=d.getUint16(endVertices+i*2,true);if(indices[i]>=vertexCount)bad();}
+ for(let i=0;i<matrices.length;i++){matrices[i]=d.getFloat32(matrixOffset+i*4,true);if(!Number.isFinite(matrices[i]))bad();}
+ return {vertexCount,indexCount,frames,jointCount,rest,joints,weights,indices,matrices};
+}
+function skinRig(rig,frame){
+ if(!Number.isInteger(frame)||frame<0||frame>rig.frames)throw Error('Invalid WCR1 pose index');
+ const {vertexCount,jointCount,rest,joints,weights,matrices}=rig,p=new Float32Array(vertexCount*3),offset=frame*jointCount*12;
+ for(let i=0;i<vertexCount;i++){
+  const r=i*VERTEX_SIZE,k=i*4,v=i*3,x=rest[r],y=rest[r+1],z=rest[r+2];
+  let a=0,b=0,c=0;
+  for(let j=0;j<4;j++){const w=weights[k+j]/255;if(w===0)continue;
+   const m=offset+joints[k+j]*12;a+=(matrices[m]*x+matrices[m+1]*y+matrices[m+2]*z+matrices[m+3])*w;
+   b+=(matrices[m+4]*x+matrices[m+5]*y+matrices[m+6]*z+matrices[m+7])*w;
+   c+=(matrices[m+8]*x+matrices[m+9]*y+matrices[m+10]*z+matrices[m+11])*w;
+  }p[v]=a;p[v+1]=b;p[v+2]=c;
+ }return p;
+}
+function rigIdle(rig){
+ const data=rig.rest.slice(),p=skinRig(rig,0);
+ for(let i=0;i<rig.vertexCount;i++){const r=i*VERTEX_SIZE,v=i*3;data[r]=p[v];data[r+1]=p[v+1];data[r+2]=p[v+2];}
+ return data;
+}
+function embeddedRig(){
+ const uri=globalThis.WC_ASSETS?.hangeolRig;
+ if(typeof uri!=='string')return null;
+ const prefix='data:application/octet-stream;base64,';
+ if(!uri.startsWith(prefix))throw Error('Invalid local rig encoding');
+ const str=globalThis.atob(uri.slice(prefix.length)),bytes=new Uint8Array(str.length);
+ for(let i=0;i<str.length;i++)bytes[i]=str.charCodeAt(i);
+ return decodeRig(bytes.buffer);
+}
 function renderer(canvas,route){
  let gl;
  try{gl=canvas.getContext('webgl',{alpha:false,antialias:true,depth:true,powerPreference:'low-power'})||canvas.getContext('experimental-webgl',{alpha:false,depth:true});}catch{return null;}
  if(!gl||typeof gl.createShader!=='function')return null;
  const shader=(type,source)=>{const s=gl.createShader(type);gl.shaderSource(s,source);gl.compileShader(s);
   if(!gl.getShaderParameter(s,gl.COMPILE_STATUS)){const log=gl.getShaderInfoLog(s);gl.deleteShader(s);throw Error(log||'Shader compile failed');}return s;};
- let vs,fs,p,worldBuffer,dynamicBuffer,atlas;const poses=new Map;
+ let vs,fs,p,worldBuffer,dynamicBuffer,atlas,rigIndex=null,authoredRig=null;const poses=new Map;
+ try{authoredRig=embeddedRig();}catch(e){console.warn("Local character rig unavailable; procedural fallback used.",e);}
+ const models={
+  player:{frames:GAIT_POSES,colors:{},parcel:true,detail:1},
+  walker:{frames:NPC_POSES,colors:{coat:hex('69727b'),pants:hex('b7a895'),longCoat:true,hat:true},parcel:false,detail:.64},
+  merchant:{frames:8,colors:{coat:hex('927659'),pants:hex('7f7363'),longCoat:true},parcel:false,detail:.68,gesture:true}
+ };
  try{
   vs=shader(gl.VERTEX_SHADER,VERT);fs=shader(gl.FRAGMENT_SHADER,FRAG);p=gl.createProgram();gl.attachShader(p,vs);gl.attachShader(p,fs);gl.linkProgram(p);
   if(!gl.getProgramParameter(p,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(p)||'Program link failed');
   const w=makeEnvironment(route);
   worldBuffer=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,worldBuffer);gl.bufferData(gl.ARRAY_BUFFER,w,gl.STATIC_DRAW);
   dynamicBuffer=gl.createBuffer();
-  const pos=gl.getAttribLocation(p,'aPos'),color=gl.getAttribLocation(p,'aColor'),nextPos=gl.getAttribLocation(p,'aNextPos'),normal=gl.getAttribLocation(p,'aNormal'),mat=gl.getAttribLocation(p,'aMaterial'),proj=gl.getUniformLocation(p,'uProjection'),view=gl.getUniformLocation(p,'uView'),fog=gl.getUniformLocation(p,'uFog'),court=gl.getUniformLocation(p,'uCourtyard'),sampler=gl.getUniformLocation(p,'uAtlas'),textureReadyUniform=gl.getUniformLocation(p,'uTextureReady'),actor=gl.getUniformLocation(p,'uActor'),poseMix=gl.getUniformLocation(p,'uPoseMix'),player=gl.getUniformLocation(p,'uPlayer');
+  const pos=gl.getAttribLocation(p,'aPos'),color=gl.getAttribLocation(p,'aColor'),nextPos=gl.getAttribLocation(p,'aNextPos'),restPos=gl.getAttribLocation(p,'aRestPos'),normal=gl.getAttribLocation(p,'aNormal'),mat=gl.getAttribLocation(p,'aMaterial'),proj=gl.getUniformLocation(p,'uProjection'),view=gl.getUniformLocation(p,'uView'),fog=gl.getUniformLocation(p,'uFog'),court=gl.getUniformLocation(p,'uCourtyard'),federation=gl.getUniformLocation(p,'uFederation'),sampler=gl.getUniformLocation(p,'uAtlas'),textureReadyUniform=gl.getUniformLocation(p,'uTextureReady'),actor=gl.getUniformLocation(p,'uActor'),poseMix=gl.getUniformLocation(p,'uPoseMix'),gaitWeightUniform=gl.getUniformLocation(p,'uGaitWeight'),actorScale=gl.getUniformLocation(p,'uActorScale'),cloth=gl.getUniformLocation(p,'uClothTone'),player=gl.getUniformLocation(p,'uPlayer'),npcUniforms=[0,1,2].map(i=>gl.getUniformLocation(p,'uNpc'+i));
   let disposed=false,cam=null,size=[1,1],textureReady=0,img=null;
-  const sky=hex(route==='courtyard'?'b39a87':'a8968e');
+  const sky=hex(route==='federation'?'a8abad':route==='courtyard'?'b39a87':'a8968e');
   atlas=gl.createTexture();gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,atlas);
   gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);
   gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);
@@ -543,70 +734,104 @@ function renderer(canvas,route){
    const W=Math.min(1600,Math.max(1,Math.round(rect.width*ratio))),H=Math.min(1000,Math.max(1,Math.round(rect.height*ratio)));
    if(canvas.width!==W)canvas.width=W;if(canvas.height!==H)canvas.height=H;size=[W,H];gl.viewport(0,0,W,H);
   }
-  function draw(buffer,count,nextBuffer=buffer){
+  // Static vertex stream retains texture normals/material/color. Each animating
+  // frame stores only positions (12 bytes/vertex vs the old 40), reusing a rest
+  // pose for blend-in/out. The two walking actors share the same mesh cache.
+  function draw(buffer,count,frameA=null,frameB=frameA,indexed=false){
    gl.bindBuffer(gl.ARRAY_BUFFER,buffer);
    const stride=VERTEX_SIZE*4;
-   gl.enableVertexAttribArray(pos);gl.vertexAttribPointer(pos,3,gl.FLOAT,false,stride,0);
+   gl.enableVertexAttribArray(restPos);gl.vertexAttribPointer(restPos,3,gl.FLOAT,false,stride,0);
    gl.enableVertexAttribArray(color);gl.vertexAttribPointer(color,3,gl.FLOAT,false,stride,12);
    gl.enableVertexAttribArray(normal);gl.vertexAttribPointer(normal,3,gl.FLOAT,false,stride,24);
    gl.enableVertexAttribArray(mat);gl.vertexAttribPointer(mat,1,gl.FLOAT,false,stride,36);
-   gl.bindBuffer(gl.ARRAY_BUFFER,nextBuffer);gl.enableVertexAttribArray(nextPos);gl.vertexAttribPointer(nextPos,3,gl.FLOAT,false,stride,0);
-   gl.drawArrays(gl.TRIANGLES,0,count);
+   gl.bindBuffer(gl.ARRAY_BUFFER,frameA?.buffer||buffer);gl.enableVertexAttribArray(pos);gl.vertexAttribPointer(pos,3,gl.FLOAT,false,frameA?12:stride,0);
+   gl.bindBuffer(gl.ARRAY_BUFFER,frameB?.buffer||buffer);gl.enableVertexAttribArray(nextPos);gl.vertexAttribPointer(nextPos,3,gl.FLOAT,false,frameB?12:stride,0);
+   if(indexed){gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,rigIndex);gl.drawElements(gl.TRIANGLES,authoredRig.indexCount,gl.UNSIGNED_SHORT,0);}
+   else gl.drawArrays(gl.TRIANGLES,0,count);
   }
-  // Store GPU-ready gait keyframes once, interpolate positions continuously on GPU.
-  // World translation and yaw are shader uniforms rather than per-frame geometry rebuilds.
-  function pose(frame){
-   if(poses.has(frame))return poses.get(frame);
-   const mesh=new Mesh();person(mesh,0,0,0,frame<0?0:frame/GAIT_POSES,frame>=0,{},1,true);
-   const data=new Float32Array(mesh.data),buffer=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,buffer);gl.bufferData(gl.ARRAY_BUFFER,data,gl.STATIC_DRAW);
-   const result={buffer,count:data.length/VERTEX_SIZE};poses.set(frame,result);return result;
+  const poseKey=(name,frame)=>(name==='player'&&authoredRig?'rig-player':name)+'/'+frame;
+  function pose(name,frame){
+   const key=poseKey(name,frame);if(poses.has(key))return poses.get(key);
+   const active=frame>=0,indexed=name==='player'&&!!authoredRig;
+   let data;
+   if(indexed){
+    if(!rigIndex){rigIndex=gl.createBuffer();gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,rigIndex);gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,authoredRig.indices,gl.STATIC_DRAW);}
+    data=active?skinRig(authoredRig,frame+1):rigIdle(authoredRig);
+   }else{
+    const model=models[name],mesh=new Mesh(active);
+    person(mesh,0,0,0,active?frame/model.frames:0,active&&!model.gesture,model.colors,1,model.parcel,{detail:model.detail,gesture:active&&model.gesture,shadow:false});
+    data=new Float32Array(mesh.data);
+   }
+   const buffer=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,buffer);gl.bufferData(gl.ARRAY_BUFFER,data,gl.STATIC_DRAW);
+   const result={buffer,count:data.length/(active?3:VERTEX_SIZE),indexed};poses.set(key,result);return result;
   }
+  function drawActor(name,x,z,yaw,phase,weight,scale=1,tone=[1,1,1]){
+   const base=pose(name,-1),count=models[name].frames,f=clamp(phase,0,.99999999)*count,i=Math.floor(f)%count,j=(i+1)%count;
+   let a=null,b=null;if(weight>.012){
+    a=pose(name,i);b=pose(name,j);
+    if(a.count!==base.count||b.count!==base.count){a=null;b=null;weight=0;}
+   }
+   gl.uniform3fv(actor,[x,z,yaw]);gl.uniform1f(actorScale,scale);gl.uniform1f(poseMix,f-Math.floor(f));gl.uniform1f(gaitWeightUniform,weight);gl.uniform3fv(cloth,tone);draw(base.buffer,base.count,a,b,base.indexed);
+  }
+  function resetActor(){gl.uniform3fv(actor,[0,0,0]);gl.uniform1f(actorScale,1);gl.uniform1f(poseMix,0);gl.uniform1f(gaitWeightUniform,0);gl.uniform3fv(cloth,[1,1,1]);}
   let idleHandle=null,preloadFrame=0;
+  const preload=[];for(let i=0;i<GAIT_POSES;i++)for(const name of Object.keys(models))if(i<models[name].frames)preload.push([name,i]);
   const schedulePoses=()=>{
-   if(disposed||typeof globalThis.requestIdleCallback!=='function'||idleHandle!==null||preloadFrame>=GAIT_POSES)return;
-   idleHandle=globalThis.requestIdleCallback(()=>{
+   if(disposed||typeof globalThis.requestIdleCallback!=='function'||idleHandle!==null||preloadFrame>=preload.length)return;
+   idleHandle=globalThis.requestIdleCallback(deadline=>{
     idleHandle=null;if(disposed||gl.isContextLost?.())return;
-    while(preloadFrame<GAIT_POSES&&poses.has(preloadFrame))preloadFrame++;
-    if(preloadFrame<GAIT_POSES)pose(preloadFrame++);
+    while(preloadFrame<preload.length&&poses.has(poseKey(...preload[preloadFrame])))preloadFrame++;
+    if(preloadFrame<preload.length&&(deadline.didTimeout||deadline.timeRemaining()>3)){const [name,i]=preload[preloadFrame++];pose(name,i);}
     schedulePoses();
-   },{timeout:170});
+   },{timeout:200});
   };
+  // Source-tree web hosting loads the same local binary; standalone has it
+  // already packed and decodes before the first frame. No network dependency.
+  if(!authoredRig&&!globalThis.WC_ASSETS&&typeof globalThis.fetch==='function'){
+   globalThis.fetch('assets/hangeol.wcr').then(r=>{if(!r.ok)throw Error('Rig load '+r.status);return r.arrayBuffer();}).then(b=>{
+    if(disposed||gl.isContextLost?.())return;authoredRig=decodeRig(b);
+    for(const [key,value] of poses)if(key.startsWith('player/')){gl.deleteBuffer(value.buffer);poses.delete(key);}
+    preloadFrame=0;schedulePoses();
+   }).catch(e=>console.warn('Local character rig unavailable; procedural fallback used.',e));
+  }
   function render(s,t,dt,reduced){
    if(disposed||gl.isContextLost?.())return;
    // A stable shoulder-level chase camera always faces toward the destination,
    // so screen directions are invariant even when the actor turns or walks backward.
    const arrival=s.arrived&&!reduced;
-   const eye=[s.x*.90+.28,arrival?2.24:2.48,s.z+(arrival?3.5:4.25)],
-    target=[s.x*.99,arrival?1.32:1.24,s.z-(arrival?1.4:1.85)];
+   const lead=reduced?0:Math.sin(s.yaw)*s.gaitWeight*.24;
+   const eye=[s.x*.90+.32-lead,arrival?2.18:2.42,s.z+(arrival?3.45:4.22)],
+    target=[s.x*.99+lead,arrival?1.32:1.25,s.z-(arrival?1.4:1.75)];
    if(!cam||reduced)cam={eye,target};else{
     const a=1-Math.exp(-Math.max(0,dt)*(s.arrived?2.2:8));
     cam.eye=cam.eye.map((v,i)=>lerp(v,eye[i],a));cam.target=cam.target.map((v,i)=>lerp(v,target[i],a));
    }
    gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);gl.useProgram(p);
    gl.uniformMatrix4fv(proj,false,matPerspective(Math.PI/3.55,Math.max(.65,size[0]/size[1]),.10,155));
-   gl.uniformMatrix4fv(view,false,matView(cam.eye,cam.target));gl.uniform3fv(fog,sky);gl.uniform3fv(player,[s.x,s.z,0]);gl.uniform1f(court,route==='courtyard'?1:0);
+   gl.uniformMatrix4fv(view,false,matView(cam.eye,cam.target));gl.uniform3fv(fog,sky);gl.uniform3fv(player,[s.x,s.z,1]);s.crowd.forEach((n,i)=>gl.uniform3fv(npcUniforms[i],[n.x,n.z,1]));gl.uniform1f(court,route!=='street'?1:0);gl.uniform1f(federation,route==='federation'?1:0);
    gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,atlas);gl.uniform1i(sampler,0);gl.uniform1f(textureReadyUniform,textureReady);
-   gl.uniform3fv(actor,[0,0,0]);gl.uniform1f(poseMix,0);draw(worldBuffer,w.length/VERTEX_SIZE);
-   const walking=s.moving&&s.velocity>.13&&s.distance>1.02,step=s.phase*GAIT_POSES;
-   const i=walking?Math.floor(step)%GAIT_POSES:-1,j=walking?(i+1)%GAIT_POSES:-1,a=pose(i),b=pose(j);
-   gl.uniform3fv(actor,[s.x,s.z,s.yaw]);gl.uniform1f(poseMix,walking?step-Math.floor(step):0);draw(a.buffer,a.count,b.buffer);
-   gl.uniform3fv(actor,[0,0,0]);gl.uniform1f(poseMix,0);
+   resetActor();draw(worldBuffer,w.length/VERTEX_SIZE);
+   drawActor('player',s.x,s.z,s.yaw,s.phase,s.arrived?0:s.gaitWeight);
+   for(const n of s.crowd){const tone=n.index===1?[1.19,.90,.79]:n.index===2?[.95,1.05,1.0]:[1,1,1];
+    drawActor(n.model,n.x,n.z,n.yaw,n.phase,reduced?0:n.weight,n.scale,tone);
+   }
+   resetActor();
    const m=new Mesh();
    destination(m,s.target[0],s.target[1],t,reduced);
    const dy=new Float32Array(m.data);
    gl.bindBuffer(gl.ARRAY_BUFFER,dynamicBuffer);gl.bufferData(gl.ARRAY_BUFFER,dy,gl.DYNAMIC_DRAW);draw(dynamicBuffer,dy.length/VERTEX_SIZE);schedulePoses();
   }
-  function dispose(){if(disposed)return;disposed=true;if(idleHandle!==null)globalThis.cancelIdleCallback?.(idleHandle);for(const a of poses.values())gl.deleteBuffer(a.buffer);poses.clear();if(img){img.onload=null;img.onerror=null;}gl.deleteTexture(atlas);gl.deleteBuffer(worldBuffer);gl.deleteBuffer(dynamicBuffer);gl.deleteProgram(p);gl.deleteShader(vs);gl.deleteShader(fs);}
+  function dispose(){if(disposed)return;disposed=true;if(idleHandle!==null)globalThis.cancelIdleCallback?.(idleHandle);for(const a of poses.values())gl.deleteBuffer(a.buffer);poses.clear();if(rigIndex)gl.deleteBuffer(rigIndex);if(img){img.onload=null;img.onerror=null;}gl.deleteTexture(atlas);gl.deleteBuffer(worldBuffer);gl.deleteBuffer(dynamicBuffer);gl.deleteProgram(p);gl.deleteShader(vs);gl.deleteShader(fs);}
   resize();return{resize,render,dispose,staticVertices:w.length/VERTEX_SIZE};
  }catch(err){
-  for(const a of poses.values())gl.deleteBuffer(a.buffer);if(atlas)gl.deleteTexture(atlas);if(worldBuffer)gl.deleteBuffer(worldBuffer);if(dynamicBuffer)gl.deleteBuffer(dynamicBuffer);if(p)gl.deleteProgram(p);if(vs)gl.deleteShader(vs);if(fs)gl.deleteShader(fs);
+  for(const a of poses.values())gl.deleteBuffer(a.buffer);if(rigIndex)gl.deleteBuffer(rigIndex);if(atlas)gl.deleteTexture(atlas);if(worldBuffer)gl.deleteBuffer(worldBuffer);if(dynamicBuffer)gl.deleteBuffer(dynamicBuffer);if(p)gl.deleteProgram(p);if(vs)gl.deleteShader(vs);if(fs)gl.deleteShader(fs);
   console.warn('Wolnam 3D rendering unavailable; use accessible route option.',err);return null;
  }
 }
 function create(canvas,{route='street',onArrive=()=>{},onStatus=()=>{},reducedMotion=false}={}){
  const sim=makeSimulation(route),r=renderer(canvas,sim.getState().route);
  if(!r)return null;
- let reduce=!!reducedMotion,elapsed=0,lastStatus='',disposed=false,arrivedSent=false;
+ let reduce=!!reducedMotion,elapsed=0,lastStatus='',disposed=false,arrivedSent=false;sim.setReducedMotion(reduce);
  function report(force=false){
   const s=sim.getState(),key=Math.ceil(s.distance)+'/'+s.arrived;
   if(force||key!==lastStatus){lastStatus=key;onStatus(s);}
@@ -623,7 +848,7 @@ function create(canvas,{route='street',onArrive=()=>{},onStatus=()=>{},reducedMo
  const resize=()=>{if(disposed)return;r.resize();r.render(sim.getState(),elapsed,0,true);};
  function dispose(){if(disposed)return;disposed=true;sim.clearInput();canvas.removeEventListener?.('webglcontextlost',contextLost);canvas.removeEventListener?.('webglcontextrestored',contextRestored);r.dispose();}
  resize();report(true);
- return {update,setInput:sim.setInput,clearInput:sim.clearInput,resize,dispose,getState:sim.getState,setReducedMotion:value=>{reduce=!!value;}};
+ return {update,setInput:sim.setInput,clearInput:sim.clearInput,resize,dispose,getState:sim.getState,setReducedMotion:value=>{reduce=!!value;sim.setReducedMotion(reduce);}};
 }
-globalThis.WolnamTravel=Object.freeze({create,makeSimulation,version:2});
+globalThis.WolnamTravel=Object.freeze({create,makeSimulation,gaitSample,decodeRig,skinRig,version:4});
 })();

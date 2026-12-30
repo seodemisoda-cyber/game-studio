@@ -1,8 +1,8 @@
 {
   "schema_version": 1,
   "id": "wolnam-cinematic",
-  "title": "월남의 꿈 시네마틱 제1·2화 전용 아트",
-  "version": "1.2.0",
+  "title": "월남의 꿈 시네마틱 제1·2·3화 원화·3D 재질·리깅 모델",
+  "version": "1.4.0",
   "mount": "games/wolnam-dream/cinematic/assets",
   "exclusive_mount": true,
   "assets": [
@@ -480,6 +480,142 @@
         ],
         "basis": "이 프로젝트용 독자 AI 생성 재질 원화. 참고 영상의 픽셀, 캐릭터, 미술 또는 음악을 추출하거나 복제하지 않음. 외부 배포 전 권리 검토 필요.",
         "attribution": "Game Studio · AI 생성 원화"
+      }
+    },
+    {
+      "id": "y3-street",
+      "kind": "image",
+      "path": "y3-street.webp",
+      "bytes": 144352,
+      "sha256": "472669b4ab6a2b03f0cbb2c06488587fce19df714fde814739e71c253264b060",
+      "image": {
+        "width": 836,
+        "height": 470
+      },
+      "origin": {
+        "method": "derived",
+        "creator": "Game Studio 제작 세션",
+        "description": "2×2 원화 1행 1열 패널 추출, WebP 최적화.",
+        "sources": [
+          "master-cinematic-y3-a"
+        ],
+        "tools": []
+      },
+      "rights": {
+        "status": "review",
+        "uses": [
+          "internal-review"
+        ],
+        "basis": "이 프로젝트용 AI 생성 원화. 자체 캐릭터와 기존 제작 원화를 참고한 역사적 창작 장면으로, 실제 건축과 사건의 사진 또는 정밀 복원을 표방하지 않음. 공개 배포 권리 및 교육·시대 감수 필요.",
+        "attribution": "Game Studio · AI 생성 원화"
+      }
+    },
+    {
+      "id": "y3-meeting",
+      "kind": "image",
+      "path": "y3-meeting.webp",
+      "bytes": 115818,
+      "sha256": "7c33d51f80a6d566d3dfe3043b2c1b62c9d448bbd79b0c1fc164b4fabbbf48b1",
+      "image": {
+        "width": 836,
+        "height": 470
+      },
+      "origin": {
+        "method": "derived",
+        "creator": "Game Studio 제작 세션",
+        "description": "2×2 원화 1행 2열 패널 추출, WebP 최적화.",
+        "sources": [
+          "master-cinematic-y3-a"
+        ],
+        "tools": []
+      },
+      "rights": {
+        "status": "review",
+        "uses": [
+          "internal-review"
+        ],
+        "basis": "이 프로젝트용 AI 생성 원화. 자체 캐릭터와 기존 제작 원화를 참고한 역사적 창작 장면으로, 실제 건축과 사건의 사진 또는 정밀 복원을 표방하지 않음. 공개 배포 권리 및 교육·시대 감수 필요.",
+        "attribution": "Game Studio · AI 생성 원화"
+      }
+    },
+    {
+      "id": "y3-crisis",
+      "kind": "image",
+      "path": "y3-crisis.webp",
+      "bytes": 138728,
+      "sha256": "1d04691e0b5a6d0b202c6ff37ebbd56ad8cca1f93cbbcca9e4948636fa286631",
+      "image": {
+        "width": 836,
+        "height": 470
+      },
+      "origin": {
+        "method": "derived",
+        "creator": "Game Studio 제작 세션",
+        "description": "2×2 원화 2행 1열 패널 추출, WebP 최적화.",
+        "sources": [
+          "master-cinematic-y3-a"
+        ],
+        "tools": []
+      },
+      "rights": {
+        "status": "review",
+        "uses": [
+          "internal-review"
+        ],
+        "basis": "이 프로젝트용 AI 생성 원화. 자체 캐릭터와 기존 제작 원화를 참고한 역사적 창작 장면으로, 실제 건축과 사건의 사진 또는 정밀 복원을 표방하지 않음. 공개 배포 권리 및 교육·시대 감수 필요.",
+        "attribution": "Game Studio · AI 생성 원화"
+      }
+    },
+    {
+      "id": "y3-dawn",
+      "kind": "image",
+      "path": "y3-dawn.webp",
+      "bytes": 131300,
+      "sha256": "6d058d4ed770919fe3be331ed9b1533c666ca36330d6193f358b63ba3bcb62d5",
+      "image": {
+        "width": 836,
+        "height": 470
+      },
+      "origin": {
+        "method": "derived",
+        "creator": "Game Studio 제작 세션",
+        "description": "2×2 원화 2행 2열 패널 추출, WebP 최적화.",
+        "sources": [
+          "master-cinematic-y3-a"
+        ],
+        "tools": []
+      },
+      "rights": {
+        "status": "review",
+        "uses": [
+          "internal-review"
+        ],
+        "basis": "이 프로젝트용 AI 생성 원화. 자체 캐릭터와 기존 제작 원화를 참고한 역사적 창작 장면으로, 실제 건축과 사건의 사진 또는 정밀 복원을 표방하지 않음. 공개 배포 권리 및 교육·시대 감수 필요.",
+        "attribution": "Game Studio · AI 생성 원화"
+      }
+    },
+    {
+      "id": "hangeol-rig",
+      "kind": "model",
+      "path": "hangeol.wcr",
+      "bytes": 498068,
+      "sha256": "f0c3f3571a11633350f52d341eed52af785074a24400ecf7ff856313c46f18c4",
+      "origin": {
+        "method": "derived",
+        "creator": "Game Studio 제작 세션",
+        "description": "Blender 원형 스킨에서 내보낸 WCR1 경량 메쉬, 색, 관절 가중치, 25개 포즈 매트릭스. 내장 런타임용.",
+        "sources": [
+          "hangeol-rig-master-v1"
+        ],
+        "tools": []
+      },
+      "rights": {
+        "status": "review",
+        "uses": [
+          "internal-review"
+        ],
+        "basis": "Game Studio에서 독자 제작한 한결의 스타일화 모델 및 애니메이션. SMPL-X 데이터·상용 게임 자산·외부 모델을 사용하지 않았음. 공개 배포 및 의상 고증은 별도 검토.",
+        "attribution": "Game Studio · 오리지널 모델"
       }
     }
   ]

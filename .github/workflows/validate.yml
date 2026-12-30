@@ -45,4 +45,6 @@ jobs:
       - run: node engine-test.mjs
       - run: node controller-test.mjs --standalone=/tmp/wolnam-cinematic.html
       - run: node travel-test.mjs
+      - run: node rig-test.mjs
       - run: node campaign-test.mjs
+      - run: node chapter3-test.mjs
