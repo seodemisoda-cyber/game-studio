@@ -1,0 +1,72 @@
+{
+  "schema_version": 1,
+  "game": "wolnam-dream",
+  "gates": [
+    {
+      "id": "playability",
+      "owner": "게임플레이",
+      "status": "pending",
+      "criterion": "다섯 장을 새 게임에서 끝까지 진행하고 틀린 선택·재시도·저장 복구를 브라우저에서 확인한다.",
+      "evidence": [
+        "games/wolnam-dream/investigation/test.mjs"
+      ]
+    },
+    {
+      "id": "frame-pacing",
+      "owner": "엔지니어링",
+      "status": "pending",
+      "criterion": "목표 기기와 브라우저를 기록하고 장면 전환·걷기 중 프레임 간격과 입력 지연을 측정한다.",
+      "evidence": []
+    },
+    {
+      "id": "accessibility",
+      "owner": "UX·QA",
+      "status": "pending",
+      "criterion": "키보드만으로 전체 진행, 포커스 순서, 작은 화면의 터치 범위와 한국어 가독성을 확인한다.",
+      "evidence": []
+    },
+    {
+      "id": "content",
+      "owner": "역사·교육 감수",
+      "status": "pending",
+      "criterion": "각 장의 사료와 창작 대사를 구분하고 역사·교육 검토자가 장별 기록을 남긴다.",
+      "evidence": [
+        "research/history/lee-sang-jae.ko.md"
+      ]
+    },
+    {
+      "id": "rights",
+      "owner": "프로듀서",
+      "status": "blocked",
+      "criterion": "원화·참고자료·음악의 해당 배포 권한과 표시 문구를 확정한다.",
+      "evidence": [
+        "studios/asset-studio/sources.json"
+      ]
+    },
+    {
+      "id": "visual-quality",
+      "owner": "미술",
+      "status": "pending",
+      "criterion": "실제 표시 크기에서 실루엣, 시대 표현, 발 접지, UI 대비와 잘림을 확인한다.",
+      "evidence": [
+        "games/wolnam-dream/assets/art/ART_DIRECTION.md"
+      ]
+    },
+    {
+      "id": "audio",
+      "owner": "오디오",
+      "status": "pending",
+      "criterion": "음량, 반복 이음새, 음소거 상태, 음향 없이 얻을 수 있는 진행 정보를 재생 환경에서 확인한다.",
+      "evidence": []
+    },
+    {
+      "id": "shipping",
+      "owner": "빌드·QA",
+      "status": "pending",
+      "criterion": "오프라인 패키지와 저장소 진입점을 새 브라우저 프로필에서 실행하고 버전·재현 명령·빌드 식별값을 남긴다.",
+      "evidence": [
+        "games/wolnam-dream/investigation/build.mjs"
+      ]
+    }
+  ]
+}

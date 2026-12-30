@@ -1,0 +1,77 @@
+{
+  "schema_version": 1,
+  "notes": [
+    {
+      "id": "studio-workflow",
+      "version": "1.0.0",
+      "title": "게임과 자산 스튜디오 연결",
+      "path": "docs/studio/README.md",
+      "owner": "제작 파이프라인",
+      "state": "working",
+      "sources": [
+        "shared/schemas/asset-package.v1.json",
+        "shared/schemas/catalog.v1.json"
+      ],
+      "applies_to": [
+        "2D",
+        "3D",
+        "asset-pipeline"
+      ]
+    },
+    {
+      "id": "animation-review",
+      "version": "1.0.0",
+      "title": "2D·3D 동작 검수",
+      "path": "studios/knowledge/animation.ko.md",
+      "owner": "애니메이션",
+      "state": "working",
+      "sources": [
+        "https://doi.org/10.1145/37402.37407",
+        "https://registry.khronos.org/glTF/specs/2.0/glTF-2.0.html",
+        "studios/asset-studio/clips/wolnam-walk.json"
+      ],
+      "applies_to": [
+        "2D",
+        "3D",
+        "animation"
+      ]
+    },
+    {
+      "id": "smplx-v11",
+      "version": "1.0.0",
+      "title": "SMPL-X v1.1 도입 검토 및 리깅 교정",
+      "path": "studios/model-rigging/README.md",
+      "owner": "모델·리깅",
+      "state": "working",
+      "sources": [
+        "https://smpl-x.is.tue.mpg.de/",
+        "https://smpl-x.is.tue.mpg.de/modellicense.html",
+        "https://smpl-x.is.tue.mpg.de/bodylicense.html",
+        "https://github.com/vchoutas/smplx",
+        "https://registry.khronos.org/glTF/specs/2.0/glTF-2.0.html"
+      ],
+      "applies_to": [
+        "3D",
+        "rigging",
+        "rights"
+      ]
+    },
+    {
+      "id": "historical-evidence",
+      "version": "1.0.0",
+      "title": "월남 이상재 사료와 창작 범위",
+      "path": "research/history/lee-sang-jae.ko.md",
+      "owner": "역사 콘텐츠",
+      "state": "working",
+      "sources": [
+        "games/wolnam-dream/investigation/cases.ko.json",
+        "games/wolnam-dream/content/chapters.ko.json"
+      ],
+      "applies_to": [
+        "history",
+        "education",
+        "wolnam-dream"
+      ]
+    }
+  ]
+}

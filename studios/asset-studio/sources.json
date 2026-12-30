@@ -1,0 +1,899 @@
+{
+  "schema_version": 1,
+  "sources": [
+    {
+      "id": "export-player-book-idle",
+      "origin": "wolnam-dream-art-masters.zip!assets/art/exports/player/book-idle.png",
+      "creator": "월남의 꿈 제작 세션",
+      "production_history": "아틀라스에서 개별 프레임을 분할한 중간 출력 PNG.",
+      "inputs": [
+        "master-player-atlas"
+      ],
+      "archive_path": "games/wolnam-dream/assets/art/exports/player/book-idle.png",
+      "bytes": 96703,
+      "sha256": "f34b9c980edd498de2fa4e87af8cd937ee3405f56ee2cd10cad2c4168df4b5bd",
+      "image": {
+        "width": 418,
+        "height": 471
+      },
+      "rights": {
+        "status": "review",
+        "uses": [
+          "internal-review"
+        ],
+        "basis": "이 저장소에서 제작 중인 데모의 내부 검수용으로 등록. 외부 이용 조건은 확인 중.",
+        "attribution": "외부 표기는 권리자와 크레디트를 확인한 뒤 확정."
+      }
+    },
+    {
+      "id": "export-player-idle",
+      "origin": "wolnam-dream-art-masters.zip!assets/art/exports/player/idle.png",
+      "creator": "월남의 꿈 제작 세션",
+      "production_history": "아틀라스에서 개별 프레임을 분할한 중간 출력 PNG.",
+      "inputs": [
+        "master-player-atlas"
+      ],
+      "archive_path": "games/wolnam-dream/assets/art/exports/player/idle.png",
+      "bytes": 90610,
+      "sha256": "d7675399a1973ff2ea927a6e88cdad06bfed3e1855335d98f7d59f9d6c90e1a8",
+      "image": {
+        "width": 418,
+        "height": 471
+      },
+      "rights": {
+        "status": "review",
+        "uses": [
+          "internal-review"
+        ],
+        "basis": "이 저장소에서 제작 중인 데모의 내부 검수용으로 등록. 외부 이용 조건은 확인 중.",
+        "attribution": "외부 표기는 권리자와 크레디트를 확인한 뒤 확정."
+      }
+    },
+    {
+      "id": "export-player-investigate",
+      "origin": "wolnam-dream-art-masters.zip!assets/art/exports/player/investigate.png",
+      "creator": "월남의 꿈 제작 세션",
+      "production_history": "아틀라스에서 개별 프레임을 분할한 중간 출력 PNG.",
+      "inputs": [
+        "master-player-atlas"
+      ],
+      "archive_path": "games/wolnam-dream/assets/art/exports/player/investigate.png",
+      "bytes": 121172,
+      "sha256": "b00ee3b966fb23963eb2a48efb03ab5acce21ed316c02bd6bf25dbf7dd90d6d4",
+      "image": {
+        "width": 418,
+        "height": 471
+      },
+      "rights": {
+        "status": "review",
+        "uses": [
+          "internal-review"
+        ],
+        "basis": "이 저장소에서 제작 중인 데모의 내부 검수용으로 등록. 외부 이용 조건은 확인 중.",
+        "attribution": "외부 표기는 권리자와 크레디트를 확인한 뒤 확정."
+      }
+    },
+    {
+      "id": "export-player-jump-tuck",
+      "origin": "wolnam-dream-art-masters.zip!assets/art/exports/player/jump-tuck.png",
+      "creator": "월남의 꿈 제작 세션",
+      "production_history": "아틀라스에서 개별 프레임을 분할한 중간 출력 PNG.",
+      "inputs": [
+        "master-player-atlas"
+      ],
+      "archive_path": "games/wolnam-dream/assets/art/exports/player/jump-tuck.png",
+      "bytes": 81947,
+      "sha256": "9b325e4901843d070846fb214b6df59e100079275091690089d249a1027504d5",
+      "image": {
+        "width": 418,
+        "height": 471
+      },
+      "rights": {
+        "status": "review",
+        "uses": [
+          "internal-review"
+        ],
+        "basis": "이 저장소에서 제작 중인 데모의 내부 검수용으로 등록. 외부 이용 조건은 확인 중.",
+        "attribution": "외부 표기는 권리자와 크레디트를 확인한 뒤 확정."
+      }
+    },
+    {
+      "id": "export-player-walk-contact-a",
+      "origin": "wolnam-dream-art-masters.zip!assets/art/exports/player/walk-contact-a.png",
+      "creator": "월남의 꿈 제작 세션",
+      "production_history": "아틀라스에서 개별 프레임을 분할한 중간 출력 PNG.",
+      "inputs": [
+        "master-player-atlas"
+      ],
+      "archive_path": "games/wolnam-dream/assets/art/exports/player/walk-contact-a.png",
+      "bytes": 118801,
+      "sha256": "c25e6afe0a7cb2698beeedb21048c7f31e1f109297373413cdd1637a19601613",
+      "image": {
+        "width": 418,
+        "height": 471
+      },
+      "rights": {
+        "status": "review",
+        "uses": [
+          "internal-review"
+        ],
+        "basis": "이 저장소에서 제작 중인 데모의 내부 검수용으로 등록. 외부 이용 조건은 확인 중.",
+        "attribution": "외부 표기는 권리자와 크레디트를 확인한 뒤 확정."
+      }
+    },
+    {
+      "id": "export-player-walk-contact-b",
+      "origin": "wolnam-dream-art-masters.zip!assets/art/exports/player/walk-contact-b.png",
+      "creator": "월남의 꿈 제작 세션",
+      "production_history": "아틀라스에서 개별 프레임을 분할한 중간 출력 PNG.",
+      "inputs": [
+        "master-player-atlas"
+      ],
+      "archive_path": "games/wolnam-dream/assets/art/exports/player/walk-contact-b.png",
+      "bytes": 129440,
+      "sha256": "52e3fb19105c320dc6a218d9224cf9eebca73507b016d6f9504970c8a71f0f91",
+      "image": {
+        "width": 418,
+        "height": 471
+      },
+      "rights": {
+        "status": "review",
+        "uses": [
+          "internal-review"
+        ],
+        "basis": "이 저장소에서 제작 중인 데모의 내부 검수용으로 등록. 외부 이용 조건은 확인 중.",
+        "attribution": "외부 표기는 권리자와 크레디트를 확인한 뒤 확정."
+      }
+    },
+    {
+      "id": "export-player-walk-pass-a",
+      "origin": "wolnam-dream-art-masters.zip!assets/art/exports/player/walk-pass-a.png",
+      "creator": "월남의 꿈 제작 세션",
+      "production_history": "아틀라스에서 개별 프레임을 분할한 중간 출력 PNG.",
+      "inputs": [
+        "master-player-atlas"
+      ],
+      "archive_path": "games/wolnam-dream/assets/art/exports/player/walk-pass-a.png",
+      "bytes": 103992,
+      "sha256": "84b72c5092e87b66ecbc9f2c5a5f9bf687e96d5c52ebcdd650f79667ff9b3169",
+      "image": {
+        "width": 418,
+        "height": 471
+      },
+      "rights": {
+        "status": "review",
+        "uses": [
+          "internal-review"
+        ],
+        "basis": "이 저장소에서 제작 중인 데모의 내부 검수용으로 등록. 외부 이용 조건은 확인 중.",
+        "attribution": "외부 표기는 권리자와 크레디트를 확인한 뒤 확정."
+      }
+    },
+    {
+      "id": "export-player-walk-pass-b",
+      "origin": "wolnam-dream-art-masters.zip!assets/art/exports/player/walk-pass-b.png",
+      "creator": "월남의 꿈 제작 세션",
+      "production_history": "아틀라스에서 개별 프레임을 분할한 중간 출력 PNG.",
+      "inputs": [
+        "master-player-atlas"
+      ],
+      "archive_path": "games/wolnam-dream/assets/art/exports/player/walk-pass-b.png",
+      "bytes": 99139,
+      "sha256": "650046bf3d8630e146898502bae67d8d9c6cd71c3d0d3193471a83dc15c3829d",
+      "image": {
+        "width": 418,
+        "height": 471
+      },
+      "rights": {
+        "status": "review",
+        "uses": [
+          "internal-review"
+        ],
+        "basis": "이 저장소에서 제작 중인 데모의 내부 검수용으로 등록. 외부 이용 조건은 확인 중.",
+        "attribution": "외부 표기는 권리자와 크레디트를 확인한 뒤 확정."
+      }
+    },
+    {
+      "id": "export-ui-compass",
+      "origin": "wolnam-dream-art-masters.zip!assets/art/exports/ui/compass.png",
+      "creator": "월남의 꿈 제작 세션",
+      "production_history": "아틀라스에서 개별 프레임을 분할한 중간 출력 PNG.",
+      "inputs": [
+        "master-ui-atlas"
+      ],
+      "archive_path": "games/wolnam-dream/assets/art/exports/ui/compass.png",
+      "bytes": 260064,
+      "sha256": "f50c582213db4726fe9667b55a91b431f59ccaf3a096452aea764fce57988c5c",
+      "image": {
+        "width": 558,
+        "height": 471
+      },
+      "rights": {
+        "status": "review",
+        "uses": [
+          "internal-review"
+        ],
+        "basis": "이 저장소에서 제작 중인 데모의 내부 검수용으로 등록. 외부 이용 조건은 확인 중.",
+        "attribution": "외부 표기는 권리자와 크레디트를 확인한 뒤 확정."
+      }
+    },
+    {
+      "id": "export-ui-envelope",
+      "origin": "wolnam-dream-art-masters.zip!assets/art/exports/ui/envelope.png",
+      "creator": "월남의 꿈 제작 세션",
+      "production_history": "아틀라스에서 개별 프레임을 분할한 중간 출력 PNG.",
+      "inputs": [
+        "master-ui-atlas"
+      ],
+      "archive_path": "games/wolnam-dream/assets/art/exports/ui/envelope.png",
+      "bytes": 254344,
+      "sha256": "fd7adcc408c48cc5d6f377fe74a4c4753d3f4b867bc93bb9ad4c11ddd16b55fa",
+      "image": {
+        "width": 558,
+        "height": 471
+      },
+      "rights": {
+        "status": "review",
+        "uses": [
+          "internal-review"
+        ],
+        "basis": "이 저장소에서 제작 중인 데모의 내부 검수용으로 등록. 외부 이용 조건은 확인 중.",
+        "attribution": "외부 표기는 권리자와 크레디트를 확인한 뒤 확정."
+      }
+    },
+    {
+      "id": "export-ui-journal",
+      "origin": "wolnam-dream-art-masters.zip!assets/art/exports/ui/journal.png",
+      "creator": "월남의 꿈 제작 세션",
+      "production_history": "아틀라스에서 개별 프레임을 분할한 중간 출력 PNG.",
+      "inputs": [
+        "master-ui-atlas"
+      ],
+      "archive_path": "games/wolnam-dream/assets/art/exports/ui/journal.png",
+      "bytes": 282626,
+      "sha256": "d0a33ce664028d3c29738e0aa20811377dc0d5393ee5a10bd9dd14c273b5f716",
+      "image": {
+        "width": 558,
+        "height": 471
+      },
+      "rights": {
+        "status": "review",
+        "uses": [
+          "internal-review"
+        ],
+        "basis": "이 저장소에서 제작 중인 데모의 내부 검수용으로 등록. 외부 이용 조건은 확인 중.",
+        "attribution": "외부 표기는 권리자와 크레디트를 확인한 뒤 확정."
+      }
+    },
+    {
+      "id": "export-ui-lantern",
+      "origin": "wolnam-dream-art-masters.zip!assets/art/exports/ui/lantern.png",
+      "creator": "월남의 꿈 제작 세션",
+      "production_history": "아틀라스에서 개별 프레임을 분할한 중간 출력 PNG.",
+      "inputs": [
+        "master-ui-atlas"
+      ],
+      "archive_path": "games/wolnam-dream/assets/art/exports/ui/lantern.png",
+      "bytes": 203232,
+      "sha256": "492efc664989ff2eee36f5f3a02a5388376302a1d26734a6b9c593826be3be9d",
+      "image": {
+        "width": 558,
+        "height": 471
+      },
+      "rights": {
+        "status": "review",
+        "uses": [
+          "internal-review"
+        ],
+        "basis": "이 저장소에서 제작 중인 데모의 내부 검수용으로 등록. 외부 이용 조건은 확인 중.",
+        "attribution": "외부 표기는 권리자와 크레디트를 확인한 뒤 확정."
+      }
+    },
+    {
+      "id": "export-ui-pen",
+      "origin": "wolnam-dream-art-masters.zip!assets/art/exports/ui/pen.png",
+      "creator": "월남의 꿈 제작 세션",
+      "production_history": "아틀라스에서 개별 프레임을 분할한 중간 출력 PNG.",
+      "inputs": [
+        "master-ui-atlas"
+      ],
+      "archive_path": "games/wolnam-dream/assets/art/exports/ui/pen.png",
+      "bytes": 105748,
+      "sha256": "a02b1b44d1f79d633740a63311316e13a8ff571b7f543bc3e2dba7270e81d15d",
+      "image": {
+        "width": 558,
+        "height": 471
+      },
+      "rights": {
+        "status": "review",
+        "uses": [
+          "internal-review"
+        ],
+        "basis": "이 저장소에서 제작 중인 데모의 내부 검수용으로 등록. 외부 이용 조건은 확인 중.",
+        "attribution": "외부 표기는 권리자와 크레디트를 확인한 뒤 확정."
+      }
+    },
+    {
+      "id": "export-ui-scroll",
+      "origin": "wolnam-dream-art-masters.zip!assets/art/exports/ui/scroll.png",
+      "creator": "월남의 꿈 제작 세션",
+      "production_history": "아틀라스에서 개별 프레임을 분할한 중간 출력 PNG.",
+      "inputs": [
+        "master-ui-atlas"
+      ],
+      "archive_path": "games/wolnam-dream/assets/art/exports/ui/scroll.png",
+      "bytes": 210830,
+      "sha256": "ef8566e11bc44d217ba917a98e1580b261ee171015940ec65893c8337e948723",
+      "image": {
+        "width": 558,
+        "height": 471
+      },
+      "rights": {
+        "status": "review",
+        "uses": [
+          "internal-review"
+        ],
+        "basis": "이 저장소에서 제작 중인 데모의 내부 검수용으로 등록. 외부 이용 조건은 확인 중.",
+        "attribution": "외부 표기는 권리자와 크레디트를 확인한 뒤 확정."
+      }
+    },
+    {
+      "id": "master-bg-01",
+      "origin": "wolnam-dream-art-masters.zip!assets/art/masters/bg-01.png",
+      "creator": "월남의 꿈 제작 세션. 모델 세부 버전 미기록.",
+      "production_history": "새로 제작한 PNG. 마스터 팩 README의 콘셉트 목록은 세션 공통 참고이며 파일별 생성 입력은 기록되어 있지 않음.",
+      "design_references": [
+        "ref-art-direction-board-01",
+        "ref-art-direction-board-02",
+        "ref-art-direction-board-03",
+        "ref-art-direction-board-04",
+        "ref-lee-character-concept",
+        "ref-player-animation-concept",
+        "ref-player-concept",
+        "ref-seoul-street-y-mca-concept-01",
+        "ref-ui-concept"
+      ],
+      "archive_path": "games/wolnam-dream/assets/art/masters/bg-01.png",
+      "bytes": 2980947,
+      "sha256": "802943e95722a64ad9e94936db52a951db7b62af4588533cbe7c90754bc6c224",
+      "image": {
+        "width": 1672,
+        "height": 941
+      },
+      "rights": {
+        "status": "review",
+        "uses": [
+          "internal-review"
+        ],
+        "basis": "이 저장소에서 제작 중인 데모의 내부 검수용으로 등록. 외부 이용 조건은 확인 중.",
+        "attribution": "외부 표기는 권리자와 크레디트를 확인한 뒤 확정."
+      }
+    },
+    {
+      "id": "master-bg-02",
+      "origin": "wolnam-dream-art-masters.zip!assets/art/masters/bg-02.png",
+      "creator": "월남의 꿈 제작 세션. 모델 세부 버전 미기록.",
+      "production_history": "새로 제작한 PNG. 마스터 팩 README의 콘셉트 목록은 세션 공통 참고이며 파일별 생성 입력은 기록되어 있지 않음.",
+      "design_references": [
+        "ref-art-direction-board-01",
+        "ref-art-direction-board-02",
+        "ref-art-direction-board-03",
+        "ref-art-direction-board-04",
+        "ref-lee-character-concept",
+        "ref-player-animation-concept",
+        "ref-player-concept",
+        "ref-seoul-street-y-mca-concept-01",
+        "ref-ui-concept"
+      ],
+      "archive_path": "games/wolnam-dream/assets/art/masters/bg-02.png",
+      "bytes": 2553867,
+      "sha256": "ffc3bc228da4dfdebd32f4762893eac5f44ed9ecad622464af10038126c3622a",
+      "image": {
+        "width": 1672,
+        "height": 941
+      },
+      "rights": {
+        "status": "review",
+        "uses": [
+          "internal-review"
+        ],
+        "basis": "이 저장소에서 제작 중인 데모의 내부 검수용으로 등록. 외부 이용 조건은 확인 중.",
+        "attribution": "외부 표기는 권리자와 크레디트를 확인한 뒤 확정."
+      }
+    },
+    {
+      "id": "master-bg-03",
+      "origin": "wolnam-dream-art-masters.zip!assets/art/masters/bg-03.png",
+      "creator": "월남의 꿈 제작 세션. 모델 세부 버전 미기록.",
+      "production_history": "새로 제작한 PNG. 마스터 팩 README의 콘셉트 목록은 세션 공통 참고이며 파일별 생성 입력은 기록되어 있지 않음.",
+      "design_references": [
+        "ref-art-direction-board-01",
+        "ref-art-direction-board-02",
+        "ref-art-direction-board-03",
+        "ref-art-direction-board-04",
+        "ref-lee-character-concept",
+        "ref-player-animation-concept",
+        "ref-player-concept",
+        "ref-seoul-street-y-mca-concept-01",
+        "ref-ui-concept"
+      ],
+      "archive_path": "games/wolnam-dream/assets/art/masters/bg-03.png",
+      "bytes": 3044133,
+      "sha256": "9616f68ca9e1eb27ca82cee0f30b2061e21a38171d32abfe5d126d2ac6665c15",
+      "image": {
+        "width": 1672,
+        "height": 941
+      },
+      "rights": {
+        "status": "review",
+        "uses": [
+          "internal-review"
+        ],
+        "basis": "이 저장소에서 제작 중인 데모의 내부 검수용으로 등록. 외부 이용 조건은 확인 중.",
+        "attribution": "외부 표기는 권리자와 크레디트를 확인한 뒤 확정."
+      }
+    },
+    {
+      "id": "master-bg-04",
+      "origin": "wolnam-dream-art-masters.zip!assets/art/masters/bg-04.png",
+      "creator": "월남의 꿈 제작 세션. 모델 세부 버전 미기록.",
+      "production_history": "새로 제작한 PNG. 마스터 팩 README의 콘셉트 목록은 세션 공통 참고이며 파일별 생성 입력은 기록되어 있지 않음.",
+      "design_references": [
+        "ref-art-direction-board-01",
+        "ref-art-direction-board-02",
+        "ref-art-direction-board-03",
+        "ref-art-direction-board-04",
+        "ref-lee-character-concept",
+        "ref-player-animation-concept",
+        "ref-player-concept",
+        "ref-seoul-street-y-mca-concept-01",
+        "ref-ui-concept"
+      ],
+      "archive_path": "games/wolnam-dream/assets/art/masters/bg-04.png",
+      "bytes": 2696828,
+      "sha256": "d7750456ac97651378803db85b2ba3231626c95383de96135b1fdf1c243e5b27",
+      "image": {
+        "width": 1672,
+        "height": 941
+      },
+      "rights": {
+        "status": "review",
+        "uses": [
+          "internal-review"
+        ],
+        "basis": "이 저장소에서 제작 중인 데모의 내부 검수용으로 등록. 외부 이용 조건은 확인 중.",
+        "attribution": "외부 표기는 권리자와 크레디트를 확인한 뒤 확정."
+      }
+    },
+    {
+      "id": "master-bg-05",
+      "origin": "wolnam-dream-art-masters.zip!assets/art/masters/bg-05.png",
+      "creator": "월남의 꿈 제작 세션. 모델 세부 버전 미기록.",
+      "production_history": "새로 제작한 PNG. 마스터 팩 README의 콘셉트 목록은 세션 공통 참고이며 파일별 생성 입력은 기록되어 있지 않음.",
+      "design_references": [
+        "ref-art-direction-board-01",
+        "ref-art-direction-board-02",
+        "ref-art-direction-board-03",
+        "ref-art-direction-board-04",
+        "ref-lee-character-concept",
+        "ref-player-animation-concept",
+        "ref-player-concept",
+        "ref-seoul-street-y-mca-concept-01",
+        "ref-ui-concept"
+      ],
+      "archive_path": "games/wolnam-dream/assets/art/masters/bg-05.png",
+      "bytes": 2145470,
+      "sha256": "0891631262bd943cbf1a438a1d35da27d53f7cbc5e9ecd13730caa6c04cbb2a4",
+      "image": {
+        "width": 1672,
+        "height": 941
+      },
+      "rights": {
+        "status": "review",
+        "uses": [
+          "internal-review"
+        ],
+        "basis": "이 저장소에서 제작 중인 데모의 내부 검수용으로 등록. 외부 이용 조건은 확인 중.",
+        "attribution": "외부 표기는 권리자와 크레디트를 확인한 뒤 확정."
+      }
+    },
+    {
+      "id": "master-lee-portrait",
+      "origin": "wolnam-dream-art-masters.zip!assets/art/masters/lee-portrait.png",
+      "creator": "월남의 꿈 제작 세션. 모델 세부 버전 미기록.",
+      "production_history": "새로 제작한 PNG. 마스터 팩 README의 콘셉트 목록은 세션 공통 참고이며 파일별 생성 입력은 기록되어 있지 않음.",
+      "design_references": [
+        "ref-art-direction-board-01",
+        "ref-art-direction-board-02",
+        "ref-art-direction-board-03",
+        "ref-art-direction-board-04",
+        "ref-lee-character-concept",
+        "ref-player-animation-concept",
+        "ref-player-concept",
+        "ref-seoul-street-y-mca-concept-01",
+        "ref-ui-concept"
+      ],
+      "archive_path": "games/wolnam-dream/assets/art/masters/lee-portrait.png",
+      "bytes": 1709759,
+      "sha256": "a2be9e7a76aba84cc55dbbb46620023f7ae233b9bef0df73e1423e9eab105dd5",
+      "image": {
+        "width": 1312,
+        "height": 1199
+      },
+      "rights": {
+        "status": "review",
+        "uses": [
+          "internal-review"
+        ],
+        "basis": "이 저장소에서 제작 중인 데모의 내부 검수용으로 등록. 외부 이용 조건은 확인 중.",
+        "attribution": "외부 표기는 권리자와 크레디트를 확인한 뒤 확정."
+      }
+    },
+    {
+      "id": "master-npc-atlas",
+      "origin": "프로젝트 이미지 생성 출력 exec-bc171f57-9c29-4534-9e8a-7e5a6f739fdd.png",
+      "creator": "월남의 꿈 제작 세션. 모델 세부 버전 미기록.",
+      "production_history": "각각 기존 NPC와 자연 자세 NPC에 대응하는 원화. 런타임 WebP와 크기 및 축소 RGB를 대조.",
+      "archive_path": "games/wolnam-dream/assets/art/masters/npc-atlas.png",
+      "design_references": [
+        "master-player-atlas",
+        "master-lee-portrait"
+      ],
+      "bytes": 1166037,
+      "sha256": "4ccf7bcb0f88a29ef33e89ce3d7f9ca55bbfc602cb5cb8e1a023a066f2868425",
+      "image": {
+        "width": 1672,
+        "height": 941
+      },
+      "rights": {
+        "status": "review",
+        "uses": [
+          "internal-review"
+        ],
+        "basis": "이 저장소에서 제작 중인 데모의 내부 검수용으로 등록. 외부 이용 조건은 확인 중.",
+        "attribution": "외부 표기는 권리자와 크레디트를 확인한 뒤 확정."
+      }
+    },
+    {
+      "id": "master-npc-natural",
+      "origin": "프로젝트 이미지 생성 출력 exec-80bdbc45-6ff1-4a56-81c0-d81578387c40.png",
+      "creator": "월남의 꿈 제작 세션. 모델 세부 버전 미기록.",
+      "production_history": "각각 기존 NPC와 자연 자세 NPC에 대응하는 원화. 런타임 WebP와 크기 및 축소 RGB를 대조.",
+      "archive_path": "games/wolnam-dream/assets/art/masters/npc-natural.png",
+      "design_references": [],
+      "bytes": 1149822,
+      "sha256": "6d2a72e4158ae525f08f3a63edb3b7ed36d5cabae9bd01d009a53a4865252bad",
+      "image": {
+        "width": 1671,
+        "height": 941
+      },
+      "rights": {
+        "status": "review",
+        "uses": [
+          "internal-review"
+        ],
+        "basis": "이 저장소에서 제작 중인 데모의 내부 검수용으로 등록. 외부 이용 조건은 확인 중.",
+        "attribution": "외부 표기는 권리자와 크레디트를 확인한 뒤 확정."
+      }
+    },
+    {
+      "id": "master-player-atlas",
+      "origin": "wolnam-dream-art-masters.zip!assets/art/masters/player-atlas.png",
+      "creator": "월남의 꿈 제작 세션. 모델 세부 버전 미기록.",
+      "production_history": "새로 제작한 PNG. 마스터 팩 README의 콘셉트 목록은 세션 공통 참고이며 파일별 생성 입력은 기록되어 있지 않음.",
+      "design_references": [
+        "ref-art-direction-board-01",
+        "ref-art-direction-board-02",
+        "ref-art-direction-board-03",
+        "ref-art-direction-board-04",
+        "ref-lee-character-concept",
+        "ref-player-animation-concept",
+        "ref-player-concept",
+        "ref-seoul-street-y-mca-concept-01",
+        "ref-ui-concept"
+      ],
+      "archive_path": "games/wolnam-dream/assets/art/masters/player-atlas.png",
+      "bytes": 890424,
+      "sha256": "7dd089546ff137343aa32c2b9c33ec8b8dab624b94fe978ebc620bf008d1005c",
+      "image": {
+        "width": 1672,
+        "height": 941
+      },
+      "rights": {
+        "status": "review",
+        "uses": [
+          "internal-review"
+        ],
+        "basis": "이 저장소에서 제작 중인 데모의 내부 검수용으로 등록. 외부 이용 조건은 확인 중.",
+        "attribution": "외부 표기는 권리자와 크레디트를 확인한 뒤 확정."
+      }
+    },
+    {
+      "id": "master-player-portrait",
+      "origin": "wolnam-dream-art-masters.zip!assets/art/masters/player-portrait.png",
+      "creator": "월남의 꿈 제작 세션. 모델 세부 버전 미기록.",
+      "production_history": "새로 제작한 PNG. 마스터 팩 README의 콘셉트 목록은 세션 공통 참고이며 파일별 생성 입력은 기록되어 있지 않음.",
+      "design_references": [
+        "ref-art-direction-board-01",
+        "ref-art-direction-board-02",
+        "ref-art-direction-board-03",
+        "ref-art-direction-board-04",
+        "ref-lee-character-concept",
+        "ref-player-animation-concept",
+        "ref-player-concept",
+        "ref-seoul-street-y-mca-concept-01",
+        "ref-ui-concept"
+      ],
+      "archive_path": "games/wolnam-dream/assets/art/masters/player-portrait.png",
+      "bytes": 1530090,
+      "sha256": "68afc27e5a4efbb31df947d4c8765cbbc0fa8d1e27b7639e0fb310b0ae2aeb82",
+      "image": {
+        "width": 1312,
+        "height": 1199
+      },
+      "rights": {
+        "status": "review",
+        "uses": [
+          "internal-review"
+        ],
+        "basis": "이 저장소에서 제작 중인 데모의 내부 검수용으로 등록. 외부 이용 조건은 확인 중.",
+        "attribution": "외부 표기는 권리자와 크레디트를 확인한 뒤 확정."
+      }
+    },
+    {
+      "id": "master-score",
+      "origin": "프로젝트 사운드 출력 music-36s-6adf6a950f8f.wav",
+      "creator": "월남의 꿈 제작 세션. 세부 모델/버전 미기록.",
+      "production_history": "별도 보관한 48 kHz 스테레오 PCM 마스터와 게임용 MP3.",
+      "archive_path": "games/wolnam-dream/assets/audio/masters/score.wav",
+      "bytes": 6912044,
+      "sha256": "8f77c741132829b0623b15a40ca5c7d62aa1287011187ea95532e744a60a0467",
+      "rights": {
+        "status": "review",
+        "uses": [
+          "internal-review"
+        ],
+        "basis": "이 저장소에서 제작 중인 데모의 내부 검수용으로 등록. 외부 이용 조건은 확인 중.",
+        "attribution": "외부 표기는 권리자와 크레디트를 확인한 뒤 확정."
+      }
+    },
+    {
+      "id": "master-ui-atlas",
+      "origin": "wolnam-dream-art-masters.zip!assets/art/masters/ui-atlas.png",
+      "creator": "월남의 꿈 제작 세션. 모델 세부 버전 미기록.",
+      "production_history": "새로 제작한 PNG. 마스터 팩 README의 콘셉트 목록은 세션 공통 참고이며 파일별 생성 입력은 기록되어 있지 않음.",
+      "design_references": [
+        "ref-art-direction-board-01",
+        "ref-art-direction-board-02",
+        "ref-art-direction-board-03",
+        "ref-art-direction-board-04",
+        "ref-lee-character-concept",
+        "ref-player-animation-concept",
+        "ref-player-concept",
+        "ref-seoul-street-y-mca-concept-01",
+        "ref-ui-concept"
+      ],
+      "archive_path": "games/wolnam-dream/assets/art/masters/ui-atlas.png",
+      "bytes": 1426260,
+      "sha256": "fc681c6d9f30e39cde4eb634eb52b4c931474be79e2b37df71365a1a2650d1a8",
+      "image": {
+        "width": 1672,
+        "height": 941
+      },
+      "rights": {
+        "status": "review",
+        "uses": [
+          "internal-review"
+        ],
+        "basis": "이 저장소에서 제작 중인 데모의 내부 검수용으로 등록. 외부 이용 조건은 확인 중.",
+        "attribution": "외부 표기는 권리자와 크레디트를 확인한 뒤 확정."
+      }
+    },
+    {
+      "id": "ref-art-direction-board-01",
+      "origin": "wolnam-dream-art-masters.zip!assets/art/source/art-direction-board-01.png",
+      "creator": "프로젝트에 제공된 콘셉트 자료. 개별 권리자 확인 중.",
+      "production_history": "마스터 팩의 원본 콘셉트 시트. 제작 세션에서 미술 방향을 검토할 때 참고.",
+      "archive_path": "games/wolnam-dream/assets/art/source/art-direction-board-01.png",
+      "bytes": 3020938,
+      "sha256": "6a8f99666320b5f0d554b43eddeec996589ad6562ea3b215c2b6ae965685204a",
+      "image": {
+        "width": 1672,
+        "height": 941
+      },
+      "rights": {
+        "status": "review",
+        "uses": [
+          "internal-review"
+        ],
+        "basis": "이 저장소에서 제작 중인 데모의 내부 검수용으로 등록. 외부 이용 조건은 확인 중.",
+        "attribution": "외부 표기는 권리자와 크레디트를 확인한 뒤 확정."
+      }
+    },
+    {
+      "id": "ref-art-direction-board-02",
+      "origin": "wolnam-dream-art-masters.zip!assets/art/source/art-direction-board-02.png",
+      "creator": "프로젝트에 제공된 콘셉트 자료. 개별 권리자 확인 중.",
+      "production_history": "마스터 팩의 원본 콘셉트 시트. 제작 세션에서 미술 방향을 검토할 때 참고.",
+      "archive_path": "games/wolnam-dream/assets/art/source/art-direction-board-02.png",
+      "bytes": 2820128,
+      "sha256": "63131c9acb18453f67acccee8127e164bb1cc08ad14e7a7a3f9928c064608e7a",
+      "image": {
+        "width": 1672,
+        "height": 941
+      },
+      "rights": {
+        "status": "review",
+        "uses": [
+          "internal-review"
+        ],
+        "basis": "이 저장소에서 제작 중인 데모의 내부 검수용으로 등록. 외부 이용 조건은 확인 중.",
+        "attribution": "외부 표기는 권리자와 크레디트를 확인한 뒤 확정."
+      }
+    },
+    {
+      "id": "ref-art-direction-board-03",
+      "origin": "wolnam-dream-art-masters.zip!assets/art/source/art-direction-board-03.png",
+      "creator": "프로젝트에 제공된 콘셉트 자료. 개별 권리자 확인 중.",
+      "production_history": "마스터 팩의 원본 콘셉트 시트. 제작 세션에서 미술 방향을 검토할 때 참고.",
+      "archive_path": "games/wolnam-dream/assets/art/source/art-direction-board-03.png",
+      "bytes": 2771933,
+      "sha256": "e334133de48a77775a0426260a95c4e4871d97d4a40d32b264eb125dcb4bc64c",
+      "image": {
+        "width": 1672,
+        "height": 941
+      },
+      "rights": {
+        "status": "review",
+        "uses": [
+          "internal-review"
+        ],
+        "basis": "이 저장소에서 제작 중인 데모의 내부 검수용으로 등록. 외부 이용 조건은 확인 중.",
+        "attribution": "외부 표기는 권리자와 크레디트를 확인한 뒤 확정."
+      }
+    },
+    {
+      "id": "ref-art-direction-board-04",
+      "origin": "wolnam-dream-art-masters.zip!assets/art/source/art-direction-board-04.png",
+      "creator": "프로젝트에 제공된 콘셉트 자료. 개별 권리자 확인 중.",
+      "production_history": "마스터 팩의 원본 콘셉트 시트. 제작 세션에서 미술 방향을 검토할 때 참고.",
+      "archive_path": "games/wolnam-dream/assets/art/source/art-direction-board-04.png",
+      "bytes": 3427930,
+      "sha256": "d1e683b133095fb3afcf15816145f77cd17a8258d563c54486951885105a0e8d",
+      "image": {
+        "width": 1672,
+        "height": 941
+      },
+      "rights": {
+        "status": "review",
+        "uses": [
+          "internal-review"
+        ],
+        "basis": "이 저장소에서 제작 중인 데모의 내부 검수용으로 등록. 외부 이용 조건은 확인 중.",
+        "attribution": "외부 표기는 권리자와 크레디트를 확인한 뒤 확정."
+      }
+    },
+    {
+      "id": "ref-lee-character-concept",
+      "origin": "wolnam-dream-art-masters.zip!assets/art/source/lee-character-concept.png",
+      "creator": "프로젝트에 제공된 콘셉트 자료. 개별 권리자 확인 중.",
+      "production_history": "마스터 팩의 원본 콘셉트 시트. 제작 세션에서 미술 방향을 검토할 때 참고.",
+      "archive_path": "games/wolnam-dream/assets/art/source/lee-character-concept.png",
+      "bytes": 3195359,
+      "sha256": "a46f152978a86324531743b03ce91bd62776cf1fe4648f512f754f9892adeab7",
+      "image": {
+        "width": 1672,
+        "height": 941
+      },
+      "rights": {
+        "status": "review",
+        "uses": [
+          "internal-review"
+        ],
+        "basis": "이 저장소에서 제작 중인 데모의 내부 검수용으로 등록. 외부 이용 조건은 확인 중.",
+        "attribution": "외부 표기는 권리자와 크레디트를 확인한 뒤 확정."
+      }
+    },
+    {
+      "id": "ref-player-animation-concept",
+      "origin": "wolnam-dream-art-masters.zip!assets/art/source/player-animation-concept.png",
+      "creator": "프로젝트에 제공된 콘셉트 자료. 개별 권리자 확인 중.",
+      "production_history": "마스터 팩의 원본 콘셉트 시트. 제작 세션에서 미술 방향을 검토할 때 참고.",
+      "archive_path": "games/wolnam-dream/assets/art/source/player-animation-concept.png",
+      "bytes": 3301505,
+      "sha256": "d664335f7a7ace8dbb834867076b5a3f86f8e45fc0bab3b1cccbc62fa62b0063",
+      "image": {
+        "width": 1672,
+        "height": 941
+      },
+      "rights": {
+        "status": "review",
+        "uses": [
+          "internal-review"
+        ],
+        "basis": "이 저장소에서 제작 중인 데모의 내부 검수용으로 등록. 외부 이용 조건은 확인 중.",
+        "attribution": "외부 표기는 권리자와 크레디트를 확인한 뒤 확정."
+      }
+    },
+    {
+      "id": "ref-player-concept",
+      "origin": "wolnam-dream-art-masters.zip!assets/art/source/player-concept.png",
+      "creator": "프로젝트에 제공된 콘셉트 자료. 개별 권리자 확인 중.",
+      "production_history": "마스터 팩의 원본 콘셉트 시트. 제작 세션에서 미술 방향을 검토할 때 참고.",
+      "archive_path": "games/wolnam-dream/assets/art/source/player-concept.png",
+      "bytes": 3162145,
+      "sha256": "d3c5a2b9aa649fda2a4e6dea405b5c1deed4fdb9213ebc20e4c8a0bc144da51d",
+      "image": {
+        "width": 1672,
+        "height": 941
+      },
+      "rights": {
+        "status": "review",
+        "uses": [
+          "internal-review"
+        ],
+        "basis": "이 저장소에서 제작 중인 데모의 내부 검수용으로 등록. 외부 이용 조건은 확인 중.",
+        "attribution": "외부 표기는 권리자와 크레디트를 확인한 뒤 확정."
+      }
+    },
+    {
+      "id": "ref-seoul-street-y-mca-concept-01",
+      "origin": "wolnam-dream-art-masters.zip!assets/art/source/seoul-street-y-mca-concept-01.png",
+      "creator": "프로젝트에 제공된 콘셉트 자료. 개별 권리자 확인 중.",
+      "production_history": "마스터 팩의 원본 콘셉트 시트. 제작 세션에서 미술 방향을 검토할 때 참고.",
+      "archive_path": "games/wolnam-dream/assets/art/source/seoul-street-y-mca-concept-01.png",
+      "bytes": 2694742,
+      "sha256": "b17ca58c2e38a0a2994f45d8d7683a9427920f2927f6ae320ac3ecbed8022c7c",
+      "image": {
+        "width": 1672,
+        "height": 941
+      },
+      "rights": {
+        "status": "review",
+        "uses": [
+          "internal-review"
+        ],
+        "basis": "이 저장소에서 제작 중인 데모의 내부 검수용으로 등록. 외부 이용 조건은 확인 중.",
+        "attribution": "외부 표기는 권리자와 크레디트를 확인한 뒤 확정."
+      }
+    },
+    {
+      "id": "ref-ui-concept",
+      "origin": "wolnam-dream-art-masters.zip!assets/art/source/ui-concept.png",
+      "creator": "프로젝트에 제공된 콘셉트 자료. 개별 권리자 확인 중.",
+      "production_history": "마스터 팩의 원본 콘셉트 시트. 제작 세션에서 미술 방향을 검토할 때 참고.",
+      "archive_path": "games/wolnam-dream/assets/art/source/ui-concept.png",
+      "bytes": 3227384,
+      "sha256": "bbb63b5283cfe35236739e9779cad41aa4a1b8141ebf8bd617acc945a50d6910",
+      "image": {
+        "width": 1672,
+        "height": 941
+      },
+      "rights": {
+        "status": "review",
+        "uses": [
+          "internal-review"
+        ],
+        "basis": "이 저장소에서 제작 중인 데모의 내부 검수용으로 등록. 외부 이용 조건은 확인 중.",
+        "attribution": "외부 표기는 권리자와 크레디트를 확인한 뒤 확정."
+      }
+    },
+    {
+      "id": "signal-vane-script",
+      "origin": "studios/model-rigging/build_calibration.py",
+      "creator": "Game Studio",
+      "production_history": "외부 모델 입력 없이 수치 좌표·관절·회전을 작성한 저장소 내 생성 스크립트.",
+      "path": "studios/model-rigging/build_calibration.py",
+      "bytes": 3846,
+      "sha256": "14087853656bea03ec3011c7eb212cfb685c815a8ba83a12b0a692ebe7a384f6",
+      "rights": {
+        "status": "review",
+        "uses": [
+          "internal-review"
+        ],
+        "basis": "이 저장소에서 제작 중인 데모의 내부 검수용으로 등록. 외부 이용 조건은 확인 중.",
+        "attribution": "외부 표기는 권리자와 크레디트를 확인한 뒤 확정."
+      }
+    }
+  ]
+}

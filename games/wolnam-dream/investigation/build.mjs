@@ -4,8 +4,10 @@ import {fileURLToPath} from 'node:url'
 const root=dirname(fileURLToPath(import.meta.url))
 const read=name=>readFileSync(join(root,name),'utf8')
 const cases=JSON.parse(read('cases.ko.json'))
+const events=JSON.parse(read('events.ko.json'))
 const original=JSON.parse(read('../content/chapters.ko.json'))
 const {chapters,sources,epilogue,endings,readingGuide}=original
+if(events.length!==cases.length||events.some((e,i)=>e.id!==cases[i].id||!e.choices?.length))throw Error('Invalid event data')
 const src=new Set(sources.map(s=>s.id))
 if(cases.length!==chapters.length)throw Error('Missing chapter data')
 cases.forEach((c,i)=>{
@@ -14,6 +16,7 @@ cases.forEach((c,i)=>{
     if(!e.title||!e.line||!e.text||e.sources.some(id=>!src.has(id))||
         !['person','object'].includes(e.kind)||e.frame<0||e.frame>=(e.kind==='person'?8:6))throw Error('Invalid evidence: '+e.id)
   }
+  if(!c.ambient.every(a=>a.id&&a.name&&a.dialogue&&a.topic&&a.x>=0&&a.x<=100&&a.frame>=0&&a.frame<8)||new Set(c.ambient.map(a=>a.id)).size!==c.ambient.length)throw Error('Invalid residents: '+c.id)
   const p=c.puzzle
   if(p.type==='slots'){
     const cardIds=new Set(p.cards.map(x=>x.id))
@@ -24,7 +27,7 @@ cases.forEach((c,i)=>{
   }else throw Error('Unknown puzzle type')
 })
 const encode=o=>JSON.stringify(o).replace(/</g,'\\u003c')
-const data='// Generated from the shared history data and cases.ko.json by build.mjs\nwindow.WOLNAM_ARCHIVE = '+encode({cases,chapters,sources,epilogue,endings,readingGuide})+'\n'
+const data='// Generated from the shared history data and cases.ko.json by build.mjs\nwindow.WOLNAM_ARCHIVE = '+encode({cases,chapters,sources,epilogue,endings,readingGuide,events})+'\n'
 writeFileSync(join(root,'data.js'),data)
 const target=process.argv.find(a=>a.startsWith('--standalone='))?.slice(13)
 if(target){

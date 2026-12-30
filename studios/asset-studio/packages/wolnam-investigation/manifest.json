@@ -1,0 +1,38 @@
+{
+  "schema_version": 1,
+  "id": "wolnam-investigation",
+  "title": "월남의 꿈 기록 탐험의 전용 아트",
+  "version": "0.5.0",
+  "mount": "games/wolnam-dream/investigation/assets",
+  "exclusive_mount": true,
+  "assets": [
+    {
+      "id": "npc-natural",
+      "kind": "image",
+      "path": "npc-natural.webp",
+      "bytes": 232722,
+      "sha256": "837bcdfc26542872c0518baf79ca686f55e694b795c22e1cd0692631e4e9ac07",
+      "image": {
+        "width": 1671,
+        "height": 941
+      },
+      "origin": {
+        "method": "derived",
+        "creator": "Game Studio 제작 세션",
+        "description": "제작 PNG를 변환한 게임용 WebP.",
+        "sources": [
+          "master-npc-natural"
+        ],
+        "tools": []
+      },
+      "rights": {
+        "status": "review",
+        "uses": [
+          "internal-review"
+        ],
+        "basis": "이 저장소에서 제작 중인 데모의 내부 검수용으로 등록. 외부 이용 조건은 확인 중.",
+        "attribution": "외부 표기는 권리자와 크레디트를 확인한 뒤 확정."
+      }
+    }
+  ]
+}

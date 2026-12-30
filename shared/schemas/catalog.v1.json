@@ -1,0 +1,131 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "catalog v1",
+  "type": "object",
+  "required": [
+    "schema_version",
+    "games"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": 1
+    },
+    "games": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "title",
+          "path",
+          "entry",
+          "readme",
+          "dimensions",
+          "genres",
+          "runtime",
+          "platforms",
+          "stage",
+          "asset_packages",
+          "knowledge",
+          "quality_review"
+        ],
+        "properties": {
+          "id": {
+            "$ref": "common.v1.json#/$defs/slug"
+          },
+          "title": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "\\S"
+          },
+          "path": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "\\S"
+          },
+          "entry": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "\\S"
+          },
+          "readme": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "\\S"
+          },
+          "dimensions": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "2D",
+                "3D"
+              ]
+            },
+            "minItems": 1,
+            "uniqueItems": true
+          },
+          "genres": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "pattern": "\\S"
+            },
+            "minItems": 1,
+            "uniqueItems": true
+          },
+          "runtime": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "\\S"
+          },
+          "platforms": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "pattern": "\\S"
+            },
+            "minItems": 1,
+            "uniqueItems": true
+          },
+          "stage": {
+            "type": "string",
+            "enum": [
+              "concept",
+              "prototype",
+              "vertical-slice",
+              "production",
+              "release-candidate",
+              "released",
+              "archived"
+            ]
+          },
+          "asset_packages": {
+            "type": "array",
+            "items": {
+              "$ref": "common.v1.json#/$defs/slug"
+            },
+            "uniqueItems": true
+          },
+          "knowledge": {
+            "type": "array",
+            "items": {
+              "$ref": "common.v1.json#/$defs/slug"
+            },
+            "uniqueItems": true
+          },
+          "quality_review": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "\\S"
+          }
+        },
+        "additionalProperties": false
+      },
+      "minItems": 1
+    }
+  },
+  "additionalProperties": false
+}

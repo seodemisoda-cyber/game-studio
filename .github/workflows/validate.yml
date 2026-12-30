@@ -1,0 +1,32 @@
+name: Studio validation
+on:
+  push:
+    branches: [main, 'studio/**']
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  studio:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python3 studio.py check
+      - run: python3 -m unittest discover -s infra/tests -v
+  wolnam-dream:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: games/wolnam-dream/investigation
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node build.mjs --standalone=/tmp/wolnam-dream.html
+      - run: git diff --exit-code -- data.js
+      - run: node event-test.mjs
+      - run: node test.mjs

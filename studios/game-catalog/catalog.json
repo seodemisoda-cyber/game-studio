@@ -1,0 +1,36 @@
+{
+  "schema_version": 1,
+  "games": [
+    {
+      "id": "wolnam-dream",
+      "title": "월남의 꿈 Log-인, He:story",
+      "path": "games/wolnam-dream",
+      "entry": "investigation/index.html",
+      "readme": "investigation/README.md",
+      "dimensions": [
+        "2D"
+      ],
+      "genres": [
+        "역사 어드벤처",
+        "기록 복원 퍼즐",
+        "교육"
+      ],
+      "runtime": "브라우저 JavaScript / HTML / CSS",
+      "platforms": [
+        "PC 웹",
+        "모바일 웹"
+      ],
+      "stage": "prototype",
+      "asset_packages": [
+        "wolnam-runtime",
+        "wolnam-investigation"
+      ],
+      "knowledge": [
+        "studio-workflow",
+        "animation-review",
+        "historical-evidence"
+      ],
+      "quality_review": "studios/qa-release/reviews/wolnam-dream.json"
+    }
+  ]
+}
