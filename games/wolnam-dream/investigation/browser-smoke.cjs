@@ -18,9 +18,9 @@ const url=pathToFileURL(path.resolve(file)).href
   await page.locator('[data-action=start]').click()
   assert.ok(await page.locator('.starter-beacon').isVisible())
   const actor=page.locator('#player-actor'),spr=page.locator('#player-sprite')
-  await page.keyboard.down('ArrowRight');await page.waitForFunction(()=>document.getElementById('player-sprite').style.getPropertyValue('--pose-image')==='var(--hero-walk)');const pose=await spr.evaluate(e=>e.style.backgroundPosition);await page.waitForFunction(prev=>document.getElementById('player-sprite').style.backgroundPosition!==prev,pose);await page.keyboard.up('ArrowRight')
+  await page.keyboard.down('ArrowRight');await page.waitForFunction(()=>document.getElementById('player-sprite').style.getPropertyValue('--pose-image')==='var(--hero-gait)');const pose=await spr.evaluate(e=>e.style.backgroundPosition);await page.waitForFunction(prev=>document.getElementById('player-sprite').style.backgroundPosition!==prev,pose);await page.keyboard.up('ArrowRight')
   const initial=await actor.evaluate(e=>parseFloat(e.style.getPropertyValue('--size')))
-  await page.keyboard.down('ArrowUp');await page.waitForFunction(()=>document.getElementById('player-sprite').style.getPropertyValue('--pose-image')==='var(--hero-depth)');await page.waitForTimeout(1650);await page.keyboard.up('ArrowUp')
+  await page.keyboard.down('ArrowUp');await page.waitForFunction(()=>document.getElementById('player-sprite').style.getPropertyValue('--pose-image')==='var(--hero-gait-depth)');await page.waitForTimeout(1650);await page.keyboard.up('ArrowUp')
   await page.waitForFunction(front=>parseFloat(document.getElementById('player-actor').style.getPropertyValue('--size'))<front*.52,initial)
   await page.keyboard.down('ArrowDown');await page.waitForTimeout(1650);await page.keyboard.up('ArrowDown')
   // Read two clues; an encounter is permitted to interrupt movement or appear after a clue.

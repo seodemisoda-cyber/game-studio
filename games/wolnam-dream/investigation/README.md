@@ -1,4 +1,4 @@
-# 월남의 꿈 Log-인, He:story — 기억의 등불 v1.0
+# 월남의 꿈 Log-인, He:story — 기억의 등불 v1.1
 
 초중학생을 위한 2D 일러스트 기반 자유 탐험·기록 복원 게임의 오프라인 데모입니다.
 
@@ -10,6 +10,12 @@
 - 환경의 꽃잎·빛먼지 및 사건별 바람·등잔 어둠·비·잉크·실 효과. 모션 줄이기 설정을 존중합니다.
 - 세 단서와 돌발 임무를 완성한 후 기억을 잇습니다. 미뤄 둔 임무를 해결하거나 미완성으로 떠날 수 있습니다. 역사 퍼즐은 수첩에서 선택적으로 풀고, 다섯 기록의 결과에 따라 꿈속 결말이 바뀝니다.
 - 실제 역사 사실은 바뀌지 않습니다. 출처는 cases.ko.json 및 기존 content/chapters.ko.json, research/history/lee-sang-jae.ko.md. 돌발 상황과 주변 인물 대화는 교육적 창작입니다.
+
+## v1.1 보행 애니메이션
+- 새 측면 16컷(좌우 반전), 정면 8컷, 뒷면 8컷으로 32컷을 적용. 기존 조사·정지·들기 포즈 보존.
+- 32개 타일의 알파 윤곽에서 골반 중심과 발바닥 하단을 측정하고 동일한 접지 기준으로 보정. 거리 기반 보행 위상, 캐릭터 신장에 비례한 약 0.9~1초 주기, 두 발 접촉 위상 기반 발걸음 재생.
+- 깊이·대각선 위치 이동속도와 보행 위상 단위 통일. 정지·경계·대화 중 제자리 걷기 방지. 생성 컷은 리깅 기반 IK가 아니므로 실제 교차 프레임 및 발 미끄러짐은 브라우저에서 추가 검수 필요.
+- 5개 장·미션·선택/회복·기록·결말 유지. 17개 에셋을 포함한 새 단일 HTML.
 
 ## v1.0 개선
 - 첫 임무: 서재필 선생에게 다가가 이야기합니다. 표식과 짧은 목표, 첫 기록 완료 효과. 다른 인물을 먼저 만나도 자유롭게 진행됩니다.
@@ -29,14 +35,14 @@
 저장소의 이 폴더에서 index.html을 열거나 Node.js로 배포용 단일 파일을 생성합니다. 최적화 에셋은 기존 web/assets/ 및 investigation/assets/ 에서 읽습니다.
 
 ```sh
-node build.mjs --standalone=wolnam-dream-archive-v1.0.html
+node build.mjs --standalone=wolnam-dream-archive-v1.1.html
 node actor-test.mjs
 node continuity-test.mjs
 node event-test.mjs
 node test.mjs
 node field-test.mjs
 # 이미 Playwright와 Chromium이 설치된 환경에서 실행:
-node browser-smoke.cjs /absolute/path/wolnam-dream-archive-v1.0.html
+node browser-smoke.cjs /absolute/path/wolnam-dream-archive-v1.1.html
 ```
 
 테스트는 32가지 기존 퍼즐 결과, 1,024가지 돌발 상황 선택 조합과 7,776가지 선택·회복·미루기 경로, 이동/대화/단서 자유 순서/미루기·재개/저장/결말을 검증합니다. ImageMagick 정적 배치 시안으로 다섯 장의 크기와 접지를 비교할 수 있습니다(실시간 재생 검증은 아님): `node layout-preview.cjs /tmp/wolnam-layout`. 화면의 실제 브라우저 렌더링·모바일 실기기, 역사·교육 감수 및 정식 배포 검수는 아직 남아 있습니다.

@@ -1,9 +1,9 @@
 (() => {
   'use strict'
   const {cases,chapters,sources,epilogue,endings,readingGuide,events,story}=window.WOLNAM_ARCHIVE
-  const L=window.WolnamLogic, W=window.WolnamWalk, E=window.WolnamEvents, F=window.WolnamField, A=window.WolnamActors, C=window.WolnamContinuity
+  const L=window.WolnamLogic, W=window.WolnamWalk, E=window.WolnamEvents, F=window.WolnamField, A=window.WolnamActors, C=window.WolnamContinuity, G=window.WolnamGait
   const app=document.getElementById('app'),dialog=document.getElementById('overlay'),inner=document.getElementById('dialog-inner')
-  const ASSET=name=>window.WOLNAM_ASSETS?.[name]||(['npc-natural.webp','historical-cast.webp','hero-depth.webp','npc-motion.webp','hero-walk.webp'].includes(name)?'assets/':'../web/assets/')+name
+  const ASSET=name=>window.WOLNAM_ASSETS?.[name]||(['npc-natural.webp','historical-cast.webp','hero-depth.webp','npc-motion.webp','hero-walk.webp','hero-gait.webp','hero-gait-depth.webp'].includes(name)?'assets/':'../web/assets/')+name
   const esc=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))
   const icon=(name)=>{
     const paths={lamp:'<path d="M9 3h6l2 3H7zM6 7h12l-2 12H8zM7 21h10M12 10c-4 4-3 6 0 6s4-2 0-6Z"/>',
@@ -22,7 +22,7 @@
   const storageKey='wolnam-archive.v1'
   let state,screen='menu',currentDialog='',selection=null,activeSlot=0,lastEval=null,readEvidence=null,storageOK=true
   let musicEnabled=true,conversation=null,fieldFeedback=null,finishDelay=null
-  let heroAction=null,arrivalLeft=0,lastFootstep=0,travel=null,callLeft=0
+  let heroAction=null,arrivalLeft=0,travel=null,callLeft=0
   const reducedMotion=window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches??false
   const audio=new Audio(ASSET('score.mp3'));audio.preload='none';audio.loop=true;audio.volume=.25
   try{const raw=JSON.parse(localStorage.getItem(storageKey));if(L.validate(cases,raw))state=raw;musicEnabled=localStorage.getItem('wolnam-archive.music')!=='off'}catch{}
@@ -37,7 +37,7 @@
   }
   upgradeState()
   let selectionCase=-1
-  let motion=W.create(cases[state.index].hero,story[state.index].depth,story[state.index].perspective),motionCase=state.index
+  let motion=W.create(cases[state.index].hero,story[state.index].depth,story[state.index].perspective),motionCase=state.index,gait=G.create(cases[state.index].heroSize)
   const held=new Set(),pointerHeld=new Map()
   let suppressWalkClick=-1,lastTick=null,lastRenderedChapter=-1
   const pressed=(k,alt)=>held.has(k)||held.has(alt)||[...pointerHeld.values()].some(p=>p.key===k)
@@ -73,8 +73,8 @@
   const targets=()=>[...localTargets(),...(state.results[state.index]?[exitTarget()]:eventPhase()==='deferred'?[{...eventSites[state.index],kind:'event',name:events[state.index].title}]:fieldActive()?fieldTargets():[])]
   const visitCount=()=>state.sideVisited[state.index].length
   const eventPhase=()=>state.events.chapters[state.index].phase
-  function halt(){releaseInputs();W.stop(motion);updateMotion()}
-  function resetMotion(){motionCase=state.index;motion=W.create(current().hero,currentStory().depth,currentStory().perspective);residents=A.create(current(),currentStory());castFlips=[1,1,1];releaseInputs();fieldFeedback=null;finishDelay=null;heroAction=null;arrivalLeft=0;lastFootstep=0;callLeft=0;travel=null}
+  function halt(){releaseInputs();W.stop(motion);G.reset(gait,motion);updateMotion()}
+  function resetMotion(){motionCase=state.index;motion=W.create(current().hero,currentStory().depth,currentStory().perspective);residents=A.create(current(),currentStory());castFlips=[1,1,1];releaseInputs();fieldFeedback=null;finishDelay=null;heroAction=null;arrivalLeft=0;gait=G.create(current().heroSize);callLeft=0;travel=null}
   function moveTo(x,depth=motion.depth){if(screen==='play'&&!dialog.open&&!travel){releaseInputs();heroAction=null;W.go(motion,x,depth)}}
   function approach(i){
     if(screen!=='play'||dialog.open||travel||!targets()[i]||targets()[i].inactive)return
@@ -90,9 +90,11 @@
     if(!actor||!spr)return
     const pos=A.position(pose)
     actor.style.setProperty('--facing',pose.flip)
-    actor.style.setProperty('--actor-width',A.width(pose.atlas))
+    actor.style.setProperty('--actor-width',pose.width??A.width(pose.atlas))
     spr.style.setProperty('--pose-image','var(--'+pose.atlas+')')
     spr.style.setProperty('--pose-grid',(pose.cols*100)+'% '+(pose.rows*100)+'%')
+    spr.style.setProperty('--pose-dx',(pose.dx??0)+'%')
+    spr.style.setProperty('--pose-dy',(pose.dy??0)+'%')
     spr.style.backgroundPosition=pos.x+'% '+pos.y+'%'
   }
   function updateResidents(){
@@ -129,7 +131,7 @@
     actor.style.setProperty('--layer',projection.layer)
     actor.style.setProperty('--depth',Math.round(motion.depth))
     const action=fieldActive()&&field().scan?'read':heroAction?.type||(fieldActive()&&field().carrying!==null?'hold':null)
-    applyPose(actor,spr,A.heroPose(motion,action,reducedMotion))
+    applyPose(actor,spr,A.heroPose(motion,action,reducedMotion,gait))
     actor.classList.toggle('walking',motion.moving)
     updateResidents()
     const nearest=nearIndex()
@@ -212,8 +214,9 @@
         if(outcome&&outcome.type!=='cancel')fieldOutcome(outcome)
         else if(outcome){feedback('움직였어요. 다시 멈춰 복원해 보세요.',1.5);save()}
       }
+      const footContacts=G.advance(gait,motion)
       updateMotion()
-      if(motion.moving&&motion.stride-lastFootstep>6.4){lastFootstep=motion.stride;cue('footstep')}
+      if(footContacts>0)cue('footstep')
       if(arrivalLeft>0){arrivalLeft-=dt;if(arrivalLeft<=0)document.getElementById('arrival-caption')?.classList.add('faded')}
       if(fieldFeedback){fieldFeedback.left-=dt;if(fieldFeedback.left<=0){fieldFeedback=null;document.getElementById('field-feedback')?.classList.add('faded')}}
       if(finishDelay!==null&&eventPhase()==='pending'&&F.complete(field())&&!dialog.open){
@@ -274,6 +277,8 @@
   document.documentElement.style.setProperty('--hero',url(ASSET('player-atlas.webp')))
   document.documentElement.style.setProperty('--hero-depth',url(ASSET('hero-depth.webp')))
   document.documentElement.style.setProperty('--hero-walk',url(ASSET('hero-walk.webp')))
+  document.documentElement.style.setProperty('--hero-gait',url(ASSET('hero-gait.webp')))
+  document.documentElement.style.setProperty('--hero-gait-depth',url(ASSET('hero-gait-depth.webp')))
   document.documentElement.style.setProperty('--npc-motion',url(ASSET('npc-motion.webp')))
   document.documentElement.style.setProperty('--props',url(ASSET('ui-atlas.webp')))
   const button=(name,text,cls='secondary',extra='')=>'<button class="'+cls+'" data-action="'+name+'" '+extra+'>'+text+'</button>'

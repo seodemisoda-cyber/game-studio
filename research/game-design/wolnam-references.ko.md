@@ -16,3 +16,7 @@
 - 성급한 선택도 설교처럼 평가하지 말고, 꿈속 관계의 결과와 다시 시도할 기회를 보여준다.
 - 화면의 키·발 접지·가림과 프레임 간 일관성을 실제 브라우저, 목표 기기에서 확인.
 - 독자적인 사료와 창작, 원화, 코드를 유지. 현재 개인 검수용 데모이며 공식 상용 타이틀과 동등한 품질 달성을 주장하지 않는다.
+
+## v1.1 보행
+- [Epic Games · Lyra 애니메이션](https://dev.epicgames.com/documentation/en-us/unreal-engine/animation-in-lyra-sample-game-in-unreal-engine)과 [거리 매칭](https://dev.epicgames.com/documentation/ko-kr/unreal-engine/distance-matching-in-unreal-engine): 이동과 애니메이션의 시간/거리 불일치가 있으면 이동 거리로 위상을 선택하고 보폭을 맞춘다. 월남의 꿈은 이 일반 개념을 자체 2D 애니메이션에 적용한다. 엔진, 게임 원화·동작 데이터·코드 복제 없음.
+- 전체 보행 위상 16/8/8컷, 캐릭터 크기와 실제 이동량에 비례하는 주기, 알파 윤곽에 따라 타일 기준 정합, 반주기당 발걸음. 관절 기반 stride warping/IK는 구현하지 않았음.

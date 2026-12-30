@@ -6,6 +6,7 @@
   const clampDepth=(z,max=DEPTH)=>Math.max(0,Math.min(max,z))
   const create=(x,maxDepth=DEPTH,perspective=.68)=>({x:clamp(x),depth:0,maxDepth,perspective,facing:1,heading:'right',distance:0,stride:0,target:null,targetDepth:null,pending:null,moving:false})
   const scale=(z,max=DEPTH,perspective=.68)=>1/(1+perspective*clampDepth(z,max)/max)
+  const depthFactor=s=>.55+.45*s
   const layer=bottom=>Math.round(1000-bottom*10)
   const project=(m,floor,size)=>({bottom:floor+m.depth,size:size*scale(m.depth,m.maxDepth,m.perspective),layer:layer(floor+m.depth)})
   const stop=m=>{m.target=null;m.targetDepth=null;m.pending=null;m.moving=false}
@@ -33,22 +34,23 @@
     return false
   }
   function step(m,dt,axis=0,depthAxis=0){
-    const old=m.x,z0=m.depth,elapsed=Math.max(0,Math.min(dt,.10)),velocity=SPEED*scale(m.depth,m.maxDepth,m.perspective)
+    const old=m.x,z0=m.depth,elapsed=Math.max(0,Math.min(dt,.10)),viewScale=scale(m.depth,m.maxDepth,m.perspective),velocity=SPEED*viewScale,depthVelocity=DEPTH_SPEED*depthFactor(viewScale)
     if(axis||depthAxis){
       m.target=null;m.targetDepth=null;m.pending=null
       const norm=axis&&depthAxis?Math.SQRT1_2:1
       m.x=clamp(m.x+Math.sign(axis)*velocity*elapsed*norm)
-      m.depth=clampDepth(m.depth+Math.sign(depthAxis)*DEPTH_SPEED*elapsed*norm,m.maxDepth)
+      m.depth=clampDepth(m.depth+Math.sign(depthAxis)*depthVelocity*elapsed*norm,m.maxDepth)
 
     }else if(m.target!==null){
       const delta=m.target-m.x,dz=(m.targetDepth??m.depth)-m.depth
 
-      m.x=clamp(m.x+Math.sign(delta)*Math.min(Math.abs(delta),velocity*elapsed))
-      m.depth=clampDepth(m.depth+Math.sign(dz)*Math.min(Math.abs(dz),DEPTH_SPEED*elapsed),m.maxDepth)
+      const norm=Math.abs(delta)>.001&&Math.abs(dz)>.001?Math.SQRT1_2:1
+      m.x=clamp(m.x+Math.sign(delta)*Math.min(Math.abs(delta),velocity*elapsed*norm))
+      m.depth=clampDepth(m.depth+Math.sign(dz)*Math.min(Math.abs(dz),depthVelocity*elapsed*norm),m.maxDepth)
     }
     const dx=m.x-old,dz=m.depth-z0,moved=Math.hypot(dx,dz*1.5)
     m.moving=moved>.00001;m.distance+=moved
-    if(m.moving){face(m,dx,dz);m.stride+=moved/scale((m.depth+z0)/2,m.maxDepth,m.perspective)}
+    if(m.moving){face(m,dx,dz);const s=scale((m.depth+z0)/2,m.maxDepth,m.perspective);m.stride+=Math.hypot(dx/s,dz*(SPEED/DEPTH_SPEED)/depthFactor(s))}
 
     let arrival=null
     if(m.target!==null&&Math.abs(m.x-m.target)<.001&&Math.abs(m.depth-(m.targetDepth??m.depth))<.001){arrival=m.pending;m.x=m.target;m.depth=m.targetDepth??m.depth;stop(m)}

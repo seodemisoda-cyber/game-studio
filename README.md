@@ -1,12 +1,12 @@
 # Game Studio
 
-2D·3D 게임을 독립 프로젝트로 제작하고, 에셋·기술·출처·품질 기준을 공유하는 스튜디오 저장소입니다. 목표는 높은 완성도의 장기적인 게임 제작 역량이며 현재는 **실행 가능한 첫 프로토타입 v1.0**과 스튜디오 제작 기반을 개발하는 단계입니다.
+2D·3D 게임을 독립 프로젝트로 제작하고, 에셋·기술·출처·품질 기준을 공유하는 스튜디오 저장소입니다. 목표는 높은 완성도의 장기적인 게임 제작 역량이며 현재는 **실행 가능한 첫 프로토타입 v1.1**과 스튜디오 제작 기반을 개발하는 단계입니다.
 
 ## 게임
 
 | 게임 | 장르 | 현재 상태 | 실행 |
 |---|---|---|---|
-| 월남의 꿈 Log-인, He:story | 2D 역사 탐험 / 기록 복원 / 교육 | v1.0 플레이 가능한 데모 | [게임 진입점](games/wolnam-dream/investigation/index.html) |
+| 월남의 꿈 Log-인, He:story | 2D 역사 탐험 / 기록 복원 / 교육 | v1.1 플레이 가능한 데모 | [게임 진입점](games/wolnam-dream/investigation/index.html) |
 | 월남의 꿈 — 이전 횡스크롤판 | 2D 스토리 · 횡스크롤 | 보존용 v0.3 | [이전판 실행](games/wolnam-dream/web/index.html) |
 
 브라우저에서 루트 `index.html`을 열면 게임 카탈로그를 볼 수 있습니다. 정식 배포 전에는 라이선스, 역사·교육 감수, 브라우저와 목표 기기에서의 검수가 필요합니다.
@@ -35,9 +35,9 @@ python3 studio.py pack pipeline-calibration --purpose internal-review
 
 [스튜디오 운영 가이드](docs/studio/README.md) · [모델·리깅](studios/model-rigging/README.md) · [운동과 애니메이션 검수](studios/knowledge/animation.ko.md) · [공통 데이터 계약](shared/contracts/README.md)
 
-## 월남의 꿈 v1.0 — 기억을 이어 가는 여정
+## 월남의 꿈 v1.1 — 기억을 이어 가는 여정
 - 첫 임무(서재필 만나기)와 자유 탐험, 20개 선택, 실수로 어두워지는 꿈속 기록과 현장에서 다시 대화하는 회복, 빛나는 출구로 걸어 다음 시대에 이동.
-- 측면 8컷과 정면·뒷면 보행, 조사·줍기·운반 자세, 다섯 장별 생활 동선·시선 전환·인사, 길게 누르는 모바일 방향 조작.
+- 측면 16컷·정면 8컷·뒷면 8컷의 거리 연동 보행, 발바닥·몸 중심 정합, 조사·줍기·운반 자세, 다섯 장별 생활 동선·시선 전환·인사, 길게 누르는 모바일 방향 조작.
 - 원근 깊이 기반 자유 이동, 장면별로 캐릭터 원근과 높이 보정, 발 위치에 따른 그리기 순서.
 - 실존 관련 인물 5명(서재필·김규식·이정도·신일용·홍명희), 시대별 이상재 원화와 15개 짧은 대화/독백.
 - 바람에 움직이는 종이 추격, 등잔 순차 점화, 비에 젖는 기록 운반, 정지 복원, 두 인물 사이의 협력 릴레이. 챕터마다 조작 방식과 피드백이 다릅니다. 선택적 페이스 보너스와 임무 후 대화 선택, 두 갈래 결말(실제 역사 결과는 변하지 않음).
@@ -46,12 +46,12 @@ python3 studio.py pack pipeline-calibration --purpose internal-review
 
 ```sh
 cd games/wolnam-dream/investigation
-node build.mjs --standalone=wolnam-dream-archive-v1.0.html
+node build.mjs --standalone=wolnam-dream-archive-v1.1.html
 node actor-test.mjs
 node continuity-test.mjs
 node event-test.mjs
 node test.mjs
-# 브라우저가 설치된 환경에서: node browser-smoke.cjs /absolute/path/wolnam-dream-archive-v1.0.html
+# 브라우저가 설치된 환경에서: node browser-smoke.cjs /absolute/path/wolnam-dream-archive-v1.1.html
 ```
 
 [게임 개발/플레이 안내](games/wolnam-dream/investigation/README.md)

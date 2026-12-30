@@ -85,11 +85,11 @@ if(single){
  const html=fs.readFileSync(single,'utf8')
  assert.ok(!/<script src=|<link rel="stylesheet"/.test(html),'standalone may not rely on external game code or styles')
  const scripts=[...html.matchAll(/<script>([\s\S]*?)<\/script>/g)]
- assert.equal(scripts.length,8)
+ assert.equal(scripts.length,9)
  for(const script of scripts)vm.runInContext(script[1],sandbox)
- assert.equal(Object.keys(sandbox.WOLNAM_ASSETS).length,15)
- console.log('Standalone: all 8 scripts and 15 game assets loaded from single file')
-}else for(const file of ['data.js','logic.js','movement.js','actors.js','events.js','field.js','continuity.js','game.js'])vm.runInContext(fs.readFileSync(file,'utf8'),sandbox)
+ assert.equal(Object.keys(sandbox.WOLNAM_ASSETS).length,17)
+ console.log('Standalone: all 9 scripts and 17 game assets loaded from single file')
+}else for(const file of ['data.js','logic.js','movement.js','gait.js','actors.js','events.js','field.js','continuity.js','game.js'])vm.runInContext(fs.readFileSync(file,'utf8'),sandbox)
 const click=(action,fields={})=>doc.events.click({target:{closest:()=>({dataset:{action,...fields},disabled:false})}})
 const advanceFrames=(num=1)=>{for(let i=0;i<num;i++){const f=raf;time+=1000/60;f(time)}}
 const until=pred=>{for(let i=0;i<1200&&!pred();i++)advanceFrames();assert.ok(pred(),'interaction timed out')}
@@ -209,10 +209,10 @@ const z=()=>parseFloat(els['player-actor'].style['--bottom'])-raw[0].floor
 const size=()=>parseFloat(els['player-actor'].style['--size'])
 const layer=()=>Number(els['player-actor'].style['--layer'])
 assert.equal(x(),raw[0].hero)
-key('keydown','ArrowRight');advanceFrames(8);const walkPose=els['player-sprite'].style.backgroundPosition;assert.equal(els['player-sprite'].style['--pose-image'],'var(--hero-walk)');advanceFrames(15);assert.notEqual(els['player-sprite'].style.backgroundPosition,walkPose);advanceFrames(22);key('keyup','ArrowRight');assert.ok(x()>raw[0].hero+10)
+key('keydown','ArrowRight');advanceFrames(8);const walkPose=els['player-sprite'].style.backgroundPosition;assert.equal(els['player-sprite'].style['--pose-image'],'var(--hero-gait)');advanceFrames(15);assert.notEqual(els['player-sprite'].style.backgroundPosition,walkPose);advanceFrames(22);key('keyup','ArrowRight');assert.ok(x()>raw[0].hero+10)
 key('keydown','ArrowLeft');advanceFrames(15);key('keyup','ArrowLeft')
 const front=size(),frontLayer=layer()
-key('keydown','ArrowUp');advanceFrames(120);key('keyup','ArrowUp');assert.ok(z()>9.9);assert.ok(size()<front*.52);assert.ok(layer()<frontLayer);assert.equal(els['player-sprite'].style['--pose-image'],'var(--hero-depth)')
+key('keydown','ArrowUp');advanceFrames(15);assert.equal(els['player-sprite'].style['--pose-image'],'var(--hero-gait-depth)');advanceFrames(105);key('keyup','ArrowUp');assert.ok(z()>9.9);assert.ok(size()<front*.52);assert.ok(layer()<frontLayer);assert.equal(els['player-sprite'].style['--pose-image'],'var(--hero-depth)')
 key('keydown','ArrowDown');advanceFrames(120);key('keyup','ArrowDown');assert.ok(z()<.1);assert.ok(Math.abs(size()-front)<.01);assert.equal(els['player-sprite'].style['--pose-image'],'var(--hero-depth)')
 const beforeHold=x();const btn={dataset:{action:'walk-right'},disabled:false};doc.events.pointerdown({target:{closest:()=>btn},button:0,pointerId:1,timeStamp:time});advanceFrames(30);doc.events.pointerup({pointerId:1,timeStamp:time,type:'pointerup'});const afterHold=x();assert.ok(afterHold>beforeHold+5);advanceFrames(15);assert.equal(x(),afterHold);doc.events.click({target:{closest:()=>btn},timeStamp:time});advanceFrames(20);assert.equal(x(),afterHold)
 click('inspect',{index:'0'});until(()=>els.overlay.open)

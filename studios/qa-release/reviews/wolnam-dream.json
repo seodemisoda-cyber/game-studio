@@ -63,7 +63,11 @@
         "games/wolnam-dream/assets/art/ART_DIRECTION.md",
         "games/wolnam-dream/investigation/actor-test.mjs",
         "games/wolnam-dream/investigation/layout-preview.cjs",
-        "studios/asset-studio/clips/wolnam-walk-v1.json"
+        "studios/asset-studio/clips/wolnam-walk-v1.json",
+        "games/wolnam-dream/investigation/gait.json",
+        "studios/asset-studio/clips/wolnam-gait-side-v11.json",
+        "studios/asset-studio/clips/wolnam-gait-toward-v11.json",
+        "studios/asset-studio/clips/wolnam-gait-away-v11.json"
       ]
     },
     {

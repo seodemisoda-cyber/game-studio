@@ -2,22 +2,21 @@
 // All route/pose calculations run deterministically without the DOM.
 (() => {
   'use strict'
-  const W=globalThis.WolnamWalk
+  const W=globalThis.WolnamWalk,G=globalThis.WolnamGait
   const nativeNPC=[-1,1,-1,1,1,-1,1,1]
   const nativeCast=[1,1,-1,-1,1,1,1,1]
   const clamp=(v,a,b)=>Math.max(a,Math.min(b,v))
   const phase=(m,size=3.2)=>Math.floor(m.stride/size)%4
-  function heroPose(m,action=null,reduced=false){
+  function heroPose(m,action=null,reduced=false,gait=null){
     const dir=m.heading||'right',flip=m.facing<0?-1:1
     if(!m.moving){
       if(action==='reach')return {atlas:'hero-depth',frame:10,cols:4,rows:3,flip}
       if(action==='hold')return {atlas:'hero-depth',frame:11,cols:4,rows:3,flip}
       if(action==='read')return {atlas:'hero',frame:7,cols:4,rows:2,flip}
       if(dir==='toward'||dir==='away')return {atlas:'hero-depth',frame:dir==='toward'?8:9,cols:4,rows:3,flip:1}
-      return {atlas:'hero',frame:0,cols:4,rows:2,flip}
+      return {atlas:'hero',frame:0,cols:4,rows:2,flip,dx:-3*flip,dy:0}
     }
-    if(dir==='toward'||dir==='away')return {atlas:'hero-depth',frame:(dir==='away'?4:0)+(reduced?0:phase(m)),cols:4,rows:3,flip:1}
-    return {atlas:'hero-walk',frame:reduced?0:Math.floor(m.stride/1.6)%8,cols:4,rows:2,flip}
+    return G.pose(m,gait,reduced)
   }
   const width=atlas=>({'hero-walk':.5,'hero-depth':.5625,'npc-motion':.422,hero:.5,npc:.5}[atlas]??.5)
   const position=(p)=>({x:(p.frame%p.cols)*100/(p.cols-1),y:Math.floor(p.frame/p.cols)*100/(p.rows-1)})

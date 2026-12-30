@@ -1,0 +1,170 @@
+{
+  "schema_version": 1,
+  "id": "wolnam-gait-side-v11",
+  "package": "wolnam-investigation",
+  "asset": "hero-gait",
+  "fps": 16,
+  "loop": true,
+  "frames": [
+    {
+      "x": 0,
+      "y": 0,
+      "w": 272,
+      "h": 362,
+      "pivot_x": 130,
+      "pivot_y": 336,
+      "ticks": 1,
+      "label": "side-00"
+    },
+    {
+      "x": 272,
+      "y": 0,
+      "w": 271,
+      "h": 362,
+      "pivot_x": 134,
+      "pivot_y": 337,
+      "ticks": 1,
+      "label": "side-01"
+    },
+    {
+      "x": 543,
+      "y": 0,
+      "w": 271,
+      "h": 362,
+      "pivot_x": 136,
+      "pivot_y": 337,
+      "ticks": 1,
+      "label": "side-02"
+    },
+    {
+      "x": 814,
+      "y": 0,
+      "w": 272,
+      "h": 362,
+      "pivot_x": 128,
+      "pivot_y": 337,
+      "ticks": 1,
+      "label": "side-03"
+    },
+    {
+      "x": 0,
+      "y": 362,
+      "w": 272,
+      "h": 362,
+      "pivot_x": 131,
+      "pivot_y": 338,
+      "ticks": 1,
+      "label": "side-04"
+    },
+    {
+      "x": 272,
+      "y": 362,
+      "w": 271,
+      "h": 362,
+      "pivot_x": 131,
+      "pivot_y": 338,
+      "ticks": 1,
+      "label": "side-05"
+    },
+    {
+      "x": 543,
+      "y": 362,
+      "w": 271,
+      "h": 362,
+      "pivot_x": 136,
+      "pivot_y": 338,
+      "ticks": 1,
+      "label": "side-06"
+    },
+    {
+      "x": 814,
+      "y": 362,
+      "w": 272,
+      "h": 362,
+      "pivot_x": 129,
+      "pivot_y": 337,
+      "ticks": 1,
+      "label": "side-07"
+    },
+    {
+      "x": 0,
+      "y": 724,
+      "w": 272,
+      "h": 362,
+      "pivot_x": 134,
+      "pivot_y": 336,
+      "ticks": 1,
+      "label": "side-08"
+    },
+    {
+      "x": 272,
+      "y": 724,
+      "w": 271,
+      "h": 362,
+      "pivot_x": 134,
+      "pivot_y": 336,
+      "ticks": 1,
+      "label": "side-09"
+    },
+    {
+      "x": 543,
+      "y": 724,
+      "w": 271,
+      "h": 362,
+      "pivot_x": 131,
+      "pivot_y": 336,
+      "ticks": 1,
+      "label": "side-10"
+    },
+    {
+      "x": 814,
+      "y": 724,
+      "w": 272,
+      "h": 362,
+      "pivot_x": 131,
+      "pivot_y": 336,
+      "ticks": 1,
+      "label": "side-11"
+    },
+    {
+      "x": 0,
+      "y": 1086,
+      "w": 272,
+      "h": 362,
+      "pivot_x": 134,
+      "pivot_y": 338,
+      "ticks": 1,
+      "label": "side-12"
+    },
+    {
+      "x": 272,
+      "y": 1086,
+      "w": 271,
+      "h": 362,
+      "pivot_x": 130,
+      "pivot_y": 338,
+      "ticks": 1,
+      "label": "side-13"
+    },
+    {
+      "x": 543,
+      "y": 1086,
+      "w": 271,
+      "h": 362,
+      "pivot_x": 127,
+      "pivot_y": 338,
+      "ticks": 1,
+      "label": "side-14"
+    },
+    {
+      "x": 814,
+      "y": 1086,
+      "w": 272,
+      "h": 362,
+      "pivot_x": 140,
+      "pivot_y": 338,
+      "ticks": 1,
+      "label": "side-15"
+    }
+  ]
+}
