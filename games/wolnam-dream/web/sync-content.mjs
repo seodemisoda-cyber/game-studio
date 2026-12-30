@@ -22,6 +22,20 @@ for (const chapter of data.chapters) {
     throw new Error('Expected both light changes in ' + chapter.title)
   }
 }
+if (data.cast) {
+  for (const [id, person] of Object.entries(data.cast)) {
+    if (!Number.isInteger(person.frame) || person.frame<0 || person.frame>7 ||
+        !person.name || !Array.isArray(person.sources) || person.sources.some(id => !sources.has(id))) {
+      throw new Error('Invalid cast member '+id)
+    }
+  }
+  for(const chapter of data.chapters) {
+    if(!chapter.people?.length || chapter.people.some(person => !data.cast[person.id] ||
+        !Number.isFinite(person.x) || person.x<58 || person.x>2342)) {
+      throw new Error('Invalid people layout '+chapter.id)
+    }
+  }
+}
 const pack = value => JSON.stringify(value).replace(/</g, '\\u003c')
 const script = '// Generated from ../content/chapters.ko.json by sync-content.mjs\n' +
   'window.WOLNAM = ' + pack(data) + '\n'
@@ -43,6 +57,7 @@ if (target) {
     if (!images[name]) throw new Error('Missing ' + name)
   }
   if (!images['player-atlas.webp']) throw new Error('Missing player atlas')
+  if (data.cast && !images['npc-atlas.webp']) throw new Error('Missing NPC atlas')
   let page = read('index.html').replace('<link rel="stylesheet" href="style.css">',
     () => '<style>\n' + read('style.css') + '\n</style>')
   page = page.replace(/<script src="(\w+\.js)"><\/script>/g, (_, name) => {

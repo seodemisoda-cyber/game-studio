@@ -27,8 +27,9 @@
   }
   const prefs = {...defaults, ...load(prefsKey)}
   prefs.keys = {...defaults.keys, ...prefs.keys}
-  const stage = create($('world'),{inspect,effect})
+  const stage = create($('world'),{inspect,effect,meet})
   document.documentElement.style.setProperty('--art',`url("${asset('ui-atlas.webp')}")`)
+  document.documentElement.style.setProperty('--cast',`url("${asset('npc-atlas.webp')}")`)
   const song = new Audio()
   song.preload = 'none'
   song.loop = true
@@ -164,6 +165,10 @@
     $('chapter-title').textContent=current().title
     $('intro-text').textContent=current().intro
     $('intro').hidden=state.found[index]!==0
+    $('people').innerHTML=(current().people||[]).map((person,i)=>{
+      const c=window.WOLNAM.cast[person.id]
+      return `<button class="person${c.sources.length?' historic':''}" data-person="${i}" aria-label="${esc(c.name)} 만나기"><span>${icon('book')} ${esc(c.name)}</span></button>`
+    }).join('')
     update()
     persist()
     if(document.activeElement instanceof HTMLElement) document.activeElement.blur()
@@ -188,6 +193,29 @@
       <i></i>${ch.year}</span>`).join('')
     $('timeline').setAttribute('aria-label',`전체 ${chapters.length}장 중 ${index+1}장`)
     $('inspect').lastElementChild.textContent=next===2?'선택하기':'살피기'
+  }
+  function meet(index) {
+    if(!stage.active) return
+    const person=current().people?.[index]
+    if(!person) return
+    const c=window.WOLNAM.cast[person.id]
+    const position=(c.frame%4)*100/3
+    const vert=c.frame>=4?100:0
+    const extra=person.id==='lee'?'<p><b>이 장에서 살펴볼 기록</b><br>'+esc(current().historicalFact)+'</p>':''
+    stage.pose=7
+    show('person','꿈속의 만남',esc(c.name),
+      `<section class="reading"><span class="cast-portrait" style="background-position:${position}% ${vert}%"></span><div>
+        <span class="cast-role">${esc(c.role)}</span><p>${esc(c.bio)}</p>${extra}</div></section>
+        ${c.sources.length?references(c.sources):''}
+        <p class="subtle">꿈속 인물과 만남은 교육을 위한 창작 장면입니다.</p>`,
+      action('close','돌아가기 '+icon('check'),'primary'))
+  }
+  function visitPerson(index) {
+    if(!stage.active || !current().people?.[index]) return
+    $('intro').hidden=true
+    const person=current().people[index]
+    if(Math.abs(stage.x-person.x)<=153) {stage.stop();meet(index)}
+    else stage.walkPerson(index)
   }
   function travel(index=objective()) {
     if(!stage.active) return
@@ -358,7 +386,7 @@
       `<div class="guide">
         <p>${esc(readingGuide)}</p>
         <h3>두 기록을 찾아 등불 앞에서 선택하세요.</h3>
-        <p>반짝이는 물건을 누르면 그곳으로 걸어가요. ‘살피기’를 누르면 다음 물건을 찾아가요. 각 장에서 단서와 역사 기록을 모으고, 두 기록을 바탕으로 답을 골라 보세요.</p>
+        <p>반짝이는 물건을 누르면 그곳으로 걸어가요. ‘살피기’를 누르면 다음 물건을 찾아가요. 인물이나 이름표를 누르면 가까이 다가가 그 인물의 이야기를 읽을 수 있어요. 각 장에서 단서와 역사 기록을 모으고, 두 기록을 바탕으로 답을 골라 보세요.</p>
         <p>기록에 잘 맞는 답을 고르면 등불이 밝아져요. 다섯 번의 선택이 결말을 바꿔요. 결말을 본 뒤 기록장에서 선택을 바꿀 수 있어요.</p>
         <div class="key-guide">
           <span>이동</span><span>← → 또는 ${keys(['left','right'])}</span>
@@ -498,6 +526,7 @@
     sound()
     effect('tap')
     if(control.dataset.spot!==undefined) return travel(Number(control.dataset.spot))
+    if(control.dataset.person!==undefined) return visitPerson(Number(control.dataset.person))
     if(control.dataset.action) return dispatch(control.dataset.action)
     switch(control.id) {
       case 'start': return save?restart():play(false)
@@ -562,7 +591,7 @@
         e.preventDefault()
         return journal(journalPage+(code==='ArrowLeft'?-1:1))
       }
-      if(op==='inspect' && ['result','review-result','record','pause','help','epilogue'].includes(modal)) {
+      if(op==='inspect' && ['result','review-result','record','person','pause','help','epilogue'].includes(modal)) {
         e.preventDefault()
         panel.querySelector('button.primary')?.click()
       }

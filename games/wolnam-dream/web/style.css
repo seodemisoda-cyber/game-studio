@@ -66,7 +66,7 @@ h2:focus {outline: 0}
   isolation: isolate;
   box-shadow: 0 0 95px #0008;
 }
-#landscape, #world, #transition, #objects, #title-screen, #play-screen, #ending {
+#landscape, #world, #transition, #objects, #people, #title-screen, #play-screen, #ending {
   position: absolute;
   inset: 0;
   width: 100%;
@@ -74,7 +74,7 @@ h2:focus {outline: 0}
 }
 #world {display: block; touch-action: none}
 #transition {pointer-events: none; background: var(--navy); opacity: 0}
-#objects, #play-screen {pointer-events: none}
+#objects, #people, #play-screen {pointer-events: none}
 [data-scene="play"] #world {cursor: crosshair}
 #utility {
   z-index: 2;
@@ -179,7 +179,7 @@ h2:focus {outline: 0}
 
 /* The world remains 16:9. The HUD uses the same width for type and spacing. */
 #play-screen {background: linear-gradient(180deg,#040c18bf 0,transparent 30%,transparent 77%,#05101ad3 100%)}
-#play-screen button, #objects button {pointer-events: auto}
+#play-screen button, #objects button, #people button {pointer-events: auto}
 #hud, #controls {
   position: absolute;
   display: flex;
@@ -292,3 +292,17 @@ h2:focus {outline: 0}
 }
 #notice.visible {transform: translate(-50%); opacity: 1}
 @keyframes enter {from {opacity: .2; translate: 0 7px} to {opacity: 1; translate: 0 0}}
+
+/* A nameplate is the visible click target and the full person is touchable. */
+.person {position:absolute; display:flex; align-items:flex-start; justify-content:center;
+  transform:translateX(-50%); min-width:70px; width:12%; height:38%; background:transparent;
+  border:none; color:var(--cream); padding:0; pointer-events:auto; text-shadow:0 2px 3px #0b111b;
+  font-size: max(11px, calc(1.04 * var(--u))); font-weight:700; white-space:nowrap}
+.person span {display:flex; align-items:center; gap:.3em; background:#11202bd6; border:1px solid #e4c29191;
+  border-radius:99px; padding:.24em .62em; box-shadow:0 3px 8px #06101977}
+.person.historic span {background:#573b25eb; border-color:#eac18c; color:#fff1ce}
+.person.near span,.person:hover span,.person:focus-visible span {background:#f4d7a0;color:#422c1d;text-shadow:none;outline:2px solid #ffedc0}
+.cast-portrait {display:block; flex:0 0 auto; width:clamp(75px,9rem,110px); aspect-ratio:418/470;
+  background-image:var(--cast); background-size:400% 200%; background-repeat:no-repeat; border-radius:8px;
+  filter:drop-shadow(0 3px 4px #36251743)}
+.cast-role {display:block;font-size:.83em;color:#825830;margin-bottom:.5em}

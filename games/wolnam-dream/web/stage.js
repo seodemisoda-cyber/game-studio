@@ -4,6 +4,7 @@
   'use strict'
   const W = 1280, H = 720, WIDTH = 2400, FLOOR = 591
   const CAMERA_MAX = WIDTH - W
+  const PLAYER_SCALE = .64, JUMP_SPEED = 430, GRAVITY = 2240
   const spots = [620, 1330, 2080]
   const clamp = (value, min, max) => Math.min(max, Math.max(min, value))
   const mix = (from, to, delta) => from + (to - from) * delta
@@ -23,6 +24,7 @@
   const mentor = 'lee-portrait.webp'
   const props = [1,2,5,4,2]
   const ui = 'ui-atlas.webp'
+  const npcAtlas = 'npc-atlas.webp'
   const spark = document.createElement('canvas')
   spark.width = spark.height = 256
   const s = spark.getContext('2d')
@@ -42,6 +44,7 @@
     ctx.imageSmoothingQuality = 'high'
     const keys = new Set()
     const markers = document.getElementById('objects')
+    const peopleLayer = document.getElementById('people')
     const data = window.WOLNAM
     const p = {x: 192, vx:0, y:0, vy:0, facing:1, stride:0, camera:0}
     let time = 0, last = 0, scene = 'title', busy = false, slow = false
@@ -50,6 +53,8 @@
     const dust = []
     const cut = [227, 216, 207, 216, 212, 203, 192, 201]
     const baseline = [457,451,452,452,454,315,441,452]
+    const npcCenter = [226,195,225,209,221,207,200,208]
+    const npcFeet = [462,461,462,461,463,463,462,462]
 
     function shade(x,y,r,a) {
       if (a<=0) return
@@ -128,15 +133,51 @@
     function actor() {
       const x = p.x-p.camera
       ctx.beginPath()
-      ctx.ellipse(x,FLOOR+2,57+p.y*.07,7,0,0,Math.PI*2)
+      ctx.ellipse(x,FLOOR+2,62+p.y*.11,8,0,0,Math.PI*2)
       ctx.fillStyle = 'rgba(13,17,23,' + (.58+p.y*.0024) + ')'
       ctx.fill()
       const moving = Math.abs(p.vx)>12
       const airborne = p.y < -.5
-      const frame = airborne ? 5 : pose || (moving ? 1 + Math.floor(p.stride)%4 : 0)
-      const y = FLOOR + p.y - (airborne ? 9 : 0)
-      shade(x-8,y-122,162,.14+light*.12)
-      drawActor(frame,x,y,moving || airborne || pose ? .452 : .452+Math.sin(time*2.1)*.0025,p.facing)
+      const frame = airborne ? (p.y < -18 && Math.abs(p.vy)<270 ? 5 : 4) : pose || (moving ? 1 + Math.floor(p.stride)%4 : 0)
+      const y = FLOOR + p.y
+      shade(x-8,y-166,180,.14+light*.12)
+      drawActor(frame,x,y,moving || airborne || pose ? PLAYER_SCALE : PLAYER_SCALE+Math.sin(time*2.1)*.0018,p.facing)
+    }
+    function people() {
+      const list = data.chapters[chapter].people || []
+      const sheet = img[npcAtlas]
+      list.forEach((person,index) => {
+        const x = person.x-p.camera
+        const y = FLOOR-person.depth
+        const cast = data.cast[person.id]
+        const button = peopleLayer.children[index]
+        const visible=x>-135 && x<W+135
+        if(button) {
+          button.hidden=!visible
+          if(visible) {
+            const top = y - person.scale*449 - 26
+            button.style.left=x/W*100+'%'
+            button.style.top=top/H*100+'%'
+            button.style.height=(y-top+12)/H*100+'%'
+            button.classList.toggle('near',Math.abs(p.x-person.x)<153)
+          }
+        }
+        if(!visible || !sheet || !cast) return
+        const cellW=sheet.width/4, cellH=Math.floor(sheet.height/2), frame=cast.frame
+        const facing=Math.abs(p.x-person.x)<170?(p.x<person.x?-1:1):person.facing
+        const float=slow?0:Math.sin(time*1.5+index)*.0012
+        ctx.save()
+        ctx.beginPath()
+        ctx.ellipse(x,y+2,38,6,0,0,2*Math.PI)
+        ctx.fillStyle='rgba(5,12,20,.51)'
+        ctx.fill()
+        ctx.translate(x,y)
+        ctx.scale((person.scale+float)*facing,person.scale+float)
+        ctx.filter='brightness('+(.77+light*.20)+')'
+        ctx.drawImage(sheet,(frame%4)*cellW,frame>=4?cellH:0,cellW,cellH,
+          -npcCenter[frame],-npcFeet[frame],cellW,cellH)
+        ctx.restore()
+      })
     }
     function hotspot(index) {
       const x = spots[index]-p.camera
@@ -242,8 +283,10 @@
             const arrived=aim
             destination=aim=null
             if(arrived!==null) {
-              p.facing = p.x<spots[arrived] ? 1:-1
-              callbacks.inspect(arrived)
+              const person = arrived.kind==='person' ? data.chapters[chapter].people[arrived.index] : null
+              p.facing = p.x<(person ? person.x : spots[arrived.index]) ? 1:-1
+              if(person) callbacks.meet(arrived.index)
+              else callbacks.inspect(arrived.index)
               return
             }
           }
@@ -259,7 +302,7 @@
       p.x=clamp(p.x+dist,58,WIDTH-58)
       if(p.x===before && (p.x<=58 || p.x>=WIDTH-58)) p.vx=0
       if(p.y || p.vy) {
-        p.vy += dt*1760
+        p.vy += dt*GRAVITY
         p.y += p.vy*dt
         if(p.y>=0){p.y=p.vy=0;step()}
       } else {
@@ -278,6 +321,7 @@
       light = slow ? target : mix(light,target,1-Math.exp(-dt*2.5))
       background()
       if(scene==='play'){
+        people()
         for(let n=0;n<3;n++) hotspot(n)
         actor()
       } else portrait()
@@ -302,8 +346,9 @@
       Object.assign(p,{x,vx:0,vy:0,y:0,stride:0,facing:1,camera:clamp(x-W*.4,0,CAMERA_MAX)})
       dust.length=0
       markers.hidden=view!=='play'
+      peopleLayer.hidden=view!=='play'
     }
-    for(const name of [bg(0),atlas,hero,mentor,ui]) fetchImage(name)
+    for(const name of [bg(0),atlas,hero,mentor,ui,npcAtlas]) fetchImage(name)
     data.chapters.slice(1).forEach((_,i)=>fetchImage(bg(i+1)))
     requestAnimationFrame(frame)
     return {
@@ -324,12 +369,19 @@
         else keys.delete(direction)
       },
       jump(){
-        if(!busy && !p.y && !p.vy) {p.vy=-660;callbacks.effect('step')}
+        if(!busy && !p.y && !p.vy) {p.vy=-JUMP_SPEED;callbacks.effect('step')}
       },
       walk(index) {
         stop()
-        aim=index
-        destination=spots[index]+(p.x>spots[index] ? 89:-89)
+        aim={kind:'spot',index}
+        destination=spots[index]+(p.x>spots[index] ? 112:-112)
+      },
+      walkPerson(index) {
+        const person=data.chapters[chapter].people[index]
+        if(!person) return
+        stop()
+        aim={kind:'person',index}
+        destination=clamp(person.x+(p.x>person.x?127:-127),58,WIDTH-58)
       },
       walkAt(clientX) {
         stop()

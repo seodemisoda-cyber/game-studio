@@ -1,5 +1,5 @@
 # Game Studio — 월남의 꿈
-현재 단계: 가벼운 교육용 게임 데모. 먼저 실행하고 피드백에 따라 확장합니다.
+현재 단계: 가벼운 교육용 게임 데모 v0.2. 먼저 실행하고 피드백에 따라 확장합니다.
 
 ## 플레이
 - `games/wolnam-dream/web/index.html`을 브라우저에서 엽니다. 같은 폴더의 스크립트와 assets/를 함께 두어야 합니다.
@@ -9,6 +9,11 @@
 cd games/wolnam-dream/web
 node sync-content.mjs --standalone=wolnam-dream-demo.html
 ```
+
+## v0.2
+- 주인공 크기 42% 확대, 점프 높이 약 38px로 조정.
+- 8종 NPC를 5개 장면에 배치하고 클릭 시 인물 소개를 보여 줍니다.
+- `node smoke-stage.mjs`, `node smoke-game.mjs`로 VM 기반 로직 점검. 실제 브라우저/기기 검수는 별도 필요.
 
 ## 구조
 - `games/wolnam-dream/web/`: 실제 플레이 코드 및 최적화 에셋
