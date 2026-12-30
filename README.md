@@ -1,5 +1,5 @@
 # Game Studio — 월남의 꿈
-현재 단계: 가벼운 교육용 역사 탐험 게임 데모 v0.4. 먼저 실행하고 피드백에 따라 확장합니다.
+현재 단계: 가벼운 교육용 역사 탐험 게임 데모 v0.5. 먼저 실행하고 피드백에 따라 확장합니다.
 
 ## 플레이
 - `index.html` 또는 `games/wolnam-dream/investigation/index.html`을 브라우저에서 엽니다. 저장소의 상대 경로를 그대로 유지합니다.
@@ -8,9 +8,15 @@
 
 ```sh
 cd games/wolnam-dream/investigation
-node build.mjs --standalone=wolnam-dream-archive-v0.4.html
+node build.mjs --standalone=wolnam-dream-archive-v0.5.html
 node test.mjs
 ```
+
+## v0.5 — 직접 걸어 다니는 역사 탐험
+- 방향키/A·D, 화면 이동 버튼, 바닥 클릭/터치로 걷기. 인물·단서를 선택하면 다가가서 대화·조사. E로 가까운 대상과 상호작용.
+- 걷기 프레임·좌우 방향·이동 범위, 자연스러운 시선과 일상 자세를 새 NPC 아틀라스에 반영.
+- 장면마다 바닥 높이, 인물 크기, 조명과 소품 위치 조정. 기존 5장 퍼즐 및 기록 저장 보존.
+- 이동 상태 및 전체 게임 이벤트 자동 테스트 통과. 5장 에셋 배치 합성 확인; 실브라우저/모바일 검수 필요.
 
 ## v0.4 — 사라진 기록을 복원하는 역사 탐험
 - 1898~1927년 다섯 장에서 사료를 수집하고, 청원서·시간표·기금·신문 정간·연대 기록을 복원합니다.
@@ -32,7 +38,7 @@ node test.mjs
 - `node smoke-stage.mjs`, `node smoke-game.mjs`로 VM 기반 로직 점검. 실제 브라우저/기기 검수는 별도 필요.
 
 ## 구조
-- `games/wolnam-dream/investigation/`: v0.4 기록 복원형 포인트앤클릭 게임
+- `games/wolnam-dream/investigation/`: v0.5 걷기·기록 복원형 포인트앤클릭 게임
 - `games/wolnam-dream/web/`: 기존 횡스크롤 플레이 코드 및 공용 최적화 에셋
 - `games/wolnam-dream/content/`: 한국어 챕터/선택지 데이터
 - `games/wolnam-dream/assets/art/`: 원화 제작 방향 및 에셋 규격

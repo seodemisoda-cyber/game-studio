@@ -138,3 +138,33 @@ dialog .secondary:hover,dialog .quiet:hover,dialog .tab:hover{background:#fff2d7
 .threads .slot:nth-child(3){position:relative;grid-column:1/-1;width:76%;justify-self:center;margin-top:16px}
 .threads .slot:nth-child(3)::before{content:'';position:absolute;left:14%;right:14%;top:-28px;height:26px;background:linear-gradient(20deg,transparent 48%,#af7451 49%,#af7451 51%,transparent 52%) left/50% 100% no-repeat,linear-gradient(-20deg,transparent 48%,#6a8eab 49%,#6a8eab 51%,transparent 52%) right/50% 100% no-repeat;pointer-events:none}
 .hotspot:not(:disabled):active{transform:translate(-50%,1px)}
+
+/* v0.5 – floor-level walk, quiet everyday characters and local interaction. */
+.scene{cursor:crosshair;touch-action:manipulation}
+.ambient,.hotspot{--npc-aspect:.5}
+.ambient.background-person{z-index:1;filter:brightness(.91) saturate(.82);opacity:.93}
+.background-person .npc{animation:none;transform:scaleX(var(--facing,1));filter:brightness(calc(1 - var(--dark)*.70)) saturate(calc(.89 - var(--dark)*.15))}
+.ambient.hero{z-index:4;pointer-events:none;width:calc(var(--size)*.5);will-change:left}
+.ambient.hero .sprite{animation:none;transform:scaleX(var(--facing,1));transition:filter .5s;filter:brightness(calc(1 - var(--dark)*.60)) saturate(calc(.96 - var(--dark)*.16))}
+.hotspot{z-index:3;cursor:pointer}
+.hotspot.person .sprite{animation:none;filter:brightness(calc(1 - var(--dark)*.64)) saturate(calc(.94 - var(--dark)*.18))}
+.hotspot.person .sprite,.background-person .sprite{transform-origin:center bottom}
+.contact{left:30%;right:30%;bottom:0%;height:5%;background:radial-gradient(ellipse,#111417aa 2%,#14171944 43%,transparent 76%)}
+.hotspot.object .contact{left:18%;right:18%;height:8%}
+.hotspot.object:not(.collected) .sprite{filter:brightness(calc(1 - var(--dark)*.50)) drop-shadow(0 0 3px #eabb6c6c)}
+.hotspot:hover .sprite,.hotspot:focus-visible .sprite,.hotspot.near .sprite{filter:brightness(calc(1.04 - var(--dark)*.54)) drop-shadow(0 0 5px #dfbe7466)}
+.hotspot-name{top:-3px;gap:0;padding:0;border:0;background:transparent;box-shadow:none;font-size:0;color:transparent;transform:translate(-50%,-100%);z-index:4}
+.hotspot-name b{width:19px;height:19px;font-size:10px;box-shadow:0 0 8px #ffdb7f44;border:1px solid #f4ddae88;opacity:.85}
+.hotspot.near .hotspot-name,.hotspot:hover .hotspot-name,.hotspot:focus-visible .hotspot-name{gap:6px;padding:4px 8px 4px 4px;border:1px solid #dec49cbb;background:#19242be8;box-shadow:0 3px 9px #0006;font-size:clamp(9px,1.02vw,12px);color:#fff0cc}
+.hotspot.collected:not(.near):not(:hover) .hotspot-name{opacity:.66}
+.player-indicator{position:absolute;bottom:-2%;left:37%;width:26%;height:3%;border:1px solid #fae3a08c;border-radius:50%;box-shadow:0 0 9px #f6bd6c33;pointer-events:none}
+.scene-tone{z-index:5;opacity:.7}
+.scene-grain{z-index:6;opacity:.7}.scene-caption{z-index:7}
+.walk-controls{min-height:50px;display:flex;align-items:center;gap:9px;padding:7px 12px;border-top:1px solid #d7b27338;background:#18272e;justify-content:space-between}
+.walk-directions{display:flex;gap:6px;flex:none}.walk-button{width:40px;height:35px;border:1px solid #ceb17b7d;border-radius:6px;color:#f8dfb1;background:#24353c;font-size:19px}
+.walk-button:hover,.walk-interact:not(:disabled):hover{background:#435044;border-color:#f0d091}
+#walk-status{font-size:11px;color:#c9b89a;text-align:center;flex:1;line-height:1.35}
+.walk-interact{min-height:35px;border:1px solid #dcbd83aa;color:#f9dfad;background:#4b3b2a;border-radius:6px;padding:5px 11px;font-size:12px;max-width:48%;line-height:1.35}
+.walk-interact:disabled{opacity:.5}
+@media(max-width:770px){.hotspot-name b{width:16px;height:16px;font-size:9px}.walk-controls{padding:6px 8px;gap:6px}.walk-button{width:36px;height:35px}.walk-interact{font-size:10px;padding:5px 7px}#walk-status{font-size:10px}.scene-caption{display:none}}
+.hotspot.object::before{content:'';position:absolute;inset:-8px -9px;border-radius:10px;pointer-events:auto}

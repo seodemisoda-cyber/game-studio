@@ -4,7 +4,8 @@ import assert from 'node:assert/strict'
 const raw=JSON.parse(fs.readFileSync('cases.ko.json','utf8'))
 const logic=vm.createContext({})
 vm.runInContext(fs.readFileSync('logic.js','utf8'),logic)
-const L=logic.WolnamLogic
+vm.runInContext(fs.readFileSync('movement.js','utf8'),logic)
+const L=logic.WolnamLogic,W=logic.WolnamWalk
 const solve=c=>c.puzzle.type==='schedule'?c.puzzle.correct:c.puzzle.slots.map(s=>s.correct)
 const fail=c=>c.puzzle.type==='schedule'?c.puzzle.rows.flatMap(r=>r.cells).find(x=>x.id!==c.puzzle.correct).id:c.puzzle.cards.filter(x=>!c.puzzle.slots.some(s=>s.correct===x.id)).slice(0,c.puzzle.slots.length).map(x=>x.id)
 let paths=0
@@ -34,25 +35,50 @@ assert.equal(L.evaluate(p,d),null)
 assert.equal(L.validate(raw,{...L.empty(raw),index:8}),false)
 console.log('Logic passed: '+paths+' full outcome paths; evidence gates, unique cards, incomplete confirmation, light, endings, save validation')
 
-// Exercise the real controller using simulated DOM events.
+// Movement: fixed floor line, frame-rate independent travel, no crouch/jump frames,
+ // directional cancellation, proximity and auto-approach from either side.
+ const walk=W.create(10)
+ for(let i=0;i<30;i++)W.step(walk,1/60,1)
+ assert.ok(Math.abs(walk.x-19)<.001)
+ assert.equal(walk.facing,1)
+ assert.ok([1,2,3,4].includes(W.frame(walk)))
+ for(let i=0;i<120;i++)W.step(walk,1/60,-1)
+ assert.equal(walk.x,W.MIN)
+ assert.equal(walk.facing,-1)
+ W.go(walk,1000)
+ for(let i=0;i<400;i++)W.step(walk,1/60)
+ assert.equal(walk.x,W.MAX)
+ assert.equal(W.frame(walk),0)
+ assert.equal(W.approach(walk,raw[0].evidence,0),false)
+ let arrival=null
+ for(let i=0;i<400&&arrival===null;i++)arrival=W.step(walk,1/60)
+ assert.equal(arrival,0);assert.equal(W.nearest(walk,raw[0].evidence),0)
+ assert.equal(W.approach(walk,raw[0].evidence,0),true)
+ W.approach(walk,raw[0].evidence,2)
+ W.step(walk,.02,-1);assert.equal(walk.pending,null)
+ console.log('Movement passed: bounds, walk frames, proximity, auto-approach, manual cancellation')
+ // Exercise the real controller using simulated DOM events.
 class Element{
- constructor(){this.innerHTML='';this.open=false;this.className='';this.events={};this.style={setProperty(){}}}
+ constructor(){this.innerHTML='';this.open=false;this.className='';this.events={};this.style={setProperty:(k,v)=>{this.style[k]=v}};this.classList={toggle(){}};this.textContent=''}
  addEventListener(name,fn){this.events[name]=fn}
  showModal(){this.open=true}close(){this.open=false}
  querySelector(){return {focus(){}}}
 }
-const els=Object.fromEntries(['app','overlay','dialog-inner'].map(id=>[id,new Element()]))
+const els=Object.fromEntries(['app','overlay','dialog-inner','player-actor','player-sprite','walk-status','interact','spot-0','spot-1','spot-2'].map(id=>[id,new Element()]))
 let storage={}
 const doc={getElementById:id=>els[id],documentElement:new Element(),hidden:false,events:{},addEventListener(name,fn){this.events[name]=fn}}
 class Audio{play(){return Promise.resolve()}pause(){}}
-const sandbox={document:doc,Audio,localStorage:{getItem:k=>storage[k]??null,setItem:(k,v)=>storage[k]=v},addEventListener(){},console}
+let raf,time=0; const sandbox={document:doc,Audio,localStorage:{getItem:k=>storage[k]??null,setItem:(k,v)=>storage[k]=v},addEventListener(){},requestAnimationFrame:fn=>{raf=fn},console}
 sandbox.window=sandbox
 vm.createContext(sandbox)
-for(const file of ['data.js','logic.js','game.js'])vm.runInContext(fs.readFileSync(file,'utf8'),sandbox)
+for(const file of ['data.js','logic.js','movement.js','game.js'])vm.runInContext(fs.readFileSync(file,'utf8'),sandbox)
 const click=(action,fields={})=>doc.events.click({target:{closest:()=>({dataset:{action,...fields},disabled:false})}})
+const advanceFrames=(num=1)=>{for(let i=0;i<num;i++){const f=raf;time+=1000/60;f(time)}}
+const until=pred=>{for(let i=0;i<450&&!pred();i++)advanceFrames();assert.ok(pred(),'interaction timed out')}
+const key=(type,k)=>doc.events[type]({key:k,preventDefault(){},repeat:false})
 function getSave(){return JSON.parse(storage['wolnam-archive.v1'])}
 function collectAll(){
- for(let i=0;i<3;i++){click('inspect',{index:String(i)});assert.equal(els.overlay.open,true);assert.ok(els['dialog-inner'].innerHTML.includes('수첩에 기록하기'));click('collect');assert.equal(els.overlay.open,false)}
+ for(let i=0;i<3;i++){click('inspect',{index:String(i)});until(()=>els.overlay.open);assert.equal(els.overlay.open,true);assert.ok(els['dialog-inner'].innerHTML.includes('수첩에 기록하기'));click('collect');assert.equal(els.overlay.open,false)}
 }
 function fill(c,answer){
  if(c.puzzle.type==='schedule')click('schedule',{id:answer})
@@ -60,6 +86,23 @@ function fill(c,answer){
 }
 assert.ok(els.app.innerHTML.includes('여정 시작'))
 click('start')
+advanceFrames()
+const x=()=>parseFloat(els['player-actor'].style['--x'])
+assert.equal(x(),raw[0].hero)
+key('keydown','ArrowRight');advanceFrames(45);key('keyup','ArrowRight')
+assert.ok(x()>raw[0].hero+10)
+key('keydown','ArrowLeft');advanceFrames(15);key('keyup','ArrowLeft')
+assert.ok(x()<raw[0].hero+11)
+click('walk-right');advanceFrames(65);assert.ok(x()>raw[0].hero+16)
+click('inspect',{index:'0'});until(()=>els.overlay.open)
+assert.ok(Math.abs(x()-raw[0].evidence[0].x)<=W.RANGE)
+click('close')
+// Manual E uses the nearby target and dialog freezes player position.
+key('keydown','e');assert.equal(els.overlay.open,true)
+const frozen=x();key('keydown','ArrowRight');advanceFrames(20);assert.equal(x(),frozen)
+click('close')
+doc.events.click({clientX:85,target:{closest:s=>s==='.scene'?{getBoundingClientRect:()=>({left:0,width:100})}:null}})
+advanceFrames(250);assert.ok(Math.abs(x()-85)<.1)
 for(let i=0;i<raw.length;i++){
  const c=raw[i]
  assert.ok(els.app.innerHTML.includes(c.mission))
@@ -82,4 +125,4 @@ for(let i=0;i<raw.length;i++){
 assert.ok(els.app.innerHTML.includes('아직 어두운 기록실'))
 assert.equal(getSave().finished,true)
 click('home');click('continue');assert.ok(els.app.innerHTML.includes('아직 어두운 기록실'))
-console.log('Controller passed: 15 evidence clicks, all five puzzles, retry, both endings, restart, journal, resume')
+console.log('Controller passed: keyboard movement, click-to-walk, touch button, walk-to-interact, E key, modal freeze, 15 evidence clicks, all five puzzles, retry, both endings, restart, journal, resume')

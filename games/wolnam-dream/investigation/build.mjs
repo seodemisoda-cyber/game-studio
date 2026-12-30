@@ -29,10 +29,10 @@ writeFileSync(join(root,'data.js'),data)
 const target=process.argv.find(a=>a.startsWith('--standalone='))?.slice(13)
 if(target){
   const assets={}
-  const names=['bg-01.webp','bg-02.webp','bg-03.webp','bg-04.webp','bg-05.webp','lee-portrait.webp','player-portrait.webp','player-atlas.webp','npc-atlas.webp','ui-atlas.webp','score.mp3']
+  const names=['bg-01.webp','bg-02.webp','bg-03.webp','bg-04.webp','bg-05.webp','lee-portrait.webp','player-portrait.webp','player-atlas.webp','npc-natural.webp','ui-atlas.webp','score.mp3']
   for(const name of names){
     const mime=name.endsWith('.webp')?'image/webp':'audio/mpeg'
-    assets[name]='data:'+mime+';base64,'+readFileSync(join(root,'../web/assets',name)).toString('base64')
+    assets[name]='data:'+mime+';base64,'+readFileSync(join(root,name==='npc-natural.webp'?'assets':'../web/assets',name)).toString('base64')
   }
   let html=read('index.html').replace('<link rel="stylesheet" href="style.css">',()=>'<style>\n'+read('style.css')+'\n</style>')
   html=html.replace(/<script src="(\w+\.js)"><\/script>/g,(_,name)=>'<script>\n'+(name==='data.js'?data+'window.WOLNAM_ASSETS = '+encode(assets)+'\n':read(name)).replace(/<\/script/gi,'<\\/script')+'\n</script>')
