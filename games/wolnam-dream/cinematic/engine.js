@@ -1,0 +1,190 @@
+/* Wolnam Cinema: deterministic, saveable narrative state (no DOM, I/O or clocks).
+ * All timers consume explicit active-play seconds supplied by the controller.
+ * All mutations enter one validated node at a time; hidden branches resolve atomically.
+ */
+(() => {
+  'use strict';
+  const VERSION = 1;
+  const SHOTS = new Set(['street','alley','lee','press','storm','choice','dawn','room']);
+  const STAT_KEYS = ['trust','light','record'];
+  const STAT_RANGE = { trust:[-20,20], light:[0,100], record:[0,100] };
+  const own = (o,k) => Object.prototype.hasOwnProperty.call(o,k);
+  const obj = v => !!v && typeof v==='object' && !Array.isArray(v);
+  const str = v => typeof v==='string' && v.trim().length>0;
+  const finite = v => typeof v==='number' && Number.isFinite(v);
+  const mode = n => ['next','choice','action','branch','end'].filter(k=>own(n,k));
+  const fail = msg => { throw new Error('Episode: '+msg); };
+  const choiceOf = n => n?.choice ?? n?.action ?? null;
+  const inRange = (n,a,b) => finite(n) && n>=a && n<=b;
+  const clip = (n,[min,max]) => Math.min(max,Math.max(min,n));
+  function effectsValid(v) {
+    return obj(v) && Object.entries(v).every(([key,n])=>STAT_KEYS.includes(key)&&inRange(n,-100,100));
+  }
+  function validateEpisode(ep) {
+    if (!obj(ep)||!str(ep.title)||!str(ep.subtitle)||!obj(ep.nodes)||!obj(ep.facts)) fail('missing title, subtitle, nodes or facts');
+    const nodes=ep.nodes,facts=ep.facts,nodeIds=Object.keys(nodes);
+    if(!nodeIds.length||!str(ep.start)||!own(nodes,ep.start)) fail('invalid start');
+    for(const [id,f] of Object.entries(facts)) {
+      if(!str(id)||!obj(f)||!str(f.title)||!str(f.text)||!str(f.source)||!/^https?:\/\//.test(f.source)) fail('invalid fact '+id);
+    }
+    const links=new Map();
+    for(const [id,n] of Object.entries(nodes)){
+      const at=id+': ';
+      if(!str(id)||!obj(n)) fail(at+'invalid node');
+      const types=mode(n);
+      if(types.length!==1) fail(at+'exactly one of next/choice/action/branch/end is required');
+      const type=types[0];
+      if(!SHOTS.has(n.shot)||typeof n.speaker!=='string'||typeof n.line!=='string') fail(at+'invalid shot, speaker or line');
+      if(own(n,'location')&&!str(n.location))fail(at+'location must be nonempty');
+      if(own(n,'fact')&&(!str(n.fact)||!own(facts,n.fact))) fail(at+'unknown fact '+n.fact);
+      if(own(n,'set')&&!effectsValid(n.set))fail(at+'invalid stat deltas');
+      const targets=[];
+      if(type==='next') targets.push(n.next);
+      if(type==='choice'||type==='action'){
+        const c=n[type];
+        if(!obj(c)||!str(c.prompt)||!Array.isArray(c.options)||!c.options.length)fail(at+'missing prompt or options');
+        const seen=new Set();
+        for(const o of c.options){
+          if(!obj(o)||!str(o.id)||seen.has(o.id)||!str(o.label))fail(at+'invalid or duplicate option id');
+          seen.add(o.id);targets.push(o.next);
+          if(own(o,'effects')&&!effectsValid(o.effects))fail(at+'invalid option effects '+o.id);
+          if(own(o,'flag')&&!str(o.flag))fail(at+'invalid option flag '+o.id);
+          if(own(o,'feedback')&&!str(o.feedback))fail(at+'invalid option feedback '+o.id);
+          if(type==='action'&&(!inRange(o.x,0,100)||!inRange(o.y,0,100)))fail(at+'invalid action hotspot '+o.id);
+        }
+        if(own(c,'seconds')&&(!inRange(c.seconds,0.01,600)||!seen.has(c.default)))fail(at+'timed decision requires valid seconds and a safe default');
+        if(own(c,'default')&&!seen.has(c.default))fail(at+'invalid default');
+      }
+      if(type==='branch'){
+        if(!Array.isArray(n.branch)||!n.branch.length||!own(n,'fallback'))fail(at+'branch requires cases and fallback');
+        for(const b of n.branch){
+          if(!obj(b)||!obj(b.if)||!Object.keys(b.if).length)fail(at+'invalid branch predicate');
+          for(const [k,v] of Object.entries(b.if)){
+            if(k==='flag'||k==='flagNot'){if(!str(v))fail(at+'invalid flag predicate');}
+            else if(k==='trustGte'||k==='lightGte'||k==='recordGte'){if(!finite(v))fail(at+'invalid stat predicate');}
+            else fail(at+'unknown branch predicate '+k);
+          }
+          targets.push(b.next);
+        }
+        targets.push(n.fallback);
+      }else if(own(n,'fallback'))fail(at+'fallback without branch');
+      if(type==='end'&&(!obj(n.end)||!str(n.end.title)||!str(n.end.summary)))fail(at+'invalid ending');
+      for(const target of targets)if(!str(target)||!own(nodes,target))fail(at+'unknown target '+target);
+      links.set(id,targets);
+    }
+    // The episode is finite; no unreachable or cycling node can silently trap a player.
+    const active=new Set(),done=new Set();
+    function visit(id){
+      if(active.has(id))fail('cycle detected at '+id);
+      if(done.has(id))return;
+      active.add(id);for(const next of links.get(id))visit(next);
+      active.delete(id);done.add(id);
+    }
+    visit(ep.start);
+    if(done.size!==nodeIds.length) fail('unreachable node(s): '+nodeIds.filter(id=>!done.has(id)).join(', '));
+    return true;
+  }
+  function apply(s,d){
+    if(!d)return;
+    for(const k of STAT_KEYS)if(own(d,k))s.stats[k]=clip(s.stats[k]+d[k],STAT_RANGE[k]);
+  }
+  function matches(s,p){
+    return Object.entries(p).every(([k,v])=>{
+      switch(k){
+        case 'flag':return s.flags.includes(v);
+        case 'flagNot':return !s.flags.includes(v);
+        case 'trustGte':return s.stats.trust>=v;
+        case 'recordGte':return s.stats.record>=v;
+        case 'lightGte':return s.stats.light>=v;
+        default:return false;
+      }
+    });
+  }
+  function enter(ep,s,id){
+    const n=ep.nodes[id];
+    s.node=id;s.visited.push(id);s.remaining=null;s.finished=false;
+    apply(s,n.set);
+    if(n.fact&&!s.facts.includes(n.fact))s.facts.push(n.fact);
+    if(n.branch){
+      const next=n.branch.find(b=>matches(s,b.if))?.next??n.fallback;
+      // Validated acyclic graph bounds recursion by episode size.
+      return enter(ep,s,next);
+    }
+    if(n.end)s.finished=true;
+    else if(finite(choiceOf(n)?.seconds))s.remaining=choiceOf(n).seconds;
+  }
+  function create(ep){
+    validateEpisode(ep);
+    const s={version:VERSION,node:null,stats:{trust:0,light:45,record:0},
+      facts:[],flags:[],history:[],visited:[],remaining:null,finished:false};
+    enter(ep,s,ep.start);return s;
+  }
+  const current=(ep,s)=>ep.nodes[s.node];
+  function timing(ep,s){
+    const c=choiceOf(current(ep,s));
+    return c&&finite(c.seconds)?c:null;
+  }
+  function advance(ep,s,expectedNode=s.node){
+    if(s.finished||s.node!==expectedNode)return false;
+    const n=current(ep,s);
+    if(!n||!n.next)return false;
+    enter(ep,s,n.next);return true;
+  }
+  function choose(ep,s,id,timedOut=false,expectedNode=s.node){
+    if(s.finished||s.node!==expectedNode||typeof timedOut!=='boolean')return false;
+    const n=current(ep,s),c=choiceOf(n);
+    if(!c)return false;
+    const o=c.options.find(o=>o.id===id);
+    if(!o)return false;
+    if(timedOut&&(!timing(ep,s)||id!==c.default||s.remaining!==0))return false;
+    const node=s.node;
+    apply(s,o.effects);
+    if(o.flag&&!s.flags.includes(o.flag))s.flags.push(o.flag);
+    s.history.push({node,id:o.id,label:o.label,feedback:o.feedback??'',timedOut});
+    enter(ep,s,o.next);return true;
+  }
+  function tick(ep,s,deltaSeconds,enabled=true){
+    if(!enabled||s.finished||!finite(deltaSeconds)||deltaSeconds<=0)return false;
+    const c=timing(ep,s);
+    if(!c||!finite(s.remaining))return false;
+    s.remaining=Math.max(0,s.remaining-deltaSeconds);
+    return s.remaining===0?choose(ep,s,c.default,true,s.node):false;
+  }
+  const eq=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
+  function validateState(ep,s){
+    try{
+      if(!obj(s)||s.version!==VERSION||!str(s.node)||!own(ep.nodes,s.node)||!obj(s.stats)||typeof s.finished!=='boolean')return false;
+      if(Object.keys(s.stats).length!==STAT_KEYS.length||STAT_KEYS.some(k=>!own(s.stats,k)||!inRange(s.stats[k],...STAT_RANGE[k])))return false;
+      if(!Array.isArray(s.visited)||!s.visited.length||s.visited.length>Object.keys(ep.nodes).length||new Set(s.visited).size!==s.visited.length||!s.visited.every(id=>own(ep.nodes,id)))return false;
+      if(!Array.isArray(s.history)||s.history.length>s.visited.length||!Array.isArray(s.flags)||!Array.isArray(s.facts))return false;
+      // Replay the saved route, not untrusted fields. This checks every earlier
+      // choice, flag, stat delta, unlocked fact, ending and visited branch.
+      const replay=create(ep);
+      let hi=0;
+      const prefix=()=>replay.visited.length<=s.visited.length&&replay.visited.every((id,i)=>id===s.visited[i]);
+      if(!prefix())return false;
+      while(replay.visited.length<s.visited.length){
+        const n=current(ep,replay),c=choiceOf(n);
+        if(c){
+          const h=s.history[hi++];
+          if(!obj(h)||h.node!==replay.node||typeof h.timedOut!=='boolean')return false;
+          if(h.timedOut)replay.remaining=0;
+          if(!choose(ep,replay,h.id,h.timedOut,replay.node))return false;
+        }else if(!advance(ep,replay,replay.node))return false;
+        if(!prefix())return false;
+      }
+      if(hi!==s.history.length||replay.node!==s.node||replay.finished!==s.finished||
+        !STAT_KEYS.every(k=>replay.stats[k]===s.stats[k])||!eq(replay.facts,s.facts)||!eq(replay.flags,s.flags)||
+        replay.history.length!==s.history.length)return false;
+      for(let i=0;i<replay.history.length;i++){
+        const a=replay.history[i],b=s.history[i];
+        if(!obj(b)||Object.keys(a).some(k=>a[k]!==b[k]))return false;
+      }
+      const c=timing(ep,replay);
+      return c?inRange(s.remaining,0,c.seconds):s.remaining===null;
+    }catch{return false;}
+  }
+  globalThis.WolnamCinema=Object.freeze({
+    VERSION,validateEpisode,create,restart:create,current,timing,validateState,advance,choose,tick
+  });
+})();

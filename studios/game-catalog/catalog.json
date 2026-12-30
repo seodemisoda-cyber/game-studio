@@ -5,14 +5,14 @@
       "id": "wolnam-dream",
       "title": "월남의 꿈 Log-인, He:story",
       "path": "games/wolnam-dream",
-      "entry": "investigation/index.html",
-      "readme": "investigation/README.md",
+      "entry": "cinematic/index.html",
+      "readme": "cinematic/README.md",
       "dimensions": [
         "2D"
       ],
       "genres": [
-        "역사 스토리 어드벤처",
-        "현장 탐험·액션",
+        "역사 시네마틱 어드벤처",
+        "선택형 내러티브",
         "교육"
       ],
       "runtime": "브라우저 JavaScript / HTML / CSS",
@@ -23,7 +23,8 @@
       "stage": "prototype",
       "asset_packages": [
         "wolnam-runtime",
-        "wolnam-investigation"
+        "wolnam-investigation",
+        "wolnam-cinematic"
       ],
       "knowledge": [
         "studio-workflow",

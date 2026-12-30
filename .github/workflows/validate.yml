@@ -30,3 +30,17 @@ jobs:
       - run: git diff --exit-code -- data.js
       - run: node event-test.mjs
       - run: node test.mjs
+  wolnam-cinematic:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: games/wolnam-dream/cinematic
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node build.mjs --standalone=/tmp/wolnam-cinematic.html
+      - run: git diff --exit-code -- data.js
+      - run: node engine-test.mjs
+      - run: node controller-test.mjs --standalone=/tmp/wolnam-cinematic.html

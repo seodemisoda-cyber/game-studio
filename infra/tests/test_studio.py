@@ -38,7 +38,11 @@ class StudioIntegration(unittest.TestCase):
 
     def test_catalog_and_educational_release_status(self):
         game = self.studio.games["wolnam-dream"]
-        self.assertEqual(game["entry"], "investigation/index.html")
+        self.assertEqual(game["entry"], "cinematic/index.html")
+        self.assertIn("wolnam-cinematic", game["asset_packages"])
+        self.assertEqual(len(self.studio.packages["wolnam-cinematic"]["assets"]), 8)
+        self.assertTrue((ROOT / game["path"] / "investigation/index.html").is_file())
+        self.assertIn('href="games/wolnam-dream/investigation/index.html"', (ROOT / "index.html").read_text())
         self.assertIn("wolnam-walk", self.studio.clips)
         self.assertTrue(any("rights" in reason for reason in self.studio.release_issues(game["id"])))
 

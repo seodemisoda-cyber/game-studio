@@ -1,12 +1,13 @@
 # Game Studio
 
-2D·3D 게임을 독립 프로젝트로 제작하고, 에셋·기술·출처·품질 기준을 공유하는 스튜디오 저장소입니다. 목표는 높은 완성도의 장기적인 게임 제작 역량이며 현재는 **실행 가능한 첫 프로토타입 v1.2**과 스튜디오 제작 기반을 개발하는 단계입니다.
+2D·3D 게임을 독립 프로젝트로 제작하고, 에셋·기술·출처·품질 기준을 공유하는 스튜디오 저장소입니다. 목표는 높은 완성도의 장기적인 게임 제작 역량이며 현재는 **시네마틱 제1화 프로토타입**과 스튜디오 제작 기반을 개발하는 단계입니다.
 
 ## 게임
 
 | 게임 | 장르 | 현재 상태 | 실행 |
 |---|---|---|---|
-| 월남의 꿈 Log-인, He:story | 2D 역사 탐험 / 기록 복원 / 교육 | v1.2 플레이 가능한 데모 | [게임 진입점](games/wolnam-dream/investigation/index.html) |
+| 월남의 꿈 Log-인, He:story | 역사 시네마틱 / 선택형 내러티브 / 교육 | 제1화 데모 | [게임 진입점](games/wolnam-dream/cinematic/index.html) |
+| 월남의 꿈 — 기록 탐험판 | 2D 역사 탐험 / 기록 복원 | 보존용 v1.2 | [탐험판 실행](games/wolnam-dream/investigation/index.html) |
 | 월남의 꿈 — 이전 횡스크롤판 | 2D 스토리 · 횡스크롤 | 보존용 v0.3 | [이전판 실행](games/wolnam-dream/web/index.html) |
 
 브라우저에서 루트 `index.html`을 열면 게임 카탈로그를 볼 수 있습니다. 정식 배포 전에는 라이선스, 역사·교육 감수, 브라우저와 목표 기기에서의 검수가 필요합니다.
@@ -35,7 +36,21 @@ python3 studio.py pack pipeline-calibration --purpose internal-review
 
 [스튜디오 운영 가이드](docs/studio/README.md) · [모델·리깅](studios/model-rigging/README.md) · [운동과 애니메이션 검수](studios/knowledge/animation.ko.md) · [공통 데이터 계약](shared/contracts/README.md)
 
-## 월남의 꿈 v1.2 — 기억을 이어 가는 여정
+## 월남의 꿈 — 시네마틱 제1화: 목소리가 남는 밤
+- 1898년 종로에서 한결·나래가 시민의 목소리를 기록하고 이상재 선생을 만나는 새 선택형 에피소드.
+- 자체 제작 8개 장면 일러스트, 관계와 기억에 영향을 미치는 세 단계의 선택 및 실내 조사, 돌발 상황과 세 갈래 결말.
+- 41개 서사 노드, 81개 선택 조합 전수 확인. 역사 사실 카드와 출처는 별도 데이터로 관리하며 대사·개인 상황은 창작으로 구분한다.
+- `games/wolnam-dream/cinematic/`에 서사 엔진·콘텐츠·화면·테스트를 모아 독립 실행한다. 이전 v1.2와 에셋 패키지는 보존한다.
+
+```sh
+cd games/wolnam-dream/cinematic
+node engine-test.mjs
+node build.mjs --standalone=/tmp/wolnam-cinematic.html
+```
+
+[시네마틱 데모 안내](games/wolnam-dream/cinematic/README.md) · [제1화 설계 및 출처](games/wolnam-dream/cinematic/episode-notes.md)
+
+## 월남의 꿈 v1.2 — 기억을 이어 가는 여정 (보존판)
 - 첫 임무(서재필 만나기)와 자유 탐험, 종로 종이 수집 후 실제 맵의 네 행동 장소 선택, 20개 선택, 실수로 어두워지는 꿈속 기록과 현장에서 다시 대화하는 회복, 빛나는 출구로 걸어 다음 시대에 이동.
 - 측면 24컷·정면 12컷·뒷면 12컷의 발 접지점 고정 보행, 프레임별 UV·원근 정합, 조사·줍기·운반 자세, 다섯 장별 생활 동선·시선 전환·인사, 길게 누르는 모바일 방향 조작.
 - 원근 깊이 기반 자유 이동, 장면별로 캐릭터 원근과 높이 보정, 발 위치에 따른 그리기 순서.
