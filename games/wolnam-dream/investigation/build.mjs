@@ -1,0 +1,43 @@
+import {readFileSync,writeFileSync,statSync} from 'node:fs'
+import {dirname,join} from 'node:path'
+import {fileURLToPath} from 'node:url'
+const root=dirname(fileURLToPath(import.meta.url))
+const read=name=>readFileSync(join(root,name),'utf8')
+const cases=JSON.parse(read('cases.ko.json'))
+const original=JSON.parse(read('../content/chapters.ko.json'))
+const {chapters,sources,epilogue,endings,readingGuide}=original
+const src=new Set(sources.map(s=>s.id))
+if(cases.length!==chapters.length)throw Error('Missing chapter data')
+cases.forEach((c,i)=>{
+  if(c.id!==chapters[i].id || c.evidence.length!==3 || new Set(c.evidence.map(e=>e.id)).size!==3)throw Error('Invalid case: '+c.id)
+  for(const e of c.evidence){
+    if(!e.title||!e.line||!e.text||e.sources.some(id=>!src.has(id))||
+        !['person','object'].includes(e.kind)||e.frame<0||e.frame>=(e.kind==='person'?8:6))throw Error('Invalid evidence: '+e.id)
+  }
+  const p=c.puzzle
+  if(p.type==='slots'){
+    const cardIds=new Set(p.cards.map(x=>x.id))
+    if(cardIds.size!==p.cards.length||new Set(p.slots.map(x=>x.correct)).size!==p.slots.length||p.slots.some(x=>!cardIds.has(x.correct)))throw Error('Invalid puzzle '+c.id)
+  }else if(p.type==='schedule'){
+    const ids=p.rows.flatMap(x=>x.cells.map(y=>y.id))
+    if(new Set(ids).size!==ids.length||!ids.includes(p.correct))throw Error('Invalid schedule '+c.id)
+  }else throw Error('Unknown puzzle type')
+})
+const encode=o=>JSON.stringify(o).replace(/</g,'\\u003c')
+const data='// Generated from the shared history data and cases.ko.json by build.mjs\nwindow.WOLNAM_ARCHIVE = '+encode({cases,chapters,sources,epilogue,endings,readingGuide})+'\n'
+writeFileSync(join(root,'data.js'),data)
+const target=process.argv.find(a=>a.startsWith('--standalone='))?.slice(13)
+if(target){
+  const assets={}
+  const names=['bg-01.webp','bg-02.webp','bg-03.webp','bg-04.webp','bg-05.webp','lee-portrait.webp','player-portrait.webp','player-atlas.webp','npc-atlas.webp','ui-atlas.webp','score.mp3']
+  for(const name of names){
+    const mime=name.endsWith('.webp')?'image/webp':'audio/mpeg'
+    assets[name]='data:'+mime+';base64,'+readFileSync(join(root,'../web/assets',name)).toString('base64')
+  }
+  let html=read('index.html').replace('<link rel="stylesheet" href="style.css">',()=>'<style>\n'+read('style.css')+'\n</style>')
+  html=html.replace(/<script src="(\w+\.js)"><\/script>/g,(_,name)=>'<script>\n'+(name==='data.js'?data+'window.WOLNAM_ASSETS = '+encode(assets)+'\n':read(name)).replace(/<\/script/gi,'<\\/script')+'\n</script>')
+  if(/<script src=|<link rel="stylesheet"/.test(html))throw Error('Non-standalone references')
+  writeFileSync(target,html)
+  console.log('Wrote '+target+' ('+statSync(target).size+' bytes; '+names.length+' embedded assets)')
+}
+console.log('Validated '+cases.length+' cases, '+cases.reduce((n,c)=>n+c.evidence.length,0)+' clues')
