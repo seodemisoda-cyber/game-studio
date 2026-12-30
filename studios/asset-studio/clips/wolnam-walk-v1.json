@@ -1,0 +1,90 @@
+{
+  "schema_version": 1,
+  "id": "wolnam-walk-v1",
+  "package": "wolnam-investigation",
+  "asset": "hero-walk",
+  "fps": 12,
+  "loop": true,
+  "frames": [
+    {
+      "x": 0,
+      "y": 0,
+      "w": 418,
+      "h": 470,
+      "pivot_x": 209,
+      "pivot_y": 470,
+      "ticks": 1,
+      "label": "walk-contact-a"
+    },
+    {
+      "x": 418,
+      "y": 0,
+      "w": 418,
+      "h": 470,
+      "pivot_x": 209,
+      "pivot_y": 470,
+      "ticks": 1,
+      "label": "walk-transfer-a"
+    },
+    {
+      "x": 836,
+      "y": 0,
+      "w": 418,
+      "h": 470,
+      "pivot_x": 209,
+      "pivot_y": 470,
+      "ticks": 1,
+      "label": "walk-pass-a"
+    },
+    {
+      "x": 1254,
+      "y": 0,
+      "w": 418,
+      "h": 470,
+      "pivot_x": 209,
+      "pivot_y": 470,
+      "ticks": 1,
+      "label": "walk-lift-a"
+    },
+    {
+      "x": 0,
+      "y": 470,
+      "w": 418,
+      "h": 471,
+      "pivot_x": 209,
+      "pivot_y": 471,
+      "ticks": 1,
+      "label": "walk-contact-b"
+    },
+    {
+      "x": 418,
+      "y": 470,
+      "w": 418,
+      "h": 471,
+      "pivot_x": 209,
+      "pivot_y": 471,
+      "ticks": 1,
+      "label": "walk-transfer-b"
+    },
+    {
+      "x": 836,
+      "y": 470,
+      "w": 418,
+      "h": 471,
+      "pivot_x": 209,
+      "pivot_y": 471,
+      "ticks": 1,
+      "label": "walk-pass-b"
+    },
+    {
+      "x": 1254,
+      "y": 470,
+      "w": 418,
+      "h": 471,
+      "pivot_x": 209,
+      "pivot_y": 471,
+      "ticks": 1,
+      "label": "walk-lift-b"
+    }
+  ]
+}

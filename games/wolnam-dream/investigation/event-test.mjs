@@ -15,15 +15,17 @@ assert.deepEqual(events.map(e=>e.id),cases.map(c=>c.id))
 assert.deepEqual(events.map(e=>e.effect),['wind','blackout','rain','ink','threads'])
 for(const e of events){
   assert.ok(e.label.includes('창작')&&e.notice&&e.title&&e.status&&e.text)
-  assert.equal(e.choices.length,3)
+  assert.equal(e.choices.length,4)
+  assert.equal(e.choices.filter(o=>o.risk===true).length,1)
   assert.equal(new Set(e.choices.map(o=>o.id)).size,e.choices.length)
   assert.equal(e.choices.filter(o=>o.safe).length,1)
-  assert.ok(e.choices.some(o=>o.light<0&&o.trust===2))
+  assert.ok(e.choices.some(o=>o.light>0&&o.trust===2))
   assert.ok(e.choices.some(o=>o.light>0&&o.trust===0))
   for(const o of e.choices){
     assert.ok(o.id&&o.label&&o.text&&o.result&&o.reply)
     assert.ok(typeof o.safe==='boolean'&&Number.isFinite(o.light)&&Number.isInteger(o.trust))
-    if(o.safe)assert.ok(o.light>=0&&o.trust>=0)
+    if(o.risk)assert.ok(o.light<0&&o.trust<0&&!o.safe)
+    else assert.ok(o.light>0&&o.trust>=0)
   }
 }
 

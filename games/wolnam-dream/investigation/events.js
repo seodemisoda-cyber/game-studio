@@ -73,9 +73,9 @@
       const c=entry(s,i)
       if(c?.phase!=='resolved'||c.id!==e.id)return
       const choice=e.choices.find(o=>o.id===c.choice)
-      if(choice){light+=choice.light;trust+=choice.trust;done++}
+      if(choice){light+=Math.round(choice.light*100);trust+=choice.trust;done++}
     })
-    return {light:Math.round(light*100)/100,trust,done}
+    return {light:light/100,trust,done}
   }
   globalThis.WolnamEvents={create,validate,step,force,defer,resume,choose,summary}
 })()

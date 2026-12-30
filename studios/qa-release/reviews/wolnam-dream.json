@@ -11,7 +11,8 @@
         "games/wolnam-dream/investigation/test.mjs",
         "games/wolnam-dream/investigation/field-test.mjs",
         "games/wolnam-dream/investigation/browser-smoke.cjs",
-        "games/wolnam-dream/investigation/actor-test.mjs"
+        "games/wolnam-dream/investigation/actor-test.mjs",
+        "games/wolnam-dream/investigation/continuity-test.mjs"
       ]
     },
     {
@@ -40,7 +41,8 @@
       "status": "pending",
       "criterion": "각 장의 사료와 창작 대사를 구분하고 역사·교육 검토자가 장별 기록을 남긴다.",
       "evidence": [
-        "research/history/lee-sang-jae.ko.md"
+        "research/history/lee-sang-jae.ko.md",
+        "games/wolnam-dream/investigation/continuity-test.mjs"
       ]
     },
     {
@@ -59,7 +61,9 @@
       "criterion": "실제 표시 크기에서 실루엣, 시대 표현, 발 접지, UI 대비와 잘림을 확인한다.",
       "evidence": [
         "games/wolnam-dream/assets/art/ART_DIRECTION.md",
-        "games/wolnam-dream/investigation/actor-test.mjs"
+        "games/wolnam-dream/investigation/actor-test.mjs",
+        "games/wolnam-dream/investigation/layout-preview.cjs",
+        "studios/asset-studio/clips/wolnam-walk-v1.json"
       ]
     },
     {
@@ -75,7 +79,8 @@
       "status": "pending",
       "criterion": "오프라인 패키지와 저장소 진입점을 새 브라우저 프로필에서 실행하고 버전·재현 명령·빌드 식별값을 남긴다.",
       "evidence": [
-        "games/wolnam-dream/investigation/build.mjs"
+        "games/wolnam-dream/investigation/build.mjs",
+        "games/wolnam-dream/investigation/continuity-test.mjs"
       ]
     }
   ]

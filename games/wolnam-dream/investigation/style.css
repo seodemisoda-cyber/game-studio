@@ -393,3 +393,48 @@ button.field-item::before{content:"";position:absolute;inset:-10px;z-index:2;bor
 .walk-button{touch-action:none;user-select:none;-webkit-user-select:none}
 @media(prefers-reduced-motion:reduce){.chapter-arrival,.resident .greeting-bubble,.ambient .live-sprite{transition:none}}
 .dialogue-portrait .motion-portrait{background-image:var(--npc-motion);background-size:400% 300%;height:140%;width:105%;left:-2.5%;top:0}
+
+/* v1.0: place-based consequences and crossings, no additional texture downloads. */
+.repair-marker{position:absolute;left:50%;top:0;transform:translate(-50%,-90%);width:clamp(20px,2.6vw,30px);height:clamp(20px,2.6vw,30px);border-radius:50%;display:none;place-items:center;pointer-events:none;background:#673b32;border:1px solid #efce96;color:#ffdea1;box-shadow:0 0 14px #f2b176aa;z-index:3}
+.repair-marker svg{width:65%;height:65%}
+.resident.repair-needed .repair-marker{display:grid;animation:repair-call 1.6s ease-in-out infinite alternate}
+.resident.repair-needed.near .repair-marker,.resident.repair-needed.greeting .repair-marker{opacity:0}
+@keyframes repair-call{to{translate:0 -4px;box-shadow:0 0 20px #f2b176}}
+.resident.calling .greeting-bubble{border-color:#ffc57f;background:#3b3027e8;box-shadow:0 0 10px #dcb26c66}
+.resident.calling .npc{filter:brightness(1.04) saturate(.9)}
+.memory-fractured .scene-grain{background:radial-gradient(ellipse at 50% 54%,transparent 29%,#200f2577 100%);opacity:.96}
+.repair-restored::before{content:'';position:absolute;inset:0;z-index:1021;pointer-events:none;background:radial-gradient(ellipse at 55% 65%,#ffe8b06e,transparent 72%);animation:repair-light 1.2s ease-out both}
+@keyframes repair-light{0%{opacity:0}30%{opacity:1}100%{opacity:0}}
+.memory-exit{position:absolute;display:grid;justify-items:center;gap:3px;left:var(--x);bottom:var(--bottom);transform:translateX(-50%);width:clamp(54px,10%,106px);min-height:12%;z-index:var(--layer,850);isolation:isolate;overflow:visible;pointer-events:auto}
+.memory-exit:active{transform:translateX(-50%)!important}
+.exit-light{position:absolute;z-index:-1;inset:-30% -16% 0;border-radius:50%;background:radial-gradient(ellipse at center,#ffd9979e 4%,#e7bb6f40 40%,transparent 73%);filter:blur(3px);animation:exit-glow 2s ease-in-out infinite alternate;pointer-events:none}
+.exit-icon{display:grid;place-items:center;width:clamp(26px,4.5vw,50px);aspect-ratio:1;border-radius:50%;border:1px solid #f8dc9cbf;background:#5b4832b5;color:#fff1c4;box-shadow:0 0 18px #f7d18a77}
+.exit-icon svg{width:60%;height:60%}
+.memory-exit>span:last-child{padding:3px 5px;background:#18252be6;border:1px solid #d6b57683;color:#ffe4ae;border-radius:5px;font-size:clamp(8px,1vw,12px);font-weight:700;white-space:nowrap}
+.memory-exit.near .exit-icon,.memory-exit:focus-visible .exit-icon,.memory-exit:hover .exit-icon{background:#daa967;color:#302217;box-shadow:0 0 25px #ffd69c}
+@keyframes exit-glow{to{opacity:.55;transform:scale(.88,1.12)}}
+.memory-crossing{position:absolute;inset:0;z-index:1100;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:6px;padding:20px;background:radial-gradient(ellipse at 50% 55%,#4a3b26f5,#0d1822 63%);text-align:center;color:#f6e6c9;animation:crossing-enter .5s ease-out both;pointer-events:auto}
+.memory-crossing small{font-size:clamp(10px,1.3vw,15px);color:#e4ba74}
+.memory-crossing h2{font:700 clamp(20px,3.8vw,50px)/1.35 var(--serif);color:#ffedc3;letter-spacing:-.045em}
+.memory-crossing p{font-size:clamp(11px,1.6vw,18px);font-weight:500;color:#d9c6a6;margin:0}
+.crossing-light{width:clamp(25px,6vw,62px);aspect-ratio:1;display:grid;place-items:center;filter:drop-shadow(0 0 16px #ffcd7dab);color:#ffdd9b}
+.crossing-light svg{width:90%;height:90%}
+.crossing-skip{min-height:32px;margin-top:8px;padding:4px 12px;color:#e1c79f;border:1px solid #bba17670;border-radius:5px;font-size:12px}
+@keyframes crossing-enter{from{opacity:0}to{opacity:1}}
+.consequence-choices{grid-template-columns:repeat(2,minmax(0,1fr))}
+.choice-dialog .dialogue-choice{min-height:46px}
+@media(max-width:770px){.consequence-choices{grid-template-columns:1fr;gap:5px}.choice-dialog .dialogue-choice{font-size:12px;min-height:37px;padding:7px 9px}.choice-dialog .story-intro p{font-size:15px}.memory-crossing{gap:3px;padding:10px}.crossing-skip{margin-top:4px}.memory-exit>span:last-child{font-size:8px}}
+@media(prefers-reduced-motion:reduce){.memory-crossing,.exit-light,.repair-marker,.repair-restored::before{animation:none!important}.repair-restored::before{display:none}}
+/* Guided first meeting; freedom resumes immediately after the first discovery. */
+.starter-beacon{position:absolute;left:50%;top:0;transform:translate(-50%,-110%);border:1px solid #ffe1a8;background:#523d27e8;border-radius:7px;padding:4px 9px;color:#ffeac0;font-size:clamp(9px,1.2vw,13px);line-height:1.35;white-space:nowrap;box-shadow:0 0 13px #ffce77aa;pointer-events:none;z-index:5;animation:starter-pulse 1.7s ease-in-out infinite alternate}
+.starter-beacon::after{content:'';position:absolute;top:100%;left:calc(50% - 5px);border:5px solid transparent;border-top-color:#eac181}
+.first-target .hotspot-name{opacity:0}
+.first-target.near .starter-beacon,.first-target:hover .starter-beacon,.first-target:focus-visible .starter-beacon{opacity:0}
+.first-target.near .hotspot-name,.first-target:hover .hotspot-name,.first-target:focus-visible .hotspot-name{opacity:1}
+@keyframes starter-pulse{to{translate:0 -3px;box-shadow:0 0 22px #ffd89baa}}
+.memory-ribbon{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;width:100%;max-width:530px;margin:6px 0 4px}
+.memory-card{position:relative;isolation:isolate;overflow:hidden;min-height:clamp(44px,7vw,75px);border:1px solid #d2b27278;border-radius:6px;flex-direction:column;gap:3px;padding:5px;background:linear-gradient(0deg,#12202cdb,#16273540),var(--memory-art) center/cover;color:#f8dcac;font-size:12px}
+.memory-card.dim{filter:saturate(.3) brightness(.68);border-color:#927b70}
+.memory-card:hover,.memory-card:focus-visible{filter:none;border-color:#f3d8a6}
+.memory-card svg{width:17px;height:17px;filter:drop-shadow(0 0 5px #ffe7ad)}
+@media(max-width:770px){.starter-beacon{font-size:9px;padding:3px 6px}.memory-ribbon{gap:3px}.memory-card{font-size:10px;min-height:43px}.memory-card svg{width:13px;height:13px}}

@@ -85,11 +85,11 @@ if(single){
  const html=fs.readFileSync(single,'utf8')
  assert.ok(!/<script src=|<link rel="stylesheet"/.test(html),'standalone may not rely on external game code or styles')
  const scripts=[...html.matchAll(/<script>([\s\S]*?)<\/script>/g)]
- assert.equal(scripts.length,7)
+ assert.equal(scripts.length,8)
  for(const script of scripts)vm.runInContext(script[1],sandbox)
- assert.equal(Object.keys(sandbox.WOLNAM_ASSETS).length,14)
- console.log('Standalone: all 7 scripts and 14 game assets loaded from single file')
-}else for(const file of ['data.js','logic.js','movement.js','actors.js','events.js','field.js','game.js'])vm.runInContext(fs.readFileSync(file,'utf8'),sandbox)
+ assert.equal(Object.keys(sandbox.WOLNAM_ASSETS).length,15)
+ console.log('Standalone: all 8 scripts and 15 game assets loaded from single file')
+}else for(const file of ['data.js','logic.js','movement.js','actors.js','events.js','field.js','continuity.js','game.js'])vm.runInContext(fs.readFileSync(file,'utf8'),sandbox)
 const click=(action,fields={})=>doc.events.click({target:{closest:()=>({dataset:{action,...fields},disabled:false})}})
 const advanceFrames=(num=1)=>{for(let i=0;i<num;i++){const f=raf;time+=1000/60;f(time)}}
 const until=pred=>{for(let i=0;i<1200&&!pred();i++)advanceFrames();assert.ok(pred(),'interaction timed out')}
@@ -99,10 +99,10 @@ function getSave(){return JSON.parse(storage['wolnam-archive.v1'])}
 const story=JSON.parse(fs.readFileSync('story.ko.json','utf8'))
 // Every scene has a safe, normalized corridor; size drops to ~60% with depth.
 for(const s of story){
- const m=W.create(50,s.depth),front=W.project(m,11,44)
+ const m=W.create(50,s.depth,s.perspective),front=W.project(m,11,44)
  m.depth=s.depth
  const back=W.project(m,11,44)
- assert.ok(back.size/front.size<.61&&back.size/front.size>.59)
+ assert.ok(Math.abs(back.size/front.size-1/(1+s.perspective))<1e-6)
  assert.ok(back.layer<front.layer)
  assert.equal(back.bottom,11+s.depth)
  assert.equal(W.isNear(m,{x:50,depth:0}),false)
@@ -116,7 +116,7 @@ function finishConversation(){
  while(conversationVisible()&&n++<8)click('dialogue-next')
  assert.ok(n>0&&n<8,'conversation should progress')
 }
-function runField(i,{defer=false,skip=false}={}){
+function runField(i,{defer=false,skip=false,risk=false}={}){
  assert.equal(getSave().events.chapters[i].phase,'pending')
  if(defer||skip){
    assert.ok(fieldIntro());click('close')
@@ -166,21 +166,21 @@ function runField(i,{defer=false,skip=false}={}){
  }
  until(()=>els.overlay.open)
  assert.ok(els['dialog-inner'].innerHTML.includes('3/3'))
- click('event-choice',{id:eventData[i].choices[i%3].id})
+ click('event-choice',{id:eventData[i].choices[risk?3:i%3].id})
  assert.equal(getSave().events.chapters[i].phase,'resolved')
  assert.ok(els['dialog-inner'].innerHTML.includes(story[i].person))
- click('dialogue-next');assert.ok(els['dialog-inner'].innerHTML.includes('이상재'));assert.ok(els['dialog-inner'].innerHTML.includes(story[i].bridge));click('dialogue-next')
+ click('dialogue-next');assert.ok(els['dialog-inner'].innerHTML.includes('이상재'));assert.ok(els['dialog-inner'].innerHTML.includes(risk?'아직 늦지 않았단다':story[i].bridge));click('dialogue-next')
  assert.equal(els.overlay.open,false)
 }
-function collectAll(i,skip=false){
+function collectAll(i,skip=false,risk=false){
  for(const j of [2,0,1]){
   let seen=false
   for(let retry=0;retry<3&&!seen;retry++){
    click('inspect',{index:String(j)});until(()=>els.overlay.open)
-   if(fieldIntro()){runField(i,{defer:i===0,skip});continue}
+   if(fieldIntro()){runField(i,{defer:i===0,skip,risk});continue}
    assert.ok(conversationVisible(),'expected conversation')
    finishConversation();seen=true
-   if(fieldIntro())runField(i,{defer:i===0,skip})
+   if(fieldIntro())runField(i,{defer:i===0,skip,risk})
   }
   assert.ok(seen)
  }
@@ -189,15 +189,30 @@ function collectAll(i,skip=false){
 }
 assert.ok(els.app.innerHTML.includes('여정 시작'))
 click('start');advanceFrames()
+assert.ok(els.app.innerHTML.includes('서재필 선생에게 다가가 이야기하기'));assert.ok(els.app.innerHTML.includes('starter-beacon'))
+function cross(i,quick=false){
+ const prev=getSave().index
+ assert.equal(prev,i)
+ assert.ok(els.app.innerHTML.includes('memory-exit'))
+ click('advance')
+ until(()=>els.app.innerHTML.includes('memory-crossing'))
+ const xAtExit=parseFloat(els['player-actor'].style['--x'])
+ assert.ok(xAtExit>=82)
+ assert.equal(getSave().index,prev,'save stays at current chapter until crossing')
+ key('keydown','ArrowLeft');advanceFrames(12);key('keyup','ArrowLeft')
+ assert.equal(parseFloat(els['player-actor'].style['--x']),xAtExit)
+ if(quick)click('travel-skip')
+ until(()=>getSave().index!==prev||getSave().finished)
+}
 const x=()=>parseFloat(els['player-actor'].style['--x'])
 const z=()=>parseFloat(els['player-actor'].style['--bottom'])-raw[0].floor
 const size=()=>parseFloat(els['player-actor'].style['--size'])
 const layer=()=>Number(els['player-actor'].style['--layer'])
 assert.equal(x(),raw[0].hero)
-key('keydown','ArrowRight');advanceFrames(45);key('keyup','ArrowRight');assert.ok(x()>raw[0].hero+10)
+key('keydown','ArrowRight');advanceFrames(8);const walkPose=els['player-sprite'].style.backgroundPosition;assert.equal(els['player-sprite'].style['--pose-image'],'var(--hero-walk)');advanceFrames(15);assert.notEqual(els['player-sprite'].style.backgroundPosition,walkPose);advanceFrames(22);key('keyup','ArrowRight');assert.ok(x()>raw[0].hero+10)
 key('keydown','ArrowLeft');advanceFrames(15);key('keyup','ArrowLeft')
 const front=size(),frontLayer=layer()
-key('keydown','ArrowUp');advanceFrames(120);key('keyup','ArrowUp');assert.ok(z()>9.9);assert.ok(size()<front*.61);assert.ok(layer()<frontLayer);assert.equal(els['player-sprite'].style['--pose-image'],'var(--hero-depth)')
+key('keydown','ArrowUp');advanceFrames(120);key('keyup','ArrowUp');assert.ok(z()>9.9);assert.ok(size()<front*.52);assert.ok(layer()<frontLayer);assert.equal(els['player-sprite'].style['--pose-image'],'var(--hero-depth)')
 key('keydown','ArrowDown');advanceFrames(120);key('keyup','ArrowDown');assert.ok(z()<.1);assert.ok(Math.abs(size()-front)<.01);assert.equal(els['player-sprite'].style['--pose-image'],'var(--hero-depth)')
 const beforeHold=x();const btn={dataset:{action:'walk-right'},disabled:false};doc.events.pointerdown({target:{closest:()=>btn},button:0,pointerId:1,timeStamp:time});advanceFrames(30);doc.events.pointerup({pointerId:1,timeStamp:time,type:'pointerup'});const afterHold=x();assert.ok(afterHold>beforeHold+5);advanceFrames(15);assert.equal(x(),afterHold);doc.events.click({target:{closest:()=>btn},timeStamp:time});advanceFrames(20);assert.equal(x(),afterHold)
 click('inspect',{index:'0'});until(()=>els.overlay.open)
@@ -212,10 +227,11 @@ click('journal');assert.ok(els['dialog-inner'].innerHTML.includes('시장에 온
 for(let i=0;i<raw.length;i++){
  assert.ok(els.app.innerHTML.includes(raw[i].mission))
  collectAll(i)
+ assert.ok(!els.app.innerHTML.includes('starter-beacon'))
  assert.equal(getSave().events.chapters[i].phase,'resolved')
  click('advance-story');finishConversation()
  assert.ok(els['dialog-inner'].innerHTML.includes('등불이 다시 켜졌다'))
- click('advance')
+ cross(i,i%2===1)
 }
 assert.equal(getSave().finished,true);assert.ok(els.app.innerHTML.includes('기억의 등불을 잇다'));assert.equal(E.summary(eventData,getSave().events).done,5)
 click('journal');assert.ok(els['dialog-inner'].innerHTML.includes('역사 기록 수첩'));click('close')
@@ -226,11 +242,44 @@ for(let i=0;i<raw.length;i++){
  click('story-skip')
  finishConversation()
  assert.equal(getSave().results[i].restored,false)
- click('advance')
+ cross(i,i%2===1)
 }
 assert.ok(els.app.innerHTML.includes('아직 어두운 기록실'));assert.equal(getSave().finished,true)
 click('home');click('continue');assert.ok(els.app.innerHTML.includes('아직 어두운 기록실'))
+// Choices now genuinely matter: risk can be left unresolved or repaired in the world.
+click('new');click('reset')
+for(let i=0;i<raw.length;i++){
+ collectAll(i,false,true)
+ assert.ok(els.app.innerHTML.includes('repair-needed'))
+ assert.ok(els.app.innerHTML.includes('memory-fractured'))
+ const lightBefore=Number(els.app.innerHTML.match(/aria-valuenow="(\d+)"/)?.[1])
+ click('advance-story')
+ assert.ok(els['dialog-inner'].innerHTML.includes('다시 이야기하기'))
+ if(i<3){
+   click('repair-return');until(()=>conversationVisible())
+   assert.ok(els['dialog-inner'].innerHTML.includes(story[i].continuity.repair[0]))
+   // Closing mid-conversation never grants the repair.
+   click('close');assert.equal(getSave().continuity.repaired[i],false)
+   click('repair-return');until(()=>conversationVisible());finishConversation()
+   assert.equal(getSave().continuity.repaired[i],true)
+   assert.ok(!els.app.innerHTML.includes('memory-fractured'))
+   assert.ok(Number(els.app.innerHTML.match(/aria-valuenow="(\d+)"/)?.[1])>lightBefore)
+   click('advance-story');finishConversation()
+   assert.equal(getSave().results[i].restored,true)
+ }else{
+   click('story-skip');finishConversation()
+   assert.equal(getSave().continuity.repaired[i],false)
+   assert.equal(getSave().results[i].restored,false)
+   assert.ok(els['dialog-inner'].innerHTML.includes(story[i].continuity.down))
+ }
+ cross(i,i%2===0)
+}
+assert.equal(getSave().finished,true);assert.ok(els.app.innerHTML.includes('기억의 등불을 잇다'))
+assert.equal(getSave().continuity.repaired.filter(Boolean).length,3)
+click('journal');click('journal-tab',{index:'0'});assert.ok(els['dialog-inner'].innerHTML.includes(story[0].continuity.restored));click('close')
+console.log('Branch controller passed: risky choices darken the scene, incomplete records, 3 in-world repairs, abandon mid-dialogue without reward, route to exit and crossing')
 console.log('Controller passed: 5 cast conversations, five distinct missions, 15 objectives (incl. pickup/delivery, ordered lamps, scan interruption, relay, dynamic chase), pause/resume with partial progress, perspective projection and sorting, keyboard/click, two endings, journal, save/resume')
 
 await import('./actor-test.mjs')
+await import('./continuity-test.mjs')
 await import('./field-test.mjs') // Existing CI runs this entry point.
