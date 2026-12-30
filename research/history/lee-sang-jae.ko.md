@@ -55,3 +55,12 @@
 [nikh-press-study]: https://contents.history.go.kr/mobile/nh/view.do?levelId=nh_051_0030_0030_0050_0020
 [nikh-coalition]: https://contents.history.go.kr/front/hm/view.do?levelId=hm_124_0060
 [nikh-founding]: https://contents.history.go.kr/mobile/kc/view.do?code=kc_age_40&levelId=kc_o401900
+
+## v0.7 역사 인물과 창작 대화
+- 1898 장면의 서재필: 1896년 독립협회에서 고문으로 참여하고 이상재가 위원으로 활동했다. [독립협회 항목](https://encykorea.aks.ac.kr/Article/E0015993). 서로 함께 활동한 관계를 바탕으로 꿈속 대화를 창작했다.
+- 1908 장면의 김규식: 1904~1905년 청년회 이사였고, 학관장 및 학생부 관련 활동을 했다. [황성기독교청년회](https://encykorea.aks.ac.kr/Article/E0065210), [국사관논총](https://db.history.go.kr/diachronic/level.do?levelId=kn_018_0050_0020). 특정 수업일 또는 장소에 있었음을 단정하지 않는다.
+- 1923 장면의 이정도: 안성의 기부 사례(H10). 실제 생김새를 확인할 초상 자료는 아직 확보하지 못했으며 복식과 외형은 상상으로 구성했다.
+- 1925 장면의 신일용: 9월 사설 작성자(H13). 장면과 대사는 창작이다.
+- 1927 장면의 홍명희: 신간회 결성과 운영에 핵심적 역할을 했다. 창립대회에서 부회장으로 선출되었으나 고사하고 조직부 총무간사로 활동했다. [우리역사넷 홍명희](https://contents.history.go.kr/mobile/kc/view.do?code=kc_age_40&levelId=kc_n405400).
+- 모든 캐릭터 원화는 사진의 정확한 복제품이 아닌 양식화된 재해석이다. 각 사람의 초상·복식과 어린 학습자용 문장의 전문 감수는 정식 출시 이전에 수행해야 한다.
+- 다섯 돌발 미션(종이 회수, 등잔 점화, 기부 기록, 신문 조각, 약속의 매듭)은 실제 사건이 아닌 역사적 주제를 체험하는 꿈의 상징이다. 실제 역사 결과를 바꾸지 않는다.

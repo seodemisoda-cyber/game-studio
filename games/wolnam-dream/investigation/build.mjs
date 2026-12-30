@@ -5,6 +5,8 @@ const root=dirname(fileURLToPath(import.meta.url))
 const read=name=>readFileSync(join(root,name),'utf8')
 const cases=JSON.parse(read('cases.ko.json'))
 const events=JSON.parse(read('events.ko.json'))
+const story=JSON.parse(read('story.ko.json'))
+if(story.length!==cases.length||story.some((s,i)=>s.id!==cases[i].id||s.dialogues.length!==3||s.field.positions.length!==3||s.depth<8))throw Error('Invalid story data')
 const original=JSON.parse(read('../content/chapters.ko.json'))
 const {chapters,sources,epilogue,endings,readingGuide}=original
 if(events.length!==cases.length||events.some((e,i)=>e.id!==cases[i].id||!e.choices?.length))throw Error('Invalid event data')
@@ -27,15 +29,15 @@ cases.forEach((c,i)=>{
   }else throw Error('Unknown puzzle type')
 })
 const encode=o=>JSON.stringify(o).replace(/</g,'\\u003c')
-const data='// Generated from the shared history data and cases.ko.json by build.mjs\nwindow.WOLNAM_ARCHIVE = '+encode({cases,chapters,sources,epilogue,endings,readingGuide,events})+'\n'
+const data='// Generated from the shared history data and cases.ko.json by build.mjs\nwindow.WOLNAM_ARCHIVE = '+encode({cases,chapters,sources,epilogue,endings,readingGuide,events,story})+'\n'
 writeFileSync(join(root,'data.js'),data)
 const target=process.argv.find(a=>a.startsWith('--standalone='))?.slice(13)
 if(target){
   const assets={}
-  const names=['bg-01.webp','bg-02.webp','bg-03.webp','bg-04.webp','bg-05.webp','lee-portrait.webp','player-portrait.webp','player-atlas.webp','npc-natural.webp','ui-atlas.webp','score.mp3']
+  const names=['bg-01.webp','bg-02.webp','bg-03.webp','bg-04.webp','bg-05.webp','lee-portrait.webp','player-portrait.webp','player-atlas.webp','npc-natural.webp','historical-cast.webp','ui-atlas.webp','score.mp3']
   for(const name of names){
     const mime=name.endsWith('.webp')?'image/webp':'audio/mpeg'
-    assets[name]='data:'+mime+';base64,'+readFileSync(join(root,name==='npc-natural.webp'?'assets':'../web/assets',name)).toString('base64')
+    assets[name]='data:'+mime+';base64,'+readFileSync(join(root,['npc-natural.webp','historical-cast.webp'].includes(name)?'assets':'../web/assets',name)).toString('base64')
   }
   let html=read('index.html').replace('<link rel="stylesheet" href="style.css">',()=>'<style>\n'+read('style.css')+'\n</style>')
   html=html.replace(/<script src="(\w+\.js)"><\/script>/g,(_,name)=>'<script>\n'+(name==='data.js'?data+'window.WOLNAM_ASSETS = '+encode(assets)+'\n':read(name)).replace(/<\/script/gi,'<\\/script')+'\n</script>')

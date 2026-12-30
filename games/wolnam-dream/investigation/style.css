@@ -250,3 +250,53 @@ dialog .secondary:hover,dialog .quiet:hover,dialog .tab:hover{background:#fff2d7
 .event-pin span{display:none;white-space:nowrap;font-size:10px;font-weight:600;line-height:1.25}
 .event-pin:hover span,.event-pin:focus-visible span,.event-pin.near span{display:block}
 .event-pin:not(:disabled):active{transform:translate(-50%,1px)}
+
+/* v0.7 2.5D: painter's order determined by projected foot placement. */
+.ambient,.hotspot,.ambient.hero,.ambient.resident,.resident:hover,.resident:focus-visible,.resident.near{z-index:var(--layer,810)}
+.scene-bg{z-index:0}.world-fx{z-index:1001}.scene-tone{z-index:1002}.scene-grain{z-index:1003}.encounter-effects{z-index:1010}.event-notice{z-index:1011}.scene-caption{z-index:1012}.event-pin{z-index:1008}
+.ambient.hero{will-change:left,bottom,width,height;transition:none}
+.cast{background-size:400% 200%;background-image:var(--cast)}
+.hotspot.person .cast{filter:brightness(calc(1 - var(--dark)*.60)) saturate(calc(.94 - var(--dark)*.18))}
+.field-item{position:absolute;z-index:var(--layer);left:var(--x);bottom:var(--bottom);height:var(--size);width:calc(var(--size)*.72);transform:translateX(-50%);padding:0;border:0;background:none;cursor:pointer;overflow:visible;isolation:isolate}
+.field-item .sprite{position:absolute;inset:0;filter:brightness(1.22) drop-shadow(0 0 9px #ffdc8c);animation:item-bob 1.6s ease-in-out infinite alternate}
+.field-glow{position:absolute;left:0;right:0;bottom:0;height:23%;border:1px solid #ffdc8c;border-radius:50%;box-shadow:0 0 18px #f9cd7a88,inset 0 0 14px #f9cd7a88;animation:field-pulse 1.2s ease-in-out infinite alternate;pointer-events:none}
+.field-dot{position:absolute;left:43%;top:-18%;width:9px;height:9px;border-radius:50%;background:#fff7c8;box-shadow:0 0 12px 4px #e9bc5c;pointer-events:none}
+.field-item.near .field-glow,.field-item:hover .field-glow{border-color:#fff6c7;box-shadow:0 0 25px #ffdb82cc,inset 0 0 14px #fbdf75}
+.field-item:focus-visible{outline:2px solid #fff6c7;outline-offset:5px}
+@keyframes item-bob{to{transform:translateY(-8%)}}
+@keyframes field-pulse{from{opacity:.65;transform:scale(.8)}to{opacity:1;transform:scale(1.12)}}
+.field-pickup::after{content:'';position:absolute;inset:0;z-index:1020;pointer-events:none;background:radial-gradient(ellipse,#ffe5a42e,transparent 76%);animation:pickup-light .45s ease-out both}
+@keyframes pickup-light{from{opacity:1}to{opacity:0}}
+.rush-meter{display:inline-block;width:65px;height:4px;overflow:hidden;border-radius:4px;background:#735844;flex-shrink:0}
+.rush-meter i{display:block;width:calc(100% * var(--rush,1));height:100%;background:#ffd390;box-shadow:0 0 7px #ffc873;transition:width .1s linear}
+.event-notice b{white-space:nowrap;color:#fff8dd}
+dialog.story-dialog{inset:auto 0 max(6vh,env(safe-area-inset-bottom)) 0;width:min(770px,calc(100vw - 22px));max-height:min(55dvh,360px);margin:0 auto;background:linear-gradient(115deg,#182830fa,#17242cfa 75%,#263741fa);border:1px solid #e1b777a6;box-shadow:0 10px 40px #0009,inset 0 1px #d4b68a44;color:#fff2d8;overflow:auto;border-radius:9px;color-scheme:dark}
+dialog.story-dialog::backdrop{background:linear-gradient(0deg,#030b12b8,transparent 60%);backdrop-filter:none}
+.story-dialog #dialog-inner{padding:16px 22px 12px}
+.story-dialog .modal-close{color:#d3b78c;border-color:#d3b78c40;background:#23323f;top:9px;right:9px}
+.dialogue-line{display:grid;grid-template-columns:95px minmax(0,1fr);gap:17px;align-items:center;min-height:106px}
+.dialogue-portrait{position:relative;height:125px;width:95px;overflow:hidden;border:1px solid #d1ae7140;border-radius:8px;background:radial-gradient(ellipse,#d3ad6e36,transparent);flex-shrink:0}
+.dialogue-portrait .sprite{position:absolute;inset:3px 0 0 0;width:100%;height:100%;filter:drop-shadow(0 5px 5px #0005)}
+.dialogue-portrait .sprite.hero-sprite,.dialogue-portrait .sprite.cast,.dialogue-portrait .sprite.npc{height:140%;width:140%;left:-20%;top:0}
+.dialogue-copy{padding-right:20px;min-width:0}
+.dialogue-kicker{display:flex;align-items:center;gap:6px;color:#c7a77a;font-size:11px;letter-spacing:.05em}
+.dialogue-kicker svg{width:16px;height:16px}
+.story-dialog h2{margin:4px 0 8px;font-size:clamp(18px,2.1vw,24px);color:#ffdc9c;font-weight:750}
+.story-dialog p{line-height:1.65;font-size:clamp(16px,2vw,22px);color:#fff4e2;word-break:keep-all}
+.story-dialog footer{padding:9px 0 0;border-top:1px solid #c9ac7b27;margin-top:9px;gap:10px;background:none}
+.story-dialog .quiet,.story-dialog .secondary{color:#efdbb9}
+.dialogue-progress{color:#c7a77a;font-size:12px;margin-right:auto;align-self:center}
+.story-intro{padding:3px 28px 0 0}.story-intro .dialogue-kicker{margin-bottom:8px}
+.dialogue-choices{display:grid;gap:7px;padding-top:12px}
+.dialogue-choice{display:flex;align-items:center;justify-content:space-between;text-align:left;line-height:1.4;color:#f9e5c5;background:#d8bc8221;border:1px solid #d9ba8162;border-radius:7px;padding:10px 13px;font-size:14px}
+.dialogue-choice:hover,.dialogue-choice:focus-visible{background:#d8bc8244;border-color:#ffda95}
+.dialogue-choice svg{width:18px;height:18px;flex:none}
+@media(max-width:770px){
+ dialog.story-dialog{bottom:8px;max-height:58dvh}
+ .story-dialog #dialog-inner{padding:12px}
+ .dialogue-line{grid-template-columns:65px 1fr;gap:10px;min-height:85px}
+ .dialogue-portrait{height:92px;width:65px}
+ .story-dialog p{font-size:16px}
+ .rush-meter{width:39px}
+}
+@media(prefers-reduced-motion:reduce){.field-item .sprite,.field-glow,.field-pickup::after{animation:none}}
