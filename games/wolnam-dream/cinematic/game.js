@@ -58,17 +58,17 @@ const paths={
 const icon=name=>'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+(paths[name]||paths.eye)+'</svg>'
 const button=(action,label,cls='utility',extra='')=>'<button type="button" class="'+cls+'" data-action="'+action+'" '+extra+'>'+label+'</button>'
 const storageKey='wolnam-cinema.v2.campaign',legacyKey='wolnam-cinema.v1.episode1',settingsKey='wolnam-cinema.v1.settings',endingsKey='wolnam-cinema.v1.endings'
-const defaults={sound:true,timed:true,cinematics:true,explore3d:false,motion:!(window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches)}
+const defaults={sound:true,timed:true,cinematics:true,motion:!(window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches)}
 let settings={...defaults},state=null,screen='menu',storageOK=true,modal='',focusBefore=null,lastTime=null,lastSave=0,noticeLeft=0,lastShot=null,enteredNode=null,lastTimerBeat=null
 const endingCatalog=ep.endings||Object.keys(ep.nodes).filter(id=>ep.nodes[id].end);
 const discoveredEndings=new Set();
 let gallerySelection=null,rewindSelection=null,restoredEndingChanged=false;
 let reel=null,dialogueMotion=null,lastFocus=null,memorySelection=null;
-let sideMap=null,sideScene=null,travel3DNode=null,travel2DNode=null;
+let sideScene=null;
 function rememberEnding(id){if(!endingCatalog.includes(id))return;discoveredEndings.add(id);try{localStorage.setItem(endingsKey,JSON.stringify(endingCatalog.filter(k=>discoveredEndings.has(k))))}catch{}}
 try{const found=JSON.parse(localStorage.getItem(endingsKey));if(Array.isArray(found))found.forEach(id=>{if(endingCatalog.includes(id))discoveredEndings.add(id)})}catch{}
 
-let travelController=null,travelNode=null,travelReady=false,travelFallback=false,arrivalLinger=0,previewChapter=2,lastStepBeat=null,travelNearby=null,activeObservation=null
+let travelController=null,travelNode=null,travelReady=false,previewChapter=2,lastStepBeat=null,travelNearby=null,activeObservation=null
 try{const saved=JSON.parse(localStorage.getItem(settingsKey));if(saved)for(const k of Object.keys(defaults))if(typeof saved[k]==='boolean')settings[k]=saved[k]
  const savedState=JSON.parse(localStorage.getItem(storageKey));
  const priorGraphs=[window.WC_V09_EPISODE,window.WC_V08_EPISODE,window.WC_V07_EPISODE,window.WC_V06_EPISODE,window.WC_LEGACY_EPISODE].filter(Boolean);
@@ -150,7 +150,7 @@ function menu(){
  app.innerHTML='<section class="game-shell menu-shell"><div class="menu">'+calmArt()+
  '<div class="menu-content"><div class="menu-kicker">이상재 서거 100주기 기념 역사 어드벤처</div><h1 class="title">월남의 꿈</h1><p class="title-en">Log-인, He:story</p><h2 class="episode-name">빛으로 이어진 다섯 시대</h2><p class="menu-blurb">1898년 종로에서 1945년 광복까지.<br>당신이 남긴 목소리가 다음 시대를 밝힙니다.</p><div class="menu-actions">'+
  (resume?button('continue','이어하기 '+icon('arrow'),'menu-btn')+button('new-confirm','처음부터 '+icon('replay'),'menu-btn secondary'):button('new','새 이야기 시작 '+icon('arrow'),'menu-btn')+(state?.finished?button('continue','지난 결말 보기 '+icon('book'),'menu-btn secondary'):''))+
- button('chapters','시대별 이야기 '+icon('book'),'menu-btn secondary')+button('gallery','기억의 서가 <span class="gallery-count">'+discoveredEndings.size+' / '+endingCatalog.length+'</span>','menu-btn secondary')+button('settings','게임 설정 '+icon('gear'),'menu-btn secondary')+'</div>'+(migrated?'<p class="migration-note">이전 저장을 이어갈 때 새로 추가된 선택은 기본값으로 적용되었습니다. 해당 시대를 다시 체험하거나 엔딩에서 선택을 되돌리면 직접 결정할 수 있습니다.</p>':'')+(restoredEndingChanged?'<p class="migration-note">이전 결말은 서가에 보존했습니다. 새 버전에서는 같은 선택이 다른 후일담으로 이어질 수 있습니다.</p>':'')+'</div><div class="menu-foot"><span>다섯 개의 에피소드 · v0.13</span><button type="button" data-action="about">역사와 창작</button></div></div></section>'
+ button('chapters','시대별 이야기 '+icon('book'),'menu-btn secondary')+button('gallery','기억의 서가 <span class="gallery-count">'+discoveredEndings.size+' / '+endingCatalog.length+'</span>','menu-btn secondary')+button('settings','게임 설정 '+icon('gear'),'menu-btn secondary')+'</div>'+(migrated?'<p class="migration-note">이전 저장을 이어갈 때 새로 추가된 선택은 기본값으로 적용되었습니다. 해당 시대를 다시 체험하거나 엔딩에서 선택을 되돌리면 직접 결정할 수 있습니다.</p>':'')+(restoredEndingChanged?'<p class="migration-note">이전 결말은 서가에 보존했습니다. 새 버전에서는 같은 선택이 다른 후일담으로 이어질 수 있습니다.</p>':'')+'</div><div class="menu-foot"><span>다섯 개의 에피소드 · v0.14</span><button type="button" data-action="about">역사와 창작</button></div></div></section>'
  applySettings()
 }
 function rainMarkup(){return '<div class="rain" aria-hidden="true">'+Array.from({length:42},(_,i)=>'<i style="--x:'+((i*31+9)%100)+'%;--h:'+(34+i%5*9)+'px;--t:'+(.65+i%6*.11).toFixed(2)+'s;--d:-'+(i*.13).toFixed(2)+'s"></i>').join('')+'</div><div class="loose-papers" aria-hidden="true">'+Array.from({length:7},(_,i)=>'<i style="--x:'+(16+i*12)+'%;--y:'+(34+(i*23)%43)+'%;--r:'+(i*53)+'deg;--d:-'+(i*.36)+'s"></i>').join('')+'</div>'}
@@ -205,7 +205,10 @@ function choiceNotice(h){
 }
 // Optional discoveries are separate from the historical story choices. Only
 // canonical, authored IDs for visited travel nodes are restored from storage.
-function travelPoints(n){return n?.travel?(window.WolnamTravel?.listInteractions?.(n.travel.route)||[]):[]}
+const walk=window.WolnamSidewalk,walkIDs=new Map(Object.entries(ep.nodes).map(([id,n])=>[n,id]));
+const isWalk=n=>!!(n&&walk.routeFor(walkIDs.get(n)));
+const isWalkConversation=n=>!!(travelReady&&travelNode&&walk.routeFor(travelNode)?.hold?.includes(walkIDs.get(n)));
+function travelPoints(n){return n?walk.listInteractions(walkIDs.get(n)):[]}
 function discoveryIds(nodeId){
  const n=ep.nodes[nodeId],allowed=new Set(travelPoints(n).map(x=>x.id));
  const ids=state?.exploration?.[nodeId];
@@ -218,27 +221,24 @@ function rememberDiscovery(point){
  state.exploration[state.node]=[...ids,point.id];save();return true;
 }
 function updateTravelInteraction(v){
- const points=Array.isArray(v?.interactions)?v.interactions:travelPoints(nodeNow());
- const completed=discoveryIds(state.node);
- setText($('travel-discovered'),'주변 이야기 '+completed.length+' / '+points.length);
- const next=!travelReady&&!travelFallback&&v?.nearby&&!completed.includes(v.nearby.id)?v.nearby:null;
+ const next=!travelReady?v?.nearby:null;
  const prompt=$('travel-interaction');
- if(prompt&&travelNearby?.id!==next?.id){travelNearby=next;prompt.innerHTML=next?button('travel-interact',icon(next.kind==='talk'?'book':'eye')+'<span>'+esc(next.label)+'</span><kbd>E</kbd>','travel-interact','data-point="'+esc(next.id)+'" aria-label="'+esc(next.label)+' · 상호작용"') :'';prompt.hidden=!next}
+ if(prompt){travelNearby=next;prompt.innerHTML=next?button('travel-interact',icon(next.kind==='talk'?'book':'eye')+'<span>'+esc(next.kind==='talk'?next.label+' · 이야기하기':next.label+' · 살펴보기')+'</span><kbd>E</kbd>','travel-interact','data-point="'+esc(next.id)+'" aria-label="'+esc(next.label)+' · 상호작용"'):'';prompt.hidden=!next}
 }
 function openObservation(point){
  if(!point||!rememberDiscovery(point))return;
- activeObservation=point;travelController?.clearInput?.();cue('page');updateTravelInteraction(travelController?.getState?.());showModal('travel-observation');
+ activeObservation=point;travelController?.clearInput?.();travelController?.mark(point.id);cue('page');showModal('travel-observation');
 }
 function interactTravel(id){
- if(!state||!nodeNow()?.travel||travelReady||travelFallback||dialog.open)return;
- const point=travelController?.interact?.(id);if(point)openObservation(point);
+ if(!state||!isWalk(nodeNow())||travelReady||dialog.open)return;
+ const point=travelController?.interact(id);if(!point)return;
+ if(point.type==='quest')enterSideScene(point.quest);else openObservation(point);
 }
 function stopTravel(){
- travelController?.clearInput?.();travelController?.dispose?.();travelController=null;travelNode=null;travelReady=false;travelFallback=false;arrivalLinger=0;lastStepBeat=null;travelNearby=null;activeObservation=null
+ travelController?.clearInput?.();travelController?.dispose?.();travelController=null;travelNode=null;travelReady=false;lastStepBeat=null;travelNearby=null;activeObservation=null
  const layer=$('travel-layer');if(layer){layer.hidden=true;layer.innerHTML='';layer.classList.remove('arrived')}
 }
 function localSidequests(){return state&&!state.finished?E.sideAt(ep,state.node):[];}
-function sideMapButton(){const qs=localSidequests();return qs.length?button('side-map','주변 골목 둘러보기 '+icon('arrow'),'utility','aria-label="선택형 주변 이야기 둘러보기"'):'';}
 function sideOutcome(q){return E.sideResults(ep,state).find(r=>r.quest.id===q.id)?.outcome||null;}
 function sideSummary(chapter=null){
  const records=E.sideResults(ep,state).filter(r=>chapter===null||r.chapter===chapter);
@@ -249,35 +249,23 @@ function sideEcho(chapter){
  const prior=E.sideResults(ep,state).filter(r=>r.chapter===chapter-1).at(-1);
  return prior?'<p class="journey-echo"><span>지난 만남</span> '+esc(prior.outcome.echo)+'</p>':'';
 }
-function illustratedTravelPanel(n,layer,story,film){
- if(travelNode!==state.node||travelController){stopTravel();travelNode=state.node;}
- layer.hidden=true;film.classList.add('travel-mode','illustrated-route');travelFallback=true;travelReady=false;
- story.innerHTML='<div class="dialogue" data-voice="guide"><div class="speaker">다음 장소</div><p class="line">'+esc(n.line||n.travel.objective)+'</p><p class="travel-help">길을 곧장 이어가거나 주변의 작은 이야기를 만나세요.</p></div><div class="travel-actions illustrated-actions">'+sideMapButton()+button('travel-list','주변 사람·물건','utility')+button('travel-3d','3D로 직접 걷기','utility')+button('travel-arrive','목적지로 이동 '+icon('arrow'),'next','data-node="'+esc(state.node)+'"')+'</div>';
- setText($('controls-hint'),'선택형 2D 장소 탐색 · 3D는 필요할 때만');
-}
 function travelPanel(n){
- const layer=$('travel-layer'),story=$('storybox'),film=$('film')
- if(!layer)return
- const use3D=travel2DNode!==state.node&&(travel3DNode===state.node||settings.explore3d);
- if(!use3D){illustratedTravelPanel(n,layer,story,film);return}
- film.classList.remove('illustrated-route');layer.hidden=false;film.classList.add('travel-mode')
+ const layer=$('travel-layer'),story=$('storybox'),film=$('film'),route=walk.routeFor(state.node)
+ if(!layer||!route)return;
+ layer.hidden=false;film.classList.add('travel-mode','sidewalk-mode');
  if(travelNode!==state.node){
-  stopTravel();travelNode=state.node;layer.hidden=false;film.classList.add('travel-mode')
-  layer.innerHTML='<canvas id="travel-canvas" class="travel-canvas" aria-label="역사 속 장소 3D 이동"></canvas><div class="travel-hud"><div class="travel-objective"><span>새로운 목표</span><strong>'+esc(n.travel.objective)+'</strong><small id="travel-status" aria-live="polite">목적지의 등불을 따라가세요.</small><div class="travel-guide"><span id="travel-arrow" aria-hidden="true">↑</span> <span id="travel-progress" aria-hidden="true"></span></div><small id="travel-discovered">주변 이야기 0 / 3</small></div><div id="travel-interaction" class="travel-interaction" hidden></div><div class="travel-controls" aria-label="이동 방향"><button type="button" data-direction="up" aria-label="앞으로">▲</button><button type="button" data-direction="left" aria-label="왼쪽">◀</button><button type="button" data-direction="down" aria-label="뒤로">▼</button><button type="button" data-direction="right" aria-label="오른쪽">▶</button></div></div>'
-  const canvas=$('travel-canvas')
-  const expected=state.node
+  stopTravel();travelNode=state.node;layer.hidden=false;
+  const expected=state.node;
   const onArrive=()=>{
-   if(state?.node!==expected||travelNode!==expected)return
-   travelReady=true;arrivalLinger=settings.motion?1.2:0;layer.classList.add('arrived');travelController?.clearInput?.();setText($('travel-status'),'목적지에 도착했습니다.');updateTravelInteraction(null);cue('page');renderNode();showNotice('목표를 달성했습니다.','도착','warm')
-  }
-  const onStatus=v=>{if(state?.node!==expected)return;if(v?.unavailable){travelFallback=true;layer.classList.add('fallback');updateTravelInteraction(null);renderNode();setText($('travel-status'),'3D 연결이 끊겼습니다. 장면 계속을 눌러주세요.');return}const text=typeof v==='string'?v:v?.text??(Number.isFinite(v?.distance)?'목적지까지 약 '+Math.ceil(v.distance)+'m':'목적지로 이동 중');setText($('travel-status'),text);const arrow=$('travel-arrow'),bar=$('travel-progress');if(arrow&&Array.isArray(v?.target)){const angle=Math.atan2(v.target[0]-v.x,-(v.target[1]-v.z));arrow.style.setProperty('--heading',angle+'rad')}if(bar&&Number.isFinite(v?.progress))bar.style.setProperty('--progress',Math.max(0,Math.min(1,v.progress))+'');updateTravelInteraction(v)}
-  try{travelController=window.WolnamTravel?.create(canvas,{route:n.travel.route,onArrive,onStatus,reducedMotion:!settings.motion,completedInteractions:discoveryIds(state.node)})||null}catch{travelController=null}
-  travelFallback=!travelController
-  if(travelFallback){layer.classList.add('fallback');setText($('travel-status'),'이 브라우저에서 3D를 사용할 수 없습니다. 아래 버튼으로 이동하세요.');updateTravelInteraction(null)}
-  else layer.classList.remove('fallback')
+   if(state?.node!==expected||travelNode!==expected||dialog.open)return;
+   travelReady=true;layer.classList.add('arrived');cue('page');transition('next',null,expected);
+  };
+  travelController=walk.create(layer,route,{asset:(id,path)=>window.WC_ASSETS?.[id]||path,document,reducedMotion:!settings.motion,
+   completed:[...discoveryIds(state.node),...localSidequests().filter(q=>sideOutcome(q)).map(q=>q.id)],onStatus:updateTravelInteraction,onArrive});
+  travelController.setReducedMotion(!settings.motion);
  }
- story.innerHTML='<div class="dialogue" data-voice="guide"><div class="speaker">직접 이동</div><p class="line">'+esc(n.line||n.travel.objective)+'</p><p class="travel-help">'+(travelFallback?'3D 미지원 · 이야기 모드':travelReady?'도착했습니다. 다음 장면으로 이어집니다.':'WASD / 방향키 · 마름모 표시 가까이에서 E 또는 상호작용 버튼.')+'</p></div><div class="travel-actions">'+(travelFallback?button('travel-list','주변 이야기 '+icon('book'),'utility'):'')+sideMapButton()+button('travel-2d','그림으로 이동','utility')+(travelReady||travelFallback?button('travel-arrive','장면 계속 '+icon('arrow'),'next','data-node="'+esc(state.node)+'"'):button('travel-skip','이동 생략 (접근성)','utility','data-node="'+esc(state.node)+'"'))+'</div>'
- setText($('controls-hint'),travelFallback?'장면 계속 버튼을 누르세요.':'WASD / 방향키 · E 대화·조사 · 목적지의 등불')
+ story.innerHTML='<div class="dialogue" data-voice="'+voice(n.speaker)+'">'+(n.speaker?'<div class="speaker">'+esc(n.speaker)+'</div>':'')+'<p class="line">'+esc(n.line||route.goal)+'</p></div>';
+ setText($('controls-hint'),'← → / A D 걷기 · E 대화·조사 · 길 끝에서 다음 이야기');
 }
 function choicePanel(n){
  const c=n.choice||n.action,timer=E.timing(ep,state),isAction=!!n.action
@@ -298,10 +286,10 @@ function renderNode(callback=''){
  const n=nodeNow(),film=$('film'),art=$('art'),visual=$('interact-area'),story=$('storybox'),end=$('endcard')
  if(!n||!film||!art)return
  const previous=enteredNode,first=previous!==state.node;enteredNode=state.node
- const shot=visuals.cuts[state.node]||n.shot;
- film.dataset.shot=shot;film.dataset.speaker=n.speaker;film.classList.toggle('action-mode',!!n.action);film.classList.toggle('travel-mode',!!n.travel);if(!n.travel)film.classList.remove('illustrated-route')
- const focus=!n.travel&&!n.action&&!n.chapterEnd&&!n.end&&!visuals.dialogueMotion?.[state.node]?framing[shot]?.[n.speaker]:null;
- const previousArt=$('previous-shot'),dissolve=first&&lastShot&&lastShot!==shot&&settings.motion&&!n.travel&&!n.action&&!n.choice&&!n.end&&!n.chapterEnd&&!ep.nodes[previous]?.travel&&!ep.nodes[previous]?.action&&(!ep.nodes[previous]?.choice||!!visuals.reactions?.[state.node]);
+ const shot=visuals.cuts[state.node]||n.shot,held=isWalkConversation(n),onGround=isWalk(n)||held;
+ film.dataset.shot=shot;film.dataset.speaker=n.speaker;film.classList.toggle('action-mode',!!n.action);film.classList.toggle('travel-mode',onGround);film.classList.toggle('sidewalk-mode',onGround);film.classList.toggle('walk-conversation',held)
+ const focus=!onGround&&!n.action&&!n.chapterEnd&&!n.end&&!visuals.dialogueMotion?.[state.node]?framing[shot]?.[n.speaker]:null;
+ const previousArt=$('previous-shot'),dissolve=first&&lastShot&&lastShot!==shot&&settings.motion&&!onGround&&!n.action&&!n.choice&&!n.end&&!n.chapterEnd&&!isWalk(ep.nodes[previous])&&!ep.nodes[previous]?.action&&(!ep.nodes[previous]?.choice||!!visuals.reactions?.[state.node]);
  if(previousArt&&first){
   previousArt.classList.remove('dissolve');
   if(dissolve){
@@ -315,9 +303,9 @@ function renderNode(callback=''){
  lastFocus=focus||null;
  film.classList.toggle('speaker-focus',!!focus);
  if(focus){art.style.setProperty('--focus-x',focus[0]+'%');art.style.setProperty('--focus-y',focus[1]+'%');art.style.setProperty('--focus-scale',String(focus[2]));}
- // The 3D-to-illustration cut is a short dissolve, independent of story input.
- if(first&&previous&&ep.nodes[previous]?.travel&&!n.travel){film.classList.remove('travel-cut');void film.offsetWidth;film.classList.add('travel-cut');}else if(first)film.classList.remove('travel-cut');
- const chapter=n.chapter||1,epLabel=$('episode-label');if(epLabel)epLabel.innerHTML='EPISODE 0'+chapter+'<strong>'+esc(ep.chapters?.[chapter]||'목소리가 남는 밤')+'</strong>';if(!n.travel&&travelNode)stopTravel()
+ // The exploration-to-illustration cut is a short dissolve, independent of story input.
+ if(first&&previous&&travelNode&&!onGround){film.classList.remove('travel-cut');void film.offsetWidth;film.classList.add('travel-cut');}else if(first)film.classList.remove('travel-cut');
+ const chapter=n.chapter||1,epLabel=$('episode-label');if(epLabel)epLabel.innerHTML='EPISODE 0'+chapter+'<strong>'+esc(ep.chapters?.[chapter]||'목소리가 남는 밤')+'</strong>';if(!onGround&&travelNode)stopTravel()
  // Preserve the image across spoken lines; camera cuts happen only on shot changes.
  if(lastShot!==shot){
   art.dataset.shot=shot;art.classList.remove('fresh');void art.offsetWidth;art.classList.add('fresh')
@@ -335,7 +323,7 @@ function renderNode(callback=''){
   const edge=o.x>85?'right':o.y>75?'bottom':'';const markerIcon=({confirm:'check',acknowledge:'paper',guess:'ink'})[o.id]||o.id
   return '<button class="hotspot" type="button" aria-label="'+esc(o.label)+' 선택" data-action="choose" data-option="'+esc(o.id)+'" data-node="'+esc(state.node)+'" data-edge="'+edge+'" style="--x:'+o.x+';--y:'+o.y+'">'+icon(markerIcon)+'<span>'+esc(o.hotspotLabel||o.label)+'</span></button>'
  }).join('')
- if(n.travel){
+ if(isWalk(n)){
   end.hidden=true;story.hidden=false;travelPanel(n)
  }else if(n.chapterEnd){
   story.hidden=true;end.hidden=false;const recap=n.chapterEnd
@@ -356,7 +344,7 @@ function renderNode(callback=''){
   const line=n.line?'<p class="line'+(first?' arrive':'')+'">'+esc(n.line)+'</p>':''
   const prompt=n.action?'<p class="line arrive">필요한 물건을 살펴보자.</p>':''
   story.innerHTML='<div class="dialogue" data-voice="'+voice(n.speaker)+'">'+dramatized+speak+(line||prompt)+(state.node==='v13-bridge-'+chapter+'-1'?sideEcho(chapter):'')+'</div>'+
-    (n.action||n.choice?choicePanel(n):'<div class="story-actions">'+sideMapButton()+button('next','계속 '+icon('arrow'),'next','data-node="'+esc(state.node)+'" aria-label="다음 대사"')+'</div>')
+    (n.action||n.choice?choicePanel(n):'<div class="story-actions">'+button('next','계속 '+icon('arrow'),'next','data-node="'+esc(state.node)+'" aria-label="다음 대사"')+'</div>')
   setText($('controls-hint'),!storageOK?'저장할 수 없는 브라우저 환경 · 현재 플레이는 가능':n.action?'장면 표시 클릭 또는 1 · 2 · 3':n.choice?'선택지 클릭 또는 1 · 2 · 3':'스페이스 / 엔터 또는 계속')
  }
  if(callback)choiceNotice(callback)
@@ -372,12 +360,12 @@ function updateTimer(){
 }
 function updateSoundButton(){const b=$('sound-button');if(!b)return;b.innerHTML=icon(settings.sound?'sound':'mute');b.setAttribute('aria-label',settings.sound?'소리 끄기':'소리 켜기')}
 function begin(fresh,chapter=fresh?1:0){
- closeDialog(false);sideMap=null;sideScene=null;travel3DNode=null;travel2DNode=null;if(fresh||!state){state=E.create(ep);restoredEndingChanged=false}
+ closeDialog(false);sideScene=null;if(fresh||!state){state=E.create(ep);restoredEndingChanged=false}
  save();if(chapter)startReel(chapter);else playShell();audioStart();lastTime=null
 }
 function transition(type,id,expected=state?.node){
  if(screen!=='play'||dialog.open||!state||state.finished)return
- if(nodeNow()?.travel&&(!travelReady&&!travelFallback))return
+ if(isWalk(nodeNow())&&!travelReady)return
  const prior=state.node,ok=type==='next'?E.advance(ep,state,expected):E.choose(ep,state,id,false,expected)
  if(ok){save();cue(type==='choose'?(ep.nodes[prior].action?'page':'choose'):'next');const last=type==='choose'?state.history.at(-1):null;if(ep.nodes[prior].chapter!==nodeNow().chapter){startReel(nodeNow().chapter)}else if(settings.cinematics&&visuals.moments[state.node])startReelFrames(visuals.moments[state.node]);else renderNode(last||null);lastTime=null}
 }
@@ -437,33 +425,11 @@ function memoryDetail(){
  const reactions=[...(e.h.memory?[e.h.memory]:[]),...(e.h.ripples||[])];
  return '<div class="memory-detail"><div class="gallery-detail-art" style="--gallery-art:var(--shot-'+esc(e.shot)+')" role="img" aria-label="지나온 장면 원화"></div><p class="memory-era">'+esc(chapterMeta[e.chapter-1][1])+' · '+esc(chapterMeta[e.chapter-1][2])+'</p><div class="memory-choice"><small>'+(e.h.autoRestored?'이전 저장에서 적용된 선택':e.h.timedOut?'시간이 지나 선택된 행동':'내가 선택한 말')+'</small><strong>'+esc(e.option.label)+'</strong></div>'+(e.response?'<div class="gallery-beat" data-voice="'+voice(e.response.speaker)+'">'+(e.response.speaker?'<strong>'+esc(e.response.speaker)+'</strong>':'')+'<p>'+esc(e.response.line)+'</p></div>':'')+(reactions.length?'<div class="memory-echoes">'+reactions.map(m=>'<div class="fact remembered" data-tone="'+esc(m.tone)+'"><h3>'+esc(m.person)+'의 기억</h3><p>'+esc(m.text)+'</p></div>').join('')+'</div>':'')+'</div>';
 }
-// Illustrated route: a compact navigable location path, not a cloned game
-// map or a mandatory 3D loading scene. Move the marker, then approach an event.
-function mapStops(){
- const qs=localSidequests();
- return [{title:'현재 길목',shot:nodeNow().shot},...qs.map(q=>({title:q.place,shot:q.shot,quest:q})),{title:nodeNow().travel?'목적지':'기록방',shot:nodeNow().shot}];
-}
-function openSideMap(reset=false){
- if(!localSidequests().length||state.finished)return;
- if(reset||!sideMap||sideMap.anchor!==state.node)sideMap={anchor:state.node,index:0,prior:0};
- sideScene=null;showModal('side-map');
-}
-function moveSideMap(index){
- if(modal!=='side-map'||sideMap?.anchor!==state.node)return;
- const stops=mapStops();if(!Number.isInteger(index)||index<0||index>=stops.length)return;
- sideMap.prior=sideMap.index;sideMap.index=index;cue('footstep');showModal('side-map');
-}
-function mapMarkup(){
- const stops=mapStops(),i=sideMap.index,prev=sideMap.prior,current=stops[i],percent=x=>8+84*x/(stops.length-1);
- const q=current.quest,found=q&&sideOutcome(q);
- const action=q?button('side-enter',found?'이야기 다시 보기':'다가가 이야기하기 '+icon('arrow'),'next','data-quest="'+esc(q.id)+'"'):i===stops.length-1?button('side-goal','본 이야기로 돌아가기 '+icon('arrow'),'next'):button('side-move','한 걸음 앞으로 '+icon('arrow'),'next','data-index="1"');
- return heading('주변 골목')+'<div class="side-panorama" style="--gallery-art:var(--shot-'+esc(current.shot)+');--pan:'+percent(i)+'%;--pan-from:'+percent(prev)+'%"><div class="side-location">'+esc(current.title)+'</div><div class="side-route-track" aria-label="한결의 이동 경로"><span class="side-track-line"></span>'+stops.map((stop,j)=>'<button type="button" class="side-route-stop'+(j===i?' active':'')+'" style="--pos:'+percent(j)+'%" data-action="side-move" data-index="'+j+'" aria-label="'+esc(stop.title)+'" aria-current="'+(j===i?'location':'false')+'">'+(stop.quest&&sideOutcome(stop.quest)?icon('check'):j===stops.length-1?icon('lamp'):'<i></i>')+'</button>').join('')+'<span class="side-player-marker" style="--to:'+percent(i)+'%;--from:'+percent(prev)+'%">한결</span></div></div><div class="side-route-caption"><div><small>'+esc(chapterMeta[nodeNow().chapter-1][1])+'</small><strong>'+esc(q?q.title:current.title)+'</strong><span>'+(q?(found?'이미 나눈 이야기':'다가가면 작은 사건이 시작됩니다.'):i===0?'왼쪽·오른쪽으로 걸으며 주변을 살펴보세요.':'다음 주요 장면으로 이어집니다.')+'</span></div>'+action+'</div><div class="side-walk-controls">'+button('side-move','← 왼쪽','utility','data-index="'+(i-1)+'"'+(i===0?' disabled':''))+button('side-move','오른쪽 →','utility','data-index="'+(i+1)+'"'+(i===stops.length-1?' disabled':''))+'</div><p class="modal-note">선택형 외전 · 필수 미션이 아닙니다. 방향키 또는 장소 표시로 이동하고, E로 이야기하세요.</p>';
-}
+// Optional events trigger only after physically approaching the character.
 function enterSideScene(id){
- if(modal!=='side-map'||sideMap?.anchor!==state.node)return;
- const q=mapStops()[sideMap.index]?.quest;if(!q||q.id!==id)return;
- sideScene={id:q.id,index:0,phase:sideOutcome(q)?'result':'intro'};
- showModal('side-scene');
+ if(dialog.open||!isWalk(nodeNow())||travelController?.interact(id)?.quest!==id)return;
+ const q=localSidequests().find(q=>q.id===id);if(!q||sideOutcome(q))return;
+ sideScene={id:q.id,index:0,phase:'intro'};showModal('side-scene');
 }
 function sideSceneMarkup(){
  const q=localSidequests().find(q=>q.id===sideScene?.id);if(!q)return '';
@@ -471,15 +437,13 @@ function sideSceneMarkup(){
  lines=result?outcome.response:q.intro,index=Math.min(sideScene.index,lines.length-1),[speaker,line]=lines[index];
  let controls;
  if(index<lines.length-1)controls=button('side-next','다음 대사 '+icon('arrow'),'next');
- else if(result)controls='<div class="side-earned"><strong>인연 보너스 +'+outcome.points+'</strong><span>'+esc(outcome.echo)+'</span></div>'+button('side-map-return','주변 길로 돌아가기 '+icon('arrow'),'next');
+ else if(result)controls='<div class="side-earned"><strong>인연 보너스 +'+outcome.points+'</strong><span>'+esc(outcome.echo)+'</span></div>'+button('close','길 계속 걷기 '+icon('arrow'),'next');
  else controls='<div class="side-options">'+q.options.map((o,i)=>button('side-choose','<span class="number">'+(i+1)+'</span><span>'+esc(o.label)+'</span>','choice','data-quest="'+esc(q.id)+'" data-option="'+esc(o.id)+'"')).join('')+'</div>';
  return heading(q.title)+'<div class="side-event-art" style="--gallery-art:var(--shot-'+esc(q.shot)+')"><small>'+esc(q.place)+' · 창작 외전</small></div><div class="side-event-dialogue" data-voice="'+voice(speaker)+'"><div class="speaker">'+esc(speaker)+'</div><p class="line">'+esc(line)+'</p></div>'+controls;
 }
 function showModal(kind){
  travelController?.clearInput?.();modal=kind;dialog.dataset.mode=kind;if(!dialog.open){focusBefore=document.activeElement;dialog.showModal()}motionPause();
- if(kind==='side-map'&&sideMap?.anchor===state.node&&localSidequests().length){
-  content.innerHTML=mapMarkup();
- }else if(kind==='side-scene'&&sideScene&&localSidequests().length){
+ if(kind==='side-scene'&&sideScene&&localSidequests().length){
   content.innerHTML=sideSceneMarkup();
  }else if(kind==='journal'){
   const facts=state?.facts||[];const restored=state?.history?.filter(h=>h.autoRestored===true&&ep.nodes[h.node]?.migrationDefault===h.id)||[];
@@ -495,9 +459,6 @@ function showModal(kind){
   content.innerHTML=heading('지나온 장면')+memoryDetail()+'<div class="end-buttons">'+button('memory-list','선택 장면 수첩으로 '+icon('book'),'utility')+'</div>';
  }else if(kind==='travel-observation'&&activeObservation){
   const p=activeObservation;content.innerHTML=heading(p.label)+'<div class="observation dialogue" data-voice="'+voice(p.speaker)+'"><div class="speaker">'+esc(p.speaker||'기록 안내')+'</div><p class="line">'+esc(p.text)+'</p></div><p class="modal-note">현장에서 만난 이야기 · 창작 대화 또는 관찰 · 수첩에 저장했습니다.</p><div class="end-buttons">'+button('close','돌아가기 '+icon('arrow'),'next')+'</div>'
- }else if(kind==='travel-list'&&nodeNow()?.travel){
-  const points=travelPoints(nodeNow()),ids=discoveryIds(state.node);
-  content.innerHTML=heading('주변 이야기')+'<p class="modal-note">3D 이동 없이 주변 사람들의 말과 장소를 살펴보세요.</p><div class="chapter-map">'+points.map(p=>'<div class="chapter-item"><span class="chapter-dot">'+icon(p.kind==='talk'?'book':'eye')+'</span><div><strong>'+esc(p.label)+'</strong><small>'+esc(p.speaker)+'</small></div>'+button('travel-list-item',ids.includes(p.id)?'다시 읽기':'살펴보기','utility','data-point="'+esc(p.id)+'"')+'</div>').join('')+'</div>'
  }else if(kind==='gallery'){
   content.innerHTML=heading('기억의 서가')+'<p class="modal-note">한결의 여정에서 직접 만난 결말을 보관합니다. 다른 선택으로 돌아가도 발견한 후일담은 사라지지 않습니다.</p><div class="gallery-progress"><strong>'+discoveredEndings.size+' / '+endingCatalog.length+'</strong><div class="gallery-track" role="progressbar" aria-label="발견한 결말" aria-valuemin="0" aria-valuemax="'+endingCatalog.length+'" aria-valuenow="'+discoveredEndings.size+'"><i style="width:'+(discoveredEndings.size/endingCatalog.length*100)+'%"></i></div></div><div class="gallery-grid">'+endingCatalog.map(galleryCard).join('')+'</div>'+(state?.finished?'<div class="end-buttons">'+button('rewind','다른 선택으로 돌아가기 '+icon('replay'),'next')+'</div>':'')
  }else if(kind==='gallery-detail'&&discoveredEndings.has(gallerySelection)){
@@ -512,8 +473,8 @@ function showModal(kind){
   const current=state?ep.nodes[state.node]?.chapter:0;
   content.innerHTML=heading('시대별 이야기')+'<p class="modal-note">지금까지의 여정과 시대별 체험을 선택할 수 있습니다. 체험은 이전 시대의 기본 선택을 적용합니다.</p><div class="chapter-map">'+chapterMeta.map(([ch,date,title])=>'<div class="chapter-item"><span class="chapter-dot">'+(current>ch?icon('check'):ch)+'</span><div><small>'+esc(date)+'</small><strong>'+esc(title)+'</strong></div>'+button('preview-confirm',current===ch?'처음부터':'체험','utility','data-chapter="'+ch+'"')+'</div>').join('')+'</div>';
  }else if(kind==='settings'){
-  content.innerHTML=heading('게임 설정')+'<p class="modal-note">이 화면을 보는 동안 제한 시간과 3D 이동은 멈춥니다.</p>'+
-  [['sound','음악과 효과음','기존 제작 음악과 짧은 효과음'],['timed','긴박한 선택 시간','끄면 시간 제한 없이 선택할 수 있습니다.'],['motion','장면 움직임','끄면 대화 애니메이션·확대·흔들림·빗줄기 효과가 줄어듭니다.'],['cinematics','오프닝과 시대 전환 영상','끄면 곧바로 대화 장면으로 이동합니다.'],['explore3d','3D 이동을 기본으로','끄면 그림 장면에서 목적지로 바로 이동하거나 주변 외전을 선택합니다.']].map(([key,name,hint])=>'<div class="setting"><div><strong>'+name+'</strong><span>'+hint+'</span></div>'+button('toggle',settings[key]?'켜짐':'꺼짐','utility','data-key="'+key+'" aria-pressed="'+String(settings[key])+'" aria-label="'+name+' '+(settings[key]?'켜짐':'꺼짐')+'"')+'</div>').join('')+
+  content.innerHTML=heading('게임 설정')+'<p class="modal-note">이 화면을 보는 동안 제한 시간과 걷기는 멈춥니다.</p>'+
+  [['sound','음악과 효과음','기존 제작 음악과 짧은 효과음'],['timed','긴박한 선택 시간','끄면 시간 제한 없이 선택할 수 있습니다.'],['motion','장면 움직임','끄면 대화 애니메이션·확대·흔들림·빗줄기 효과가 줄어듭니다.'],['cinematics','오프닝과 시대 전환 영상','끄면 곧바로 본 이야기가 시작됩니다.']].map(([key,name,hint])=>'<div class="setting"><div><strong>'+name+'</strong><span>'+hint+'</span></div>'+button('toggle',settings[key]?'켜짐':'꺼짐','utility','data-key="'+key+'" aria-pressed="'+String(settings[key])+'" aria-label="'+name+' '+(settings[key]?'켜짐':'꺼짐')+'"')+'</div>').join('')+
   (screen==='play'?'<div class="setting">'+button('home','저장하고 처음 화면 '+icon('home'),'utility')+button('chapters','시대별 이야기 '+icon('book'),'utility')+'</div>':'')
  }else if(kind==='preview'){
   const previous=previewChapter===1?'제1화 처음부터 직접 시작합니다.':'제'+(previewChapter-1)+'화까지의 주요 선택을 기본값으로 적용합니다. 실제 나의 선택을 이어가려면 이어하기를 이용하세요.'
@@ -522,7 +483,7 @@ function showModal(kind){
  }else if(kind==='confirm'){
   content.innerHTML=heading('새 여정 시작')+'<p class="modal-note">지금까지의 이야기 진행 내용은 새로운 여정으로 바뀝니다. 이전 자유 탐험 버전의 저장에는 영향을 주지 않습니다.</p><div class="end-buttons">'+button('new','새 여정 시작 '+icon('arrow'),'next')+button('close','취소','utility')+'</div>'
  }else{
-  content.innerHTML=heading('역사와 창작')+'<p class="modal-note">2027년 3월 29일, 월남 이상재 서거 100주기를 기념하는 교육용 역사 어드벤처입니다. 1898년의 실제 만민공동회와 이상재의 활동은 사료를 바탕으로 합니다.</p><p class="modal-note">한결과 나래, 빗속의 사건, 등장인물의 구체적 대사는 창작입니다. 당신의 선택은 창작 속 관계와 기록을 바꾸며, 실제 역사와 광복의 결과는 바꾸지 않습니다.</p><p class="modal-note">이 버전은 1898년부터 1945년까지 다섯 에피소드입니다. 게임의 대화, 배경 인물 및 사건은 창작이며 역사 기록은 수첩에 출처와 함께 담겨 있습니다. 장면 삽화는 시대를 표현한 창작 이미지로, 실제 거리·건물·태극기의 모습을 정확하게 복원한 자료는 아닙니다. 이동 구간은 실제 3D 공간이며 설정에서 제한 시간을 끌 수 있습니다.</p>'
+  content.innerHTML=heading('역사와 창작')+'<p class="modal-note">2027년 3월 29일, 월남 이상재 서거 100주기를 기념하는 교육용 역사 어드벤처입니다. 1898년의 실제 만민공동회와 이상재의 활동은 사료를 바탕으로 합니다.</p><p class="modal-note">한결과 나래, 빗속의 사건, 등장인물의 구체적 대사는 창작입니다. 당신의 선택은 창작 속 관계와 기록을 바꾸며, 실제 역사와 광복의 결과는 바꾸지 않습니다.</p><p class="modal-note">이 버전은 1898년부터 1945년까지 다섯 에피소드입니다. 게임의 대화, 배경 인물 및 사건은 창작이며 역사 기록은 수첩에 출처와 함께 담겨 있습니다. 장면 삽화는 시대를 표현한 창작 이미지로, 실제 거리·건물·태극기의 모습을 정확하게 복원한 자료는 아닙니다. 횡스크롤 이동 중 사람들과 대화할 수 있습니다. 설정에서 제한 시간을 끌 수 있습니다.</p>'
  }
  lastTime=null;save()
  const b=content.querySelector?.('button');b?.focus()
@@ -554,57 +515,48 @@ function handle(action,el){
  if(action==='continue'){begin(false);return}
  if(action==='home'){save();menu();return}
  if(action==='settings'||action==='journal'||action==='about'||action==='chapters'){showModal(action);return}
- if(action==='side-map'&&screen==='play'&&!dialog.open&&localSidequests().length){openSideMap();return}
- if(action==='side-map-return'&&modal==='side-scene'){openSideMap();return}
- if(action==='side-move'&&modal==='side-map'){moveSideMap(Number(el.dataset.index));return}
- if(action==='side-enter'){enterSideScene(el.dataset.quest);return}
- if(action==='side-goal'&&modal==='side-map'&&sideMap.index===mapStops().length-1){closeDialog();if(nodeNow()?.travel){travelReady=true;transition('next',null,state.node)}return}
  if(action==='side-next'&&modal==='side-scene'&&sideScene){
   const q=localSidequests().find(q=>q.id===sideScene.id),lines=sideScene.phase==='result'?sideOutcome(q)?.response:q?.intro;
   if(lines&&sideScene.index<lines.length-1){sideScene.index++;cue('next');showModal('side-scene')}return
  }
  if(action==='side-choose'&&modal==='side-scene'&&sideScene?.phase==='intro'&&sideScene.id===el.dataset.quest){
   const q=localSidequests().find(q=>q.id===sideScene.id);
-  if(q&&sideScene.index===q.intro.length-1&&E.chooseSide(ep,state,q.id,el.dataset.option,state.node)){sideScene.phase='result';sideScene.index=0;save();cue('page');showModal('side-scene')}return
- }
- if((action==='travel-3d'||action==='travel-2d')&&screen==='play'&&!dialog.open&&nodeNow()?.travel){
-  travel3DNode=action==='travel-3d'?state.node:null;travel2DNode=action==='travel-2d'?state.node:null;stopTravel();renderNode();return
+  if(q&&sideScene.index===q.intro.length-1&&E.chooseSide(ep,state,q.id,el.dataset.option,state.node)){sideScene.phase='result';sideScene.index=0;travelController?.mark(q.id);save();cue('page');showModal('side-scene')}return
  }
  if(action==='travel-interact'){interactTravel(el.dataset.point);return}
- if(action==='travel-list'&&travelFallback&&nodeNow()?.travel){showModal('travel-list');return}
- if(action==='travel-list-item'&&modal==='travel-list'&&travelFallback&&nodeNow()?.travel){
-  const point=travelPoints(nodeNow()).find(p=>p.id===el.dataset.point);if(point){rememberDiscovery(point);updateTravelInteraction(null);activeObservation=point;showModal('travel-observation');}return
- }
  if(action==='close'){closeDialog();return}
  if(action==='toggle'&&modal==='settings'&&Object.hasOwn(settings,el.dataset.key)){
   const key=el.dataset.key;settings[key]=!settings[key];saveSettings();applySettings();if(key==='sound'&&settings.sound&&screen==='play')audioStart()
-  if(screen==='play'){updateSoundButton();if(key==='timed')renderNode();if(key==='explore3d'&&nodeNow()?.travel){travel3DNode=null;travel2DNode=null;stopTravel();renderNode()}}
+  if(screen==='play'){updateSoundButton();if(key==='timed')renderNode()}
   showModal('settings');return
  }
  if(action==='sound'){settings.sound=!settings.sound;saveSettings();applySettings();if(settings.sound)audioStart();updateSoundButton();return}
- if(action==='travel-arrive'||action==='travel-skip'){if(nodeNow()?.travel&&el.dataset.node===state.node){if(action==='travel-skip'){travelReady=true}transition('next',null,state.node)}return}
  if(action==='next'||action==='choose')transition(action,el.dataset.option,el.dataset.node)
 }
 document.addEventListener('click',ev=>{const b=ev.target.closest?.('[data-action]');if(b&&!b.disabled)handle(b.dataset.action,b)})
-const directions={ArrowUp:'up',w:'up',ArrowDown:'down',s:'down',ArrowLeft:'left',a:'left',ArrowRight:'right',d:'right'}
+const directions={ArrowLeft:'left',a:'left',ArrowRight:'right',d:'right'}
 let activePointers=new Map()
 function directionFor(k){return directions[k]??directions[k?.toLowerCase?.()]}
 document.addEventListener('pointerdown',ev=>{const b=ev.target.closest?.('[data-direction]');if(!b||!travelController||dialog.open)return;ev.preventDefault();b.setPointerCapture?.(ev.pointerId);activePointers.set(ev.pointerId,b.dataset.direction);b.classList.add('pressed');travelController.setInput(b.dataset.direction,true)})
 function releasePointer(ev){const d=activePointers.get(ev.pointerId);if(d){activePointers.delete(ev.pointerId);if(![...activePointers.values()].includes(d))travelController?.setInput(d,false);ev.target.classList?.remove('pressed')}}
-document.addEventListener('pointerup',releasePointer);document.addEventListener('pointercancel',releasePointer)
+document.addEventListener('pointerup',releasePointer);document.addEventListener('pointercancel',releasePointer);document.addEventListener('lostpointercapture',releasePointer)
 document.addEventListener('keyup',ev=>{const d=directionFor(ev.key);if(d&&travelController)travelController.setInput(d,false)})
 window.addEventListener?.('blur',()=>{travelController?.clearInput?.();activePointers.clear()})
 window.addEventListener?.('resize',()=>travelController?.resize?.())
 document.addEventListener('keydown',ev=>{
  if(screen==='cinematic'){if(!ev.repeat&&['Escape','Enter',' '].includes(ev.key)){ev.preventDefault();finishReel()}return}
- if(screen==='play'&&nodeNow()?.travel&&!dialog.open){const d=directionFor(ev.key);if(d&&travelController){ev.preventDefault();travelController.setInput(d,true);return}}
- if(!ev.repeat&&dialog.open&&modal==='side-map'&&sideMap){const k=ev.key.toLowerCase();if(['arrowleft','a','arrowright','d'].includes(k)){ev.preventDefault();moveSideMap(sideMap.index+(['arrowleft','a'].includes(k)?-1:1));return}if(k==='e'){const q=mapStops()[sideMap.index]?.quest;if(q){ev.preventDefault();enterSideScene(q.id)}return}}
+ if(screen==='play'&&isWalk(nodeNow())&&!travelReady&&!dialog.open){const d=directionFor(ev.key);if(d&&travelController){ev.preventDefault();travelController.setInput(d,true);return}}
+ if(!ev.repeat&&dialog.open&&modal==='side-scene'&&sideScene){
+  const q=localSidequests().find(q=>q.id===sideScene.id),lines=sideScene.phase==='result'?sideOutcome(q)?.response:q?.intro;
+  if(q&&sideScene.phase==='intro'&&sideScene.index===q.intro.length-1&&/^[1-3]$/.test(ev.key)){const o=q.options[Number(ev.key)-1];if(o){ev.preventDefault();handle('side-choose',{dataset:{quest:q.id,option:o.id}})}return}
+  if(ev.key===' '||ev.key.toLowerCase()==='e'){ev.preventDefault();if(lines&&sideScene.index<lines.length-1)handle('side-next',{dataset:{}});else if(sideScene.phase==='result')closeDialog();return}
+ }
  if(ev.repeat||dialog.open||screen!=='play'||state?.finished)return
  const k=ev.key,n=nodeNow(),focused=ev.target?.tagName==='BUTTON'
  if(k==='Escape'){ev.preventDefault();showModal('settings');return}
- if(n.travel&&k.toLowerCase()==='e'){ev.preventDefault();interactTravel();return}
+ if(isWalk(n)&&k.toLowerCase()==='e'){ev.preventDefault();interactTravel();return}
  if(/^[1-9]$/.test(k)&&(n.choice||n.action)){const o=(n.choice||n.action).options[Number(k)-1];if(o){ev.preventDefault();transition('choose',o.id,state.node)}}
- else if((k===' '||k==='Enter')&&n.next&&!n.travel&&!focused){ev.preventDefault();transition('next',null,state.node)}
+ else if((k===' '||k==='Enter')&&n.next&&!isWalk(n)&&!focused){ev.preventDefault();transition('next',null,state.node)}
 })
 dialog.addEventListener('cancel',ev=>{ev.preventDefault();closeDialog()})
 document.addEventListener('visibilitychange',()=>{lastTime=null;save();motionPause();if(document.hidden){travelController?.clearInput?.();pauseReelVideo();audioStop()}else if(screen==='play'||screen==='cinematic'){audioStart();if(screen==='cinematic'){try{$('reel-video')?.play?.()?.catch?.(()=>{})}catch{}}}})
@@ -613,13 +565,12 @@ function tick(time){
  if(screen==='cinematic'&&reel&&!document.hidden){
   reel.elapsed+=dt;if(reel.elapsed>=reel.frames[reel.index][3]){pauseReelVideo();reel.elapsed=0;reel.index++;if(reel.index>=reel.frames.length)finishReel();else renderReel();}
  }else if(screen==='play'&&state&&!document.hidden&&!dialog.open){
-  if(travelController&&!travelFallback&&(!travelReady||arrivalLinger>0)){
+  if(travelController&&!travelReady){
    travelController.update(dt)
    const gait=travelController?.getState?.();
    if(gait?.moving&&Number.isFinite(gait.phase)){
     const beat=gait.phase<.5?0:1;if(lastStepBeat!==null&&beat!==lastStepBeat)cue('footstep');lastStepBeat=beat
    }else lastStepBeat=null
-   if(travelReady)arrivalLinger=Math.max(0,arrivalLinger-dt)
   }
   if(noticeLeft>0){noticeLeft-=dt;if(noticeLeft<=0&&$('notice'))$('notice').hidden=true}
   if(settings.timed&&E.timing(ep,state)){

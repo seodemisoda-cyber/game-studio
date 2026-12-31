@@ -438,3 +438,69 @@ dialog[data-mode="side-map"],dialog[data-mode="side-scene"]{width:min(800px,calc
 .reduce-motion .side-panorama,.reduce-motion .side-player-marker{animation:none}
 @media(prefers-reduced-motion:reduce){.side-panorama,.side-player-marker{animation:none}}
 @media(max-width:660px){.illustrated-actions{max-width:none;justify-content:stretch}.illustrated-actions button{flex:1 1 42%}.story-actions{justify-content:stretch}.story-actions button{flex:1}.side-route-caption{align-items:stretch;flex-direction:column}.side-route-caption .next{width:100%}.side-panorama{background-size:cover,auto 120%}.side-route-track{left:3%;right:3%}}
+
+/* v0.14 — the playable scene, not a map. All positions share one ground plane. */
+.film.sidewalk-mode .visual-space{aspect-ratio:16/9;min-height:0;max-height:none;overflow:hidden;background:#171c18}
+.film.sidewalk-mode .storybox{min-height:0;padding:13px clamp(16px,3vw,36px);background:#111b18;border-top:1px solid #bba37233}
+.film.sidewalk-mode .storybox .dialogue{max-width:none;width:100%}
+.film.sidewalk-mode .storybox .line{font-size:clamp(14px,1.55vw,20px);line-height:1.55;color:#e8e1cb}
+.film.sidewalk-mode .chapter-location{font-size:clamp(12px,1.4vw,19px);top:clamp(47px,6vw,88px)}
+.film.sidewalk-mode .shading{z-index:6;background:linear-gradient(180deg,#0a100fc7,transparent 33%,transparent 72%,#0d130f99);pointer-events:none}
+.film.sidewalk-mode .rain,.film.sidewalk-mode .previous-shot{display:none}
+.film.sidewalk-mode .travel-layer{background:#2d3028}
+.walk-world{position:absolute;inset:0 auto 0 0;width:var(--world-width,147.375%);height:100%;transform:translate3d(var(--camera,0%),0,0);will-change:transform;isolation:isolate;filter:brightness(calc(.78 + var(--hope,.5)*.36)) saturate(calc(.79 + var(--hope,.5)*.27));transition:filter 1s ease}
+.walk-backdrop{position:absolute;inset:0;background-image:var(--walk-bg);background-repeat:no-repeat;background-size:100% auto;background-position:center bottom}
+.walk-shade{position:absolute;inset:0;background:linear-gradient(0deg,#17171338,transparent 25%);pointer-events:none}
+.walk-actor{position:absolute;left:var(--x);bottom:var(--floor);height:var(--height);aspect-ratio:417/470;transform:translateX(-50%);z-index:3;pointer-events:none;isolation:isolate}
+.walk-ambient{z-index:1;filter:brightness(.85) saturate(.8);opacity:.95}
+.walk-sprite,.walk-hero-sprite{display:block;position:absolute;inset:auto auto 0 50%;width:auto;height:100%;aspect-ratio:417/470;transform-origin:center bottom;transform:translateX(-50%) scaleX(var(--face,var(--flip,1)));background-image:var(--sprite-image);background-size:400% 200%;background-position:var(--frame-x) var(--frame-y);background-repeat:no-repeat;filter:drop-shadow(2px 3px 2px #1a120a42)}
+.walk-sprite{animation:walk-breathe 4.2s ease-in-out infinite;animation-delay:calc(-1 * var(--breathe,0s))}
+@keyframes walk-breathe{0%,100%{scale:1 1}50%{scale:1 1.009}}
+.walk-shadow{position:absolute;z-index:-1;left:50%;bottom:-.8%;width:62%;height:4%;border-radius:50%;transform:translateX(-50%);background:radial-gradient(ellipse,#17140dbb 0%,#211b1466 37%,transparent 73%);filter:blur(1px)}
+.walk-hero{z-index:5;will-change:left}
+.walk-hero-sprite{height:var(--pose-height,100%);aspect-ratio:var(--sprite-ratio,417/470);background-size:var(--sprite-size,400% 200%);background-position:var(--sprite-pos,0% 0%);transform:translate(calc(-50% + var(--dx,0%)),var(--dy,0%)) scaleX(var(--flip,1));will-change:transform,background-position}
+.walk-person-name{position:absolute;bottom:100%;left:50%;transform:translateX(-50%);color:#f7e7c5;background:#131c18b9;box-shadow:0 1px 9px #0006;padding:4px 8px;border-radius:3px;white-space:nowrap;font-size:clamp(10px,1.1vw,14px);font-weight:600}
+.walk-mark{position:absolute;bottom:calc(100% + 25px);left:50%;transform:translateX(-50%);width:17px;height:17px;display:grid;place-items:center;border-radius:50%;border:1px solid #e8d49b99;color:#f6d392;background:#22281fd9;font-weight:800;box-shadow:0 0 12px #f6ce7455}
+.walk-mark.done{color:#a9cabb;box-shadow:none;border-color:#b1d5c982;font-size:11px}
+.walk-exit-sign{position:absolute;left:var(--x);bottom:6.5%;transform:translateX(-50%);z-index:3;white-space:nowrap;color:#f8dea1;background:#142019bd;padding:6px 10px;font-size:clamp(10px,1.2vw,15px);border-bottom:1px solid #c9a96b}
+.walk-exit-sign span{margin-left:.3em;color:#f0c778}
+.walk-object{position:absolute;left:var(--x);bottom:var(--floor);transform:translateX(-50%);display:grid;justify-items:center;gap:5px;z-index:2;pointer-events:none}
+.walk-object-gem{font-size:clamp(18px,3vw,36px);line-height:1;color:#ffe8aa;text-shadow:0 0 12px #e9ac55}
+.walk-object-gem.done{opacity:.42}
+.walk-object small{color:#eadab7;background:#1e271eac;border:1px solid #d9c18a33;padding:3px 7px;font-size:clamp(9px,1vw,12px);white-space:nowrap}
+.walk-goal{position:absolute;left:clamp(12px,2.5vw,32px);top:clamp(81px,9vw,132px);z-index:7;max-width:62%;padding:8px 13px;background:linear-gradient(90deg,#122018e8,#122018a0);border-left:2px solid #e2bd7a;box-shadow:0 3px 15px #0005;pointer-events:none}
+.walk-goal span{display:block;color:#e2bd7a;font-size:10px;font-weight:650;margin-bottom:4px}
+.walk-goal strong{font-size:clamp(12px,1.5vw,18px);color:#f9ebcd;font-weight:600}
+.walk-interaction{position:absolute;z-index:8;left:50%;bottom:4%;transform:translateX(-50%);max-width:72%;white-space:nowrap}
+.walk-interaction[hidden]{display:none}
+.walk-interaction .travel-interact{padding:8px 12px;min-height:36px;gap:7px}
+.walk-touch{position:absolute;right:clamp(10px,2vw,28px);bottom:4%;display:flex;gap:8px;z-index:8;touch-action:none}
+.walk-touch button{width:clamp(38px,5vw,58px);height:clamp(38px,5vw,58px);display:grid;place-items:center;background:#172219c9;color:#f2e4c1;border:1px solid #c9b58091;border-radius:7px;font-size:clamp(20px,2.5vw,32px);touch-action:none;user-select:none;box-shadow:0 3px 12px #0006}
+.walk-touch button.pressed,.walk-touch button:active{background:#dab77b;color:#17211a}
+.reduce-motion .walk-sprite,.motion-paused .walk-sprite{animation-play-state:paused}
+dialog[data-mode="side-scene"],dialog[data-mode="travel-observation"]{width:min(860px,calc(100% - 24px));max-width:860px;max-height:55svh;inset:auto 0 4vh;margin:auto;background:#15201bf2;border:1px solid #b5a1748f;border-radius:7px;box-shadow:0 -12px 44px #0008}
+dialog[data-mode="side-scene"]::backdrop,dialog[data-mode="travel-observation"]::backdrop{background:#080e0b25;backdrop-filter:none}
+dialog[data-mode="side-scene"] #dialog-content,dialog[data-mode="travel-observation"] #dialog-content{padding:13px 20px;max-height:54svh}
+dialog[data-mode="side-scene"] .modal-heading,dialog[data-mode="travel-observation"] .modal-heading{margin-bottom:3px}
+dialog[data-mode="side-scene"] .modal-heading h2,dialog[data-mode="travel-observation"] .modal-heading h2{font-size:16px;color:#cfbb8e}
+dialog[data-mode="side-scene"] .side-event-art{display:none}
+dialog[data-mode="side-scene"] .side-event-dialogue{padding:7px 0;min-height:0}
+dialog[data-mode="side-scene"] .side-event-dialogue .line{font-size:clamp(15px,1.8vw,20px)}
+dialog[data-mode="side-scene"] .side-options{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+dialog[data-mode="side-scene"] .side-options .choice{font-size:13px;padding:8px;align-items:flex-start}
+@media(max-width:650px){
+ .film.sidewalk-mode .visual-space{aspect-ratio:16/9}
+ .film.sidewalk-mode .chapter-location{display:none}
+ .walk-goal{top:46px;padding:6px 9px;max-width:65%}.walk-goal span{font-size:8px;margin-bottom:1px}.walk-goal strong{font-size:11px}
+ .walk-person-name{padding:2px 4px;font-size:9px}.walk-mark{bottom:calc(100% + 17px);width:12px;height:12px;font-size:9px}
+ .walk-touch{bottom:3%;right:7px;gap:5px}.walk-touch button{width:36px;height:36px;font-size:19px}
+ .walk-interaction{bottom:3%;left:9px;transform:none;max-width:66%}.walk-interaction .travel-interact{font-size:10px;min-height:32px;padding:5px 7px}.walk-interaction .travel-interact svg{width:14px;height:14px}
+ .walk-interaction kbd{display:none}.walk-exit-sign{padding:3px 4px;font-size:9px}
+ dialog[data-mode="side-scene"] .side-options{grid-template-columns:1fr;gap:4px}dialog[data-mode="side-scene"] .side-options .choice{font-size:12px}
+ dialog[data-mode="side-scene"],dialog[data-mode="travel-observation"]{max-height:64svh;bottom:2vh}
+ dialog[data-mode="side-scene"] #dialog-content,dialog[data-mode="travel-observation"] #dialog-content{max-height:63svh;padding:10px 13px}
+}
+.film.walk-conversation .walk-goal,.film.walk-conversation .walk-touch,.film.walk-conversation .walk-interaction,.film.walk-conversation .walk-exit-sign,.film.walk-conversation .walk-mark{display:none}
+.film.walk-conversation .storybox .dialogue{max-width:75%}
+.film.walk-conversation .storybox .choice-panel{flex:1}
+@media(max-width:650px){.film.walk-conversation .storybox .dialogue{max-width:none}.film.walk-conversation .storybox{display:block}.film.walk-conversation .storybox .story-actions{margin-top:8px}}

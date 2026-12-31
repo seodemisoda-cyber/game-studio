@@ -8,15 +8,14 @@
       "entry": "cinematic/index.html",
       "readme": "cinematic/README.md",
       "dimensions": [
-        "2D",
-        "3D"
+        "2D"
       ],
       "genres": [
-        "역사 시네마틱 어드벤처",
+        "역사 횡스크롤 스토리 어드벤처",
         "선택형 내러티브",
         "교육"
       ],
-      "runtime": "브라우저 JavaScript / HTML / CSS / WebGL",
+      "runtime": "브라우저 JavaScript / HTML / CSS",
       "platforms": [
         "PC 웹",
         "모바일 웹"
