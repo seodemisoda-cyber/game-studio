@@ -5,7 +5,7 @@
 (() => {
   'use strict';
   const VERSION = 1;
-  const SHOTS = new Set(['street','alley','lee','press','storm','choice','dawn','room','ymca-street','ymca-hall','ymca-lee','ymca-class','ymca-crisis','ymca-night','ymca-open','ymca-dawn','y3-street','y3-meeting','y3-crisis','y3-dawn','y4-march','y4-class','y5-meeting','y5-liberation','mentor-book','mentor-hall','mentor-class','mentor-last','mentor-archive','ending-true','ending-normal','ending-bad','ending-verybad','ending-classroom','ending-archives','ending-reconcile','ending-paths']);
+  const SHOTS = new Set(['street','alley','lee','press','storm','choice','dawn','room','ymca-street','ymca-hall','ymca-lee','ymca-class','ymca-crisis','ymca-night','ymca-open','ymca-dawn','y3-street','y3-meeting','y3-crisis','y3-dawn','y4-march','y4-class','y5-meeting','y5-liberation','mentor-book','mentor-hall','mentor-class','mentor-last','mentor-archive','ending-true','ending-normal','ending-bad','ending-verybad','ending-classroom','ending-archives','ending-reconcile','ending-paths','incident-minu','incident-letter','incident-class','incident-reunion']);
   const STAT_KEYS = ['trust','light','record'];
   const STAT_RANGE = { trust:[-20,20], light:[0,100], record:[0,100] };
   const own = (o,k) => Object.prototype.hasOwnProperty.call(o,k);
@@ -43,6 +43,8 @@
       if(own(n,'chapter')&&![1,2,3,4,5].includes(n.chapter))fail(at+'invalid chapter');
       if(own(n,'travel')&&(type!=='next'||!obj(n.travel)||!['street','courtyard','federation','school','archive'].includes(n.travel.route)||!str(n.travel.objective)))fail(at+'invalid travel route');
       if(own(n,'chapterEnd')&&(type!=='next'||!obj(n.chapterEnd)||!str(n.chapterEnd.title)||!str(n.chapterEnd.summary)))fail(at+'invalid chapter recap');
+      if(own(n,'echo')&&(!str(n.echo)||type!=='next'))fail(at+'invalid memory echo');
+      if(own(n,'event')&&(!str(n.event)||type!=='next'))fail(at+'invalid incident entry');
       if(own(n,'location')&&!str(n.location))fail(at+'location must be nonempty');
       if(own(n,'fact')&&(!str(n.fact)||!own(facts,n.fact))) fail(at+'unknown fact '+n.fact);
       if(own(n,'set')&&!effectsValid(n.set))fail(at+'invalid stat deltas');

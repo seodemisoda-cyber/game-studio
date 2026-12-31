@@ -327,3 +327,12 @@ dialog[data-mode="gallery"],dialog[data-mode="gallery-detail"],dialog[data-mode=
 .rewind-row .utility{min-height:40px;padding:8px 12px;white-space:nowrap}
 .end-buttons [data-action="rewind"]{max-width:none}
 @media(max-width:415px){.gallery-grid{gap:8px}.gallery-copy{padding:9px;gap:5px}.gallery-copy strong{font-size:14px}.gallery-copy p{font-size:11px}.gallery-copy .utility{font-size:11px;padding:7px}.rewind-row{gap:8px}.rewind-row strong{font-size:13px}.rewind-row .utility{padding:7px 9px}}
+
+/* v0.9 character- and choice-driven incident illustrations. */
+.art[data-shot="incident-minu"]{background-image:var(--shot-incident-minu);background-size:cover;background-position:center}
+.art[data-shot="incident-letter"]{background-image:var(--shot-incident-letter);background-size:cover;background-position:center}
+.art[data-shot="incident-class"]{background-image:var(--shot-incident-class);background-size:cover;background-position:center}
+.art[data-shot="incident-reunion"]{background-image:var(--shot-incident-reunion);background-size:cover;background-position:center}
+.film[data-shot="incident-letter"] .rain{display:block;opacity:.27}
+.film[data-shot="incident-letter"].action-mode .rain{display:none}
+.film[data-shot="incident-letter"].action-mode .hotspot{border-color:#f5c57b;box-shadow:0 0 0 4px #f1bc5c24,0 4px 12px #0009}

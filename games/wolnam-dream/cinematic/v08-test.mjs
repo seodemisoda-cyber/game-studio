@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import {loadCampaign} from './campaign.mjs'
 import './engine.js'
-const E=globalThis.WolnamCinema,ep=loadCampaign(),old=loadCampaign({revision:7})
+const E=globalThis.WolnamCinema,ep=loadCampaign({revision:8}),old=loadCampaign({revision:7})
 const clone=s=>JSON.parse(JSON.stringify(s)),c=(e,s)=>e.nodes[s.node].choice||e.nodes[s.node].action
 const walk=(e,indices,stop=()=>false)=>{let s=E.create(e),i=0,steps=0,states=[];while(!s.finished&&!stop(s)){const q=c(e,s);assert.ok(q?E.choose(e,s,q.options[indices[i++]??0].id):E.advance(e,s));assert.ok(++steps<Object.keys(e.nodes).length);states.push(clone(s))}return {s,states}}
 assert.ok(E.validateEpisode(ep));assert.equal(Object.keys(ep.nodes).length,289);assert.equal(Object.keys(old.nodes).length,265);assert.equal(ep.endings.length,8)

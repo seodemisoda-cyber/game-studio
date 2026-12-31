@@ -4,10 +4,14 @@ const E=window.WolnamCinema,ep=window.WC_EPISODE
 E.validateEpisode(ep)
 const $=id=>document.getElementById(id),app=$('app'),dialog=$('dialog'),content=$('dialog-content')
 const ASSET=id=>window.WC_ASSETS?.[id]||(id==='score'?'../web/assets/score.mp3':'assets/'+id+'.webp')
-const shots=['street','alley','lee','press','storm','choice','dawn','room','ymca-street','ymca-hall','ymca-lee','ymca-class','ymca-crisis','ymca-night','ymca-open','ymca-dawn','y3-street','y3-meeting','y3-crisis','y3-dawn','y4-march','y4-class','y5-meeting','y5-liberation','mentor-book','mentor-hall','mentor-class','mentor-last','mentor-archive','ending-true','ending-normal','ending-bad','ending-verybad','ending-classroom','ending-archives','ending-reconcile','ending-paths']
+const shots=['street','alley','lee','press','storm','choice','dawn','room','ymca-street','ymca-hall','ymca-lee','ymca-class','ymca-crisis','ymca-night','ymca-open','ymca-dawn','y3-street','y3-meeting','y3-crisis','y3-dawn','y4-march','y4-class','y5-meeting','y5-liberation','mentor-book','mentor-hall','mentor-class','mentor-last','mentor-archive','ending-true','ending-normal','ending-bad','ending-verybad','ending-classroom','ending-archives','ending-reconcile','ending-paths','incident-minu','incident-letter','incident-class','incident-reunion']
 for(const id of shots)document.documentElement.style.setProperty('--shot-'+id,'url("'+ASSET(id)+'")')
 // Camera targets are authored from our original illustrations, never from the reference video.
 const framing={
+ 'incident-minu':{'나래':[23,25,1.13],'한결':[40,19,1.13],'민우':[73,25,1.15],'상인':[37,49,1.11]},
+ 'incident-letter':{'한결':[15,26,1.12],'민우':[38,29,1.12],'수연':[66,34,1.14],'나래':[87,27,1.1]},
+ 'incident-class':{'한결':[24,22,1.11],'이상재':[49,29,1.14],'상인':[28,51,1.10],'학생':[65,50,1.11]},
+ 'incident-reunion':{'나래':[12,30,1.10],'한결':[32,25,1.12],'민우':[70,27,1.12],'수연':[91,23,1.10]},
  alley:{'나래':[32,39,1.23],'한결':[70,32,1.22]},
  choice:{'나래':[32,36,1.22],'한결':[77,30,1.20]},
  lee:{'이상재':[58,34,1.15]},
@@ -64,7 +68,7 @@ try{const found=JSON.parse(localStorage.getItem(endingsKey));if(Array.isArray(fo
 let travelController=null,travelNode=null,travelReady=false,travelFallback=false,arrivalLinger=0,previewChapter=2,lastStepBeat=null,travelNearby=null,activeObservation=null
 try{const saved=JSON.parse(localStorage.getItem(settingsKey));if(saved)for(const k of Object.keys(defaults))if(typeof saved[k]==='boolean')settings[k]=saved[k]
  const savedState=JSON.parse(localStorage.getItem(storageKey));
- const priorGraphs=[window.WC_V07_EPISODE,window.WC_V06_EPISODE,window.WC_LEGACY_EPISODE].filter(Boolean);
+ const priorGraphs=[window.WC_V08_EPISODE,window.WC_V07_EPISODE,window.WC_V06_EPISODE,window.WC_LEGACY_EPISODE].filter(Boolean);
  const migrate=old=>E.migrateCampaign(ep,old)||priorGraphs.map(p=>()=>E.migrateRevised(ep,p,old)).reduce((value,fn)=>value||fn(),null);
  if(savedState){
   // Preserve the actual completed ending of a verified old save even if the
@@ -86,7 +90,7 @@ function cue(kind){
  const src=ctx.createBufferSource(),f=ctx.createBiquadFilter(),g=ctx.createGain();src.buffer=buffer;f.type=kind==='storm'||kind==='footstep'?'lowpass':'bandpass';f.frequency.value=kind==='storm'?380:kind==='page'?1300:kind==='urgent'?430:kind==='footstep'?240:600;g.gain.value=kind==='storm'?.17:kind==='page'?.07:kind==='urgent'?.055:kind==='footstep'?.042:.035;src.connect(f);f.connect(g);g.connect(ctx.destination);src.start()
  }catch{}
 }
-function musicMix(node){if(!settings.sound)return;score.volume=['storm','ymca-crisis','y3-crisis'].includes(node?.shot)?.10:['dawn','ymca-dawn','y3-dawn','y5-liberation','mentor-class'].includes(node?.shot)?.23:.19}
+function musicMix(node){if(!settings.sound)return;score.volume=['storm','ymca-crisis','y3-crisis','incident-letter'].includes(node?.shot)?.10:['dawn','ymca-dawn','y3-dawn','y5-liberation','mentor-class'].includes(node?.shot)?.23:.19}
 function save(){if(!state)return;try{localStorage.setItem(storageKey,JSON.stringify(state));storageOK=true}catch{storageOK=false}}
 function saveSettings(){try{localStorage.setItem(settingsKey,JSON.stringify(settings))}catch{storageOK=false}}
 function applySettings(){app.classList.toggle('reduce-motion',!settings.motion);travelController?.setReducedMotion?.(!settings.motion);if(!settings.sound)audioStop()}
@@ -127,7 +131,7 @@ function menu(){
  app.innerHTML='<section class="game-shell menu-shell"><div class="menu">'+calmArt()+
  '<div class="menu-content"><div class="menu-kicker">이상재 서거 100주기 기념 역사 어드벤처</div><h1 class="title">월남의 꿈</h1><p class="title-en">Log-인, He:story</p><h2 class="episode-name">빛으로 이어진 다섯 시대</h2><p class="menu-blurb">1898년 종로에서 1945년 광복까지.<br>당신이 남긴 목소리가 다음 시대를 밝힙니다.</p><div class="menu-actions">'+
  (resume?button('continue','이어하기 '+icon('arrow'),'menu-btn')+button('new-confirm','처음부터 '+icon('replay'),'menu-btn secondary'):button('new','새 이야기 시작 '+icon('arrow'),'menu-btn')+(state?.finished?button('continue','지난 결말 보기 '+icon('book'),'menu-btn secondary'):''))+
- button('chapters','시대별 이야기 '+icon('book'),'menu-btn secondary')+button('gallery','기억의 서가 <span class="gallery-count">'+discoveredEndings.size+' / '+endingCatalog.length+'</span>','menu-btn secondary')+button('settings','게임 설정 '+icon('gear'),'menu-btn secondary')+'</div>'+(migrated?'<p class="migration-note">이전 저장을 이어갈 때 새로 추가된 선택은 기본값으로 적용되었습니다. 1화를 다시 체험하면 직접 선택할 수 있습니다.</p>':'')+(restoredEndingChanged?'<p class="migration-note">이전 결말은 서가에 보존했습니다. 새 버전에서는 같은 선택이 다른 후일담으로 이어질 수 있습니다.</p>':'')+'</div><div class="menu-foot"><span>다섯 개의 에피소드 · v0.8</span><button type="button" data-action="about">역사와 창작</button></div></div></section>'
+ button('chapters','시대별 이야기 '+icon('book'),'menu-btn secondary')+button('gallery','기억의 서가 <span class="gallery-count">'+discoveredEndings.size+' / '+endingCatalog.length+'</span>','menu-btn secondary')+button('settings','게임 설정 '+icon('gear'),'menu-btn secondary')+'</div>'+(migrated?'<p class="migration-note">이전 저장을 이어갈 때 새로 추가된 선택은 기본값으로 적용되었습니다. 해당 시대를 다시 체험하거나 엔딩에서 선택을 되돌리면 직접 결정할 수 있습니다.</p>':'')+(restoredEndingChanged?'<p class="migration-note">이전 결말은 서가에 보존했습니다. 새 버전에서는 같은 선택이 다른 후일담으로 이어질 수 있습니다.</p>':'')+'</div><div class="menu-foot"><span>다섯 개의 에피소드 · v0.9</span><button type="button" data-action="about">역사와 창작</button></div></div></section>'
  applySettings()
 }
 function rainMarkup(){return '<div class="rain" aria-hidden="true">'+Array.from({length:42},(_,i)=>'<i style="--x:'+((i*31+9)%100)+'%;--h:'+(34+i%5*9)+'px;--t:'+(.65+i%6*.11).toFixed(2)+'s;--d:-'+(i*.13).toFixed(2)+'s"></i>').join('')+'</div><div class="loose-papers" aria-hidden="true">'+Array.from({length:7},(_,i)=>'<i style="--x:'+(16+i*12)+'%;--y:'+(34+(i*23)%43)+'%;--r:'+(i*53)+'deg;--d:-'+(i*.36)+'s"></i>').join('')+'</div>'}
@@ -209,7 +213,8 @@ function travelPanel(n){
 function choicePanel(n){
  const c=n.choice||n.action,timer=E.timing(ep,state),isAction=!!n.action
  const optionHtml=c.options.map((o,i)=>button('choose','<span class="number">'+(i+1)+'</span><span>'+esc(o.label)+'</span>','choice','data-option="'+esc(o.id)+'" data-node="'+esc(state.node)+'"')).join('')
- const progress=n.chapter===1?'<p class="decision-progress">첫째 날 · 결정 '+(state.history.filter(h=>ep.nodes[h.node]?.chapter===1).length+1)+' / 7</p>':'';
+ const count=Object.values(ep.nodes).filter(x=>x.chapter===n.chapter&&(x.choice||x.action)).length;
+ const progress='<p class="decision-progress">'+(n.chapter===1?'첫째 날':'제'+n.chapter+'화')+' · 결정 '+(state.history.filter(h=>ep.nodes[h.node]?.chapter===n.chapter).length+1)+' / '+count+'</p>';
  return '<div class="choice-panel'+(isAction?' action':'')+'">'+progress+'<p class="choice-prompt">'+esc(c.prompt)+'</p>'+
  (timer&&settings.timed?'<div class="timer-caption"><span>'+icon('clock')+' 선택할 시간</span><span id="timer-seconds">'+Math.ceil(state.remaining)+'초</span></div><div class="choice-timer" id="timer-bar" role="progressbar" aria-label="남은 선택 시간" aria-valuemin="0" aria-valuemax="'+timer.seconds+'" aria-valuenow="'+Math.ceil(state.remaining)+'"><i></i></div>':'')+
  (isAction?'<p class="action-help">장면 속 표시를 누르거나 아래에서 선택하세요.</p>':'')+'<div class="choice-options">'+optionHtml+'</div></div>'
@@ -273,6 +278,8 @@ function renderNode(callback=''){
   setText($('controls-hint'),!storageOK?'저장할 수 없는 브라우저 환경 · 현재 플레이는 가능':n.action?'장면 표시 클릭 또는 1 · 2 · 3':n.choice?'선택지 클릭 또는 1 · 2 · 3':'스페이스 / 엔터 또는 계속')
  }
  if(callback)choiceNotice(callback)
+ else if(first&&n.event){showNotice(n.event,'돌발 상황','wary');cue('page')}
+ else if(first&&n.echo)showNotice(n.echo,'지난 선택의 기억','neutral')
  else if(first&&n.fact&&state.facts.includes(n.fact))showNotice(ep.facts[n.fact].title,'새로운 역사 기록')
  const count=$('journal-button');if(count)count.setAttribute('aria-label','역사 수첩 · '+state.facts.length+'개')
  updateTimer()
