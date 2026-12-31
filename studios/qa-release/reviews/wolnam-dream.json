@@ -106,7 +106,9 @@
         "games/wolnam-dream/cinematic/style.css",
         "studios/asset-studio/packages/wolnam-cinematic/manifest.json",
         "studios/model-rigging/character/README.md",
-        "studios/model-rigging/character/validate_hangeol.py"
+        "studios/model-rigging/character/validate_hangeol.py",
+        "games/wolnam-dream/cinematic/media-test.mjs",
+        "games/wolnam-dream/cinematic/visuals.mjs"
       ]
     },
     {
@@ -126,7 +128,9 @@
         "games/wolnam-dream/investigation/continuity-test.mjs",
         "games/wolnam-dream/cinematic/README.md",
         "games/wolnam-dream/cinematic/build.mjs",
-        "games/wolnam-dream/cinematic/campaign-test.mjs"
+        "games/wolnam-dream/cinematic/campaign-test.mjs",
+        "games/wolnam-dream/cinematic/media-test.mjs",
+        "games/wolnam-dream/cinematic/visuals.mjs"
       ]
     }
   ]

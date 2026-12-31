@@ -3,11 +3,13 @@
 const E=window.WolnamCinema,ep=window.WC_EPISODE
 E.validateEpisode(ep)
 const $=id=>document.getElementById(id),app=$('app'),dialog=$('dialog'),content=$('dialog-content')
-const ASSET=id=>window.WC_ASSETS?.[id]||(id==='score'?'../web/assets/score.mp3':'assets/'+id+'.webp')
-const shots=['street','alley','lee','press','storm','choice','dawn','room','ymca-street','ymca-hall','ymca-lee','ymca-class','ymca-crisis','ymca-night','ymca-open','ymca-dawn','y3-street','y3-meeting','y3-crisis','y3-dawn','y4-march','y4-class','y5-meeting','y5-liberation','mentor-book','mentor-hall','mentor-class','mentor-last','mentor-archive','ending-true','ending-normal','ending-bad','ending-verybad','ending-classroom','ending-archives','ending-reconcile','ending-paths','incident-minu','incident-letter','incident-class','incident-reunion']
+const visuals=window.WC_VISUALS||{shots:[],cuts:{},framing:{},clips:{},moments:{}};
+const ASSET=id=>window.WC_ASSETS?.[id]||(id==='score'?'../web/assets/score.mp3':'assets/'+id+(visuals.clips[id]?'.mp4':'.webp'))
+const shots=['street','alley','lee','press','storm','choice','dawn','room','ymca-street','ymca-hall','ymca-lee','ymca-class','ymca-crisis','ymca-night','ymca-open','ymca-dawn','y3-street','y3-meeting','y3-crisis','y3-dawn','y4-march','y4-class','y5-meeting','y5-liberation','mentor-book','mentor-hall','mentor-class','mentor-last','mentor-archive','ending-true','ending-normal','ending-bad','ending-verybad','ending-classroom','ending-archives','ending-reconcile','ending-paths','incident-minu','incident-letter','incident-class','incident-reunion',...visuals.shots]
 for(const id of shots)document.documentElement.style.setProperty('--shot-'+id,'url("'+ASSET(id)+'")')
 // Camera targets are authored from our original illustrations, never from the reference video.
 const framing={
+ ...visuals.framing,
  'incident-minu':{'나래':[23,25,1.13],'한결':[40,19,1.13],'민우':[73,25,1.15],'상인':[37,49,1.11]},
  'incident-letter':{'한결':[15,26,1.12],'민우':[38,29,1.12],'수연':[66,34,1.14],'나래':[87,27,1.1]},
  'incident-class':{'한결':[24,22,1.11],'이상재':[49,29,1.14],'상인':[28,51,1.10],'학생':[65,50,1.11]},
@@ -103,35 +105,51 @@ const chapterMeta=[
 // A short authored in-engine sequence at each era boundary. No network video,
 // no story effects, and no waiting on external media. Every frame is skippable.
 const chapterReels={
- 1:[['street','1898 · 한성','나라의 앞날을 두고, 사람들이 거리에서 목소리를 내기 시작했다.',3.7],['lee','월남 이상재','그 속에서 한 청년은 사람들의 이야기를 기록하기 시작한다.',3.8],['dawn','월남의 꿈','Log-인, He:story',3.4]],
- 2:[['mentor-book','1904 · 한성','오랜 시간이 흐른 뒤, 다시 펼친 한 권의 책.',3.6],['ymca-street','제2화','누구에게나 열린 문',3.3]],
+ 1:[['street','1898 · 한성','나라의 앞날을 두고, 사람들이 거리에서 목소리를 내기 시작했다.',3.7],['cut-lee','월남 이상재','그 속에서 한 청년은 사람들의 이야기를 기록하기 시작한다.',3.8],['dawn','월남의 꿈','Log-인, He:story',3.4]],
+ 2:[['mentor-book','1904 · 한성','오랜 시간이 흐른 뒤, 다시 펼친 한 권의 책.',3.6],['cut-minu','제2화','누구에게나 열린 문',3.3]],
  3:[['y3-street','1913 · 경성','거리의 모습도, 사람들의 얼굴도 달라졌다.',3.6],['mentor-hall','제3화','멀리 닿는 불빛',3.3]],
- 4:[['y4-march','1919 · 경성','거리로 나온 목소리, 그리고 달라진 세상.',3.6],['mentor-class','제4화','꺼지지 않는 배움',3.3]],
- 5:[['mentor-last','1927 · 경성','오랜 세월 함께 남긴 약속은 이제 다음 세대로 향한다.',3.6],['y5-meeting','제5화','오늘을 건네는 사람들',3.3]]
+ 4:[['cut-march','1919 · 경성','거리로 나온 목소리, 그리고 달라진 세상.',3.6],['mentor-class','제4화','꺼지지 않는 배움',3.3]],
+ 5:[['cut-farewell','1927 · 경성','오랜 세월 함께 남긴 약속은 이제 다음 세대로 향한다.',3.6],['y5-meeting','제5화','오늘을 건네는 사람들',3.3]]
 };
 function renderReel(){
  const f=reel?.frames[reel.index];if(!f)return finishReel();
- const [shot,heading,subtitle,duration]=f;
- app.innerHTML='<section class="game-shell reel-shell" aria-label="시대 전환 시네마틱"><div class="reel-frame" style="--reel-image:url(&quot;'+ASSET(shot)+'&quot;);--reel-duration:'+duration+'s"><div class="reel-image"></div><div class="reel-grade"></div><div class="reel-bars"></div><div class="reel-caption" aria-live="polite"><p class="reel-date">'+esc(heading)+'</p><h2>'+esc(subtitle)+'</h2></div><div class="reel-toolbar"><span>월남의 꿈</span>'+button('reel-skip','건너뛰기 '+icon('arrow'),'reel-skip','aria-label="시네마틱 건너뛰기"')+'</div><div class="reel-progress" aria-hidden="true">'+reel.frames.map((_,i)=>'<i'+(i<reel.index?' class="done"':i===reel.index?' class="playing"':'')+'></i>').join('')+'</div></div></section>';
+ const [shot,heading,subtitle,duration,clip]=f;
+ const playMotion=!!(clip&&settings.motion);
+ const movie=playMotion?'<video id="reel-video" class="reel-video" muted autoplay playsinline preload="auto" aria-hidden="true" src="'+esc(ASSET(clip))+'"></video>':'';
+ app.innerHTML='<section class="game-shell reel-shell" aria-label="시대 전환 시네마틱"><div class="reel-frame" style="--reel-image:url(&quot;'+ASSET(shot)+'&quot;);--reel-duration:'+duration+'s"><div class="reel-image"></div>'+movie+'<div class="reel-grade"></div><div class="reel-bars"></div><div class="reel-caption" aria-live="polite"><p class="reel-date">'+esc(heading)+'</p><h2>'+esc(subtitle)+'</h2></div><div class="reel-toolbar"><span>월남의 꿈</span>'+button('reel-skip','건너뛰기 '+icon('arrow'),'reel-skip','aria-label="시네마틱 건너뛰기"')+'</div><div class="reel-progress" aria-hidden="true">'+reel.frames.map((_,i)=>'<i'+(i<reel.index?' class="done"':i===reel.index?' class="playing"':'')+'></i>').join('')+'</div></div></section>';
  applySettings();
+ if(playMotion){
+  const video=$('reel-video');
+  if(video){
+   // The still remains visible until playback actually starts. Unsupported
+   // codecs, blocked autoplay or failed media need no special user action.
+   video.addEventListener('playing',()=>{if($('reel-video')===video)video.classList.add('is-playing')});
+   video.addEventListener('error',()=>video.classList.remove('is-playing'));
+   try{video.muted=true;video.play?.()?.catch?.(()=>video.classList.remove('is-playing'))}catch{}
+  }
+ }
+}
+function pauseReelVideo(){try{$('reel-video')?.pause?.()}catch{}}
+function startReelFrames(frames){
+ stopTravel();closeDialog(false);screen='cinematic';reel={frames,index:0,elapsed:0};lastTime=null;
+ renderReel();audioStart();
 }
 function startReel(chapter){
  if(!settings.cinematics||!chapterReels[chapter]){playShell();return;}
- stopTravel();closeDialog(false);screen='cinematic';reel={frames:chapterReels[chapter],index:0,elapsed:0};lastTime=null;
- renderReel();audioStart();
+ startReelFrames(chapterReels[chapter]);
 }
 function finishReel(){
  if(screen!=='cinematic')return;
- reel=null;lastTime=null;playShell();audioStart();
+ pauseReelVideo();reel=null;lastTime=null;playShell();audioStart();
 }
 function menu(){
- stopTravel();screen='menu';reel=null;lastTime=null;lastShot=null;audioStop();closeDialog(false)
+ stopTravel();screen='menu';pauseReelVideo();reel=null;lastTime=null;lastShot=null;audioStop();closeDialog(false)
  const migrated=state?.history?.some(h=>h.autoRestored===true&&ep.nodes[h.node]?.migrationDefault===h.id);
  const resume=state&&!state.finished
  app.innerHTML='<section class="game-shell menu-shell"><div class="menu">'+calmArt()+
  '<div class="menu-content"><div class="menu-kicker">이상재 서거 100주기 기념 역사 어드벤처</div><h1 class="title">월남의 꿈</h1><p class="title-en">Log-인, He:story</p><h2 class="episode-name">빛으로 이어진 다섯 시대</h2><p class="menu-blurb">1898년 종로에서 1945년 광복까지.<br>당신이 남긴 목소리가 다음 시대를 밝힙니다.</p><div class="menu-actions">'+
  (resume?button('continue','이어하기 '+icon('arrow'),'menu-btn')+button('new-confirm','처음부터 '+icon('replay'),'menu-btn secondary'):button('new','새 이야기 시작 '+icon('arrow'),'menu-btn')+(state?.finished?button('continue','지난 결말 보기 '+icon('book'),'menu-btn secondary'):''))+
- button('chapters','시대별 이야기 '+icon('book'),'menu-btn secondary')+button('gallery','기억의 서가 <span class="gallery-count">'+discoveredEndings.size+' / '+endingCatalog.length+'</span>','menu-btn secondary')+button('settings','게임 설정 '+icon('gear'),'menu-btn secondary')+'</div>'+(migrated?'<p class="migration-note">이전 저장을 이어갈 때 새로 추가된 선택은 기본값으로 적용되었습니다. 해당 시대를 다시 체험하거나 엔딩에서 선택을 되돌리면 직접 결정할 수 있습니다.</p>':'')+(restoredEndingChanged?'<p class="migration-note">이전 결말은 서가에 보존했습니다. 새 버전에서는 같은 선택이 다른 후일담으로 이어질 수 있습니다.</p>':'')+'</div><div class="menu-foot"><span>다섯 개의 에피소드 · v0.9</span><button type="button" data-action="about">역사와 창작</button></div></div></section>'
+ button('chapters','시대별 이야기 '+icon('book'),'menu-btn secondary')+button('gallery','기억의 서가 <span class="gallery-count">'+discoveredEndings.size+' / '+endingCatalog.length+'</span>','menu-btn secondary')+button('settings','게임 설정 '+icon('gear'),'menu-btn secondary')+'</div>'+(migrated?'<p class="migration-note">이전 저장을 이어갈 때 새로 추가된 선택은 기본값으로 적용되었습니다. 해당 시대를 다시 체험하거나 엔딩에서 선택을 되돌리면 직접 결정할 수 있습니다.</p>':'')+(restoredEndingChanged?'<p class="migration-note">이전 결말은 서가에 보존했습니다. 새 버전에서는 같은 선택이 다른 후일담으로 이어질 수 있습니다.</p>':'')+'</div><div class="menu-foot"><span>다섯 개의 에피소드 · v0.10</span><button type="button" data-action="about">역사와 창작</button></div></div></section>'
  applySettings()
 }
 function rainMarkup(){return '<div class="rain" aria-hidden="true">'+Array.from({length:42},(_,i)=>'<i style="--x:'+((i*31+9)%100)+'%;--h:'+(34+i%5*9)+'px;--t:'+(.65+i%6*.11).toFixed(2)+'s;--d:-'+(i*.13).toFixed(2)+'s"></i>').join('')+'</div><div class="loose-papers" aria-hidden="true">'+Array.from({length:7},(_,i)=>'<i style="--x:'+(16+i*12)+'%;--y:'+(34+(i*23)%43)+'%;--r:'+(i*53)+'deg;--d:-'+(i*.36)+'s"></i>').join('')+'</div>'}
@@ -229,18 +247,19 @@ function renderNode(callback=''){
  const n=nodeNow(),film=$('film'),art=$('art'),visual=$('interact-area'),story=$('storybox'),end=$('endcard')
  if(!n||!film||!art)return
  const previous=enteredNode,first=previous!==state.node;enteredNode=state.node
- film.dataset.shot=n.shot;film.dataset.speaker=n.speaker;film.classList.toggle('action-mode',!!n.action);film.classList.toggle('travel-mode',!!n.travel)
- const focus=!n.travel&&!n.action&&!n.chapterEnd&&!n.end?framing[n.shot]?.[n.speaker]:null;
+ const shot=visuals.cuts[state.node]||n.shot;
+ film.dataset.shot=shot;film.dataset.speaker=n.speaker;film.classList.toggle('action-mode',!!n.action);film.classList.toggle('travel-mode',!!n.travel)
+ const focus=!n.travel&&!n.action&&!n.chapterEnd&&!n.end?framing[shot]?.[n.speaker]:null;
  film.classList.toggle('speaker-focus',!!focus);
  if(focus){art.style.setProperty('--focus-x',focus[0]+'%');art.style.setProperty('--focus-y',focus[1]+'%');art.style.setProperty('--focus-scale',String(focus[2]));}
  // The 3D-to-illustration cut is a short dissolve, independent of story input.
  if(first&&previous&&ep.nodes[previous]?.travel&&!n.travel){film.classList.remove('travel-cut');void film.offsetWidth;film.classList.add('travel-cut');}else if(first)film.classList.remove('travel-cut');
  const chapter=n.chapter||1,epLabel=$('episode-label');if(epLabel)epLabel.innerHTML='EPISODE 0'+chapter+'<strong>'+esc(ep.chapters?.[chapter]||'목소리가 남는 밤')+'</strong>';if(!n.travel&&travelNode)stopTravel()
  // Preserve the image across spoken lines; camera cuts happen only on shot changes.
- if(lastShot!==n.shot){
-  art.dataset.shot=n.shot;art.classList.remove('fresh');void art.offsetWidth;art.classList.add('fresh')
+ if(lastShot!==shot){
+  art.dataset.shot=shot;art.classList.remove('fresh');void art.offsetWidth;art.classList.add('fresh')
   if(['storm','ymca-crisis','y3-crisis'].includes(n.shot))cue('storm')
-  lastShot=n.shot
+  lastShot=shot
  }
  const hope=Math.max(0,Math.min(100,state.stats.light));
  film.style.setProperty('--scene-light',String(.53+.78*hope/100));
@@ -297,7 +316,7 @@ function transition(type,id,expected=state?.node){
  if(screen!=='play'||dialog.open||!state||state.finished)return
  if(nodeNow()?.travel&&(!travelReady&&!travelFallback))return
  const prior=state.node,ok=type==='next'?E.advance(ep,state,expected):E.choose(ep,state,id,false,expected)
- if(ok){save();cue(type==='choose'?(ep.nodes[prior].action?'page':'choose'):'next');const last=type==='choose'?state.history.at(-1):null;if(ep.nodes[prior].chapter!==nodeNow().chapter){startReel(nodeNow().chapter)}else renderNode(last||null);lastTime=null}
+ if(ok){save();cue(type==='choose'?(ep.nodes[prior].action?'page':'choose'):'next');const last=type==='choose'?state.history.at(-1):null;if(ep.nodes[prior].chapter!==nodeNow().chapter){startReel(nodeNow().chapter)}else if(settings.cinematics&&visuals.moments[state.node])startReelFrames(visuals.moments[state.node]);else renderNode(last||null);lastTime=null}
 }
 function heading(title){return '<div class="modal-heading"><h2>'+esc(title)+'</h2>'+button('close',icon('close'),'utility','aria-label="닫기"')+'</div>'}
 function galleryCard(id,index){
@@ -429,11 +448,11 @@ document.addEventListener('keydown',ev=>{
  else if((k===' '||k==='Enter')&&n.next&&!n.travel&&!focused){ev.preventDefault();transition('next',null,state.node)}
 })
 dialog.addEventListener('cancel',ev=>{ev.preventDefault();closeDialog()})
-document.addEventListener('visibilitychange',()=>{lastTime=null;save();if(document.hidden){travelController?.clearInput?.();audioStop()}else if(screen==='play'||screen==='cinematic')audioStart()})
+document.addEventListener('visibilitychange',()=>{lastTime=null;save();if(document.hidden){travelController?.clearInput?.();pauseReelVideo();audioStop()}else if(screen==='play'||screen==='cinematic'){audioStart();if(screen==='cinematic'){try{$('reel-video')?.play?.()?.catch?.(()=>{})}catch{}}}})
 function tick(time){
  const dt=lastTime===null?0:Math.min(.25,Math.max(0,(time-lastTime)/1000));lastTime=time
  if(screen==='cinematic'&&reel&&!document.hidden){
-  reel.elapsed+=dt;if(reel.elapsed>=reel.frames[reel.index][3]){reel.elapsed=0;reel.index++;if(reel.index>=reel.frames.length)finishReel();else renderReel();}
+  reel.elapsed+=dt;if(reel.elapsed>=reel.frames[reel.index][3]){pauseReelVideo();reel.elapsed=0;reel.index++;if(reel.index>=reel.frames.length)finishReel();else renderReel();}
  }else if(screen==='play'&&state&&!document.hidden&&!dialog.open){
   if(travelController&&!travelFallback&&(!travelReady||arrivalLinger>0)){
    travelController.update(dt)

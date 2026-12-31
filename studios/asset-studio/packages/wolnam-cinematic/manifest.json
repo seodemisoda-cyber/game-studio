@@ -2,7 +2,7 @@
   "schema_version": 1,
   "id": "wolnam-cinematic",
   "title": "월남의 꿈 시네마틱 1~5화 원화·일화·3D 재질·리깅",
-  "version": "1.9.0",
+  "version": "1.10.0",
   "mount": "games/wolnam-dream/cinematic/assets",
   "exclusive_mount": true,
   "assets": [
@@ -1205,6 +1205,304 @@
         "width": 834,
         "height": 468
       }
+    },
+    {
+      "id": "cut-narae",
+      "kind": "image",
+      "path": "cut-narae.webp",
+      "origin": {
+        "method": "derived",
+        "creator": "Game Studio 제작 세션",
+        "description": "v0.10 추가 원화 시트의 독립 16:9 패널을 WebP로 최적화했다.",
+        "sources": [
+          "wolnam-cinematic-closeups-a-v10"
+        ],
+        "tools": []
+      },
+      "rights": {
+        "status": "review",
+        "uses": [
+          "internal-review"
+        ],
+        "basis": "Game Studio용 독자 AI 생성 원화. 기존 프로젝트의 원화를 시각 참조하며 사료 기반으로 창작한 사적 만남을 묘사한다. 실제 사진·인용·건축 고증을 표방하지 않으며 공개 배포 권리 및 역사 감수는 별도 필요.",
+        "attribution": "Game Studio · AI 생성 원화"
+      },
+      "bytes": 76230,
+      "sha256": "287f37b0f4f3624910a6d9c15b9ca0d7b7314e3292f3788e3d1ad97d925e87dd",
+      "image": {
+        "width": 832,
+        "height": 466
+      }
+    },
+    {
+      "id": "cut-lee",
+      "kind": "image",
+      "path": "cut-lee.webp",
+      "origin": {
+        "method": "derived",
+        "creator": "Game Studio 제작 세션",
+        "description": "v0.10 추가 원화 시트의 독립 16:9 패널을 WebP로 최적화했다.",
+        "sources": [
+          "wolnam-cinematic-closeups-a-v10"
+        ],
+        "tools": []
+      },
+      "rights": {
+        "status": "review",
+        "uses": [
+          "internal-review"
+        ],
+        "basis": "Game Studio용 독자 AI 생성 원화. 기존 프로젝트의 원화를 시각 참조하며 사료 기반으로 창작한 사적 만남을 묘사한다. 실제 사진·인용·건축 고증을 표방하지 않으며 공개 배포 권리 및 역사 감수는 별도 필요.",
+        "attribution": "Game Studio · AI 생성 원화"
+      },
+      "bytes": 74816,
+      "sha256": "3fb69486c846be456a6e220f2dd680a75c49e5e6910b58b68ddb4fa1b97c984c",
+      "image": {
+        "width": 832,
+        "height": 466
+      }
+    },
+    {
+      "id": "cut-rain",
+      "kind": "image",
+      "path": "cut-rain.webp",
+      "origin": {
+        "method": "derived",
+        "creator": "Game Studio 제작 세션",
+        "description": "v0.10 추가 원화 시트의 독립 16:9 패널을 WebP로 최적화했다.",
+        "sources": [
+          "wolnam-cinematic-closeups-a-v10"
+        ],
+        "tools": []
+      },
+      "rights": {
+        "status": "review",
+        "uses": [
+          "internal-review"
+        ],
+        "basis": "Game Studio용 독자 AI 생성 원화. 기존 프로젝트의 원화를 시각 참조하며 사료 기반으로 창작한 사적 만남을 묘사한다. 실제 사진·인용·건축 고증을 표방하지 않으며 공개 배포 권리 및 역사 감수는 별도 필요.",
+        "attribution": "Game Studio · AI 생성 원화"
+      },
+      "bytes": 119470,
+      "sha256": "502232523bc7a5971233b398fa63dd2c730379cf2da117a89f09d46d66bda946",
+      "image": {
+        "width": 832,
+        "height": 466
+      }
+    },
+    {
+      "id": "cut-minu",
+      "kind": "image",
+      "path": "cut-minu.webp",
+      "origin": {
+        "method": "derived",
+        "creator": "Game Studio 제작 세션",
+        "description": "v0.10 추가 원화 시트의 독립 16:9 패널을 WebP로 최적화했다.",
+        "sources": [
+          "wolnam-cinematic-closeups-a-v10"
+        ],
+        "tools": []
+      },
+      "rights": {
+        "status": "review",
+        "uses": [
+          "internal-review"
+        ],
+        "basis": "Game Studio용 독자 AI 생성 원화. 기존 프로젝트의 원화를 시각 참조하며 사료 기반으로 창작한 사적 만남을 묘사한다. 실제 사진·인용·건축 고증을 표방하지 않으며 공개 배포 권리 및 역사 감수는 별도 필요.",
+        "attribution": "Game Studio · AI 생성 원화"
+      },
+      "bytes": 101520,
+      "sha256": "ae1c66ffce15e4695cc84dc068cd78be1f6d4f0de49ffa8e9de57497ac36332a",
+      "image": {
+        "width": 832,
+        "height": 466
+      }
+    },
+    {
+      "id": "cut-letter",
+      "kind": "image",
+      "path": "cut-letter.webp",
+      "origin": {
+        "method": "derived",
+        "creator": "Game Studio 제작 세션",
+        "description": "v0.10 추가 원화 시트의 독립 16:9 패널을 WebP로 최적화했다.",
+        "sources": [
+          "wolnam-cinematic-closeups-b-v10"
+        ],
+        "tools": []
+      },
+      "rights": {
+        "status": "review",
+        "uses": [
+          "internal-review"
+        ],
+        "basis": "Game Studio용 독자 AI 생성 원화. 기존 프로젝트의 원화를 시각 참조하며 사료 기반으로 창작한 사적 만남을 묘사한다. 실제 사진·인용·건축 고증을 표방하지 않으며 공개 배포 권리 및 역사 감수는 별도 필요.",
+        "attribution": "Game Studio · AI 생성 원화"
+      },
+      "bytes": 74168,
+      "sha256": "f036160af47d1c66abaf2a2678bca4e1c02f1d9830f9ec59ef19c72b66ab64e9",
+      "image": {
+        "width": 832,
+        "height": 466
+      }
+    },
+    {
+      "id": "cut-march",
+      "kind": "image",
+      "path": "cut-march.webp",
+      "origin": {
+        "method": "derived",
+        "creator": "Game Studio 제작 세션",
+        "description": "v0.10 추가 원화 시트의 독립 16:9 패널을 WebP로 최적화했다.",
+        "sources": [
+          "wolnam-cinematic-closeups-b-v10"
+        ],
+        "tools": []
+      },
+      "rights": {
+        "status": "review",
+        "uses": [
+          "internal-review"
+        ],
+        "basis": "Game Studio용 독자 AI 생성 원화. 기존 프로젝트의 원화를 시각 참조하며 사료 기반으로 창작한 사적 만남을 묘사한다. 실제 사진·인용·건축 고증을 표방하지 않으며 공개 배포 권리 및 역사 감수는 별도 필요.",
+        "attribution": "Game Studio · AI 생성 원화"
+      },
+      "bytes": 94366,
+      "sha256": "1ed4b9eca63c18d5393b4035b265486c03a6ac1e3e6e894dfccfd66573717c83",
+      "image": {
+        "width": 832,
+        "height": 466
+      }
+    },
+    {
+      "id": "cut-farewell",
+      "kind": "image",
+      "path": "cut-farewell.webp",
+      "origin": {
+        "method": "derived",
+        "creator": "Game Studio 제작 세션",
+        "description": "v0.10 추가 원화 시트의 독립 16:9 패널을 WebP로 최적화했다.",
+        "sources": [
+          "wolnam-cinematic-closeups-b-v10"
+        ],
+        "tools": []
+      },
+      "rights": {
+        "status": "review",
+        "uses": [
+          "internal-review"
+        ],
+        "basis": "Game Studio용 독자 AI 생성 원화. 기존 프로젝트의 원화를 시각 참조하며 사료 기반으로 창작한 사적 만남을 묘사한다. 실제 사진·인용·건축 고증을 표방하지 않으며 공개 배포 권리 및 역사 감수는 별도 필요.",
+        "attribution": "Game Studio · AI 생성 원화"
+      },
+      "bytes": 86998,
+      "sha256": "47425b984796aad24525e66d8c1eb9a80a3a8064dbf9f57a4ee30a162867fa45",
+      "image": {
+        "width": 832,
+        "height": 466
+      }
+    },
+    {
+      "id": "cut-liberation",
+      "kind": "image",
+      "path": "cut-liberation.webp",
+      "origin": {
+        "method": "derived",
+        "creator": "Game Studio 제작 세션",
+        "description": "v0.10 추가 원화 시트의 독립 16:9 패널을 WebP로 최적화했다.",
+        "sources": [
+          "wolnam-cinematic-closeups-b-v10"
+        ],
+        "tools": []
+      },
+      "rights": {
+        "status": "review",
+        "uses": [
+          "internal-review"
+        ],
+        "basis": "Game Studio용 독자 AI 생성 원화. 기존 프로젝트의 원화를 시각 참조하며 사료 기반으로 창작한 사적 만남을 묘사한다. 실제 사진·인용·건축 고증을 표방하지 않으며 공개 배포 권리 및 역사 감수는 별도 필요.",
+        "attribution": "Game Studio · AI 생성 원화"
+      },
+      "bytes": 95392,
+      "sha256": "866e8ff75522b968f50d0666bccd58d0e2aed53a15c21bfe26a618f2875ef0c1",
+      "image": {
+        "width": 832,
+        "height": 466
+      }
+    },
+    {
+      "id": "motion-storm",
+      "kind": "animation",
+      "path": "motion-storm.mp4",
+      "origin": {
+        "method": "derived",
+        "creator": "Game Studio 제작 세션",
+        "description": "독자 원화 두 컷을 카메라 움직임·디졸브·절차적 비 또는 빛 입자로 편집한 무음 6.5초 H.264 MP4. render-motions.mjs에서 재현한다. 관절 애니메이션은 아님. 60fps, 390프레임.",
+        "sources": [
+          "master-cinematic-sheet-b",
+          "wolnam-cinematic-closeups-a-v10"
+        ],
+        "tools": []
+      },
+      "rights": {
+        "status": "review",
+        "uses": [
+          "internal-review"
+        ],
+        "basis": "Game Studio용 독자 AI 생성 원화. 기존 프로젝트의 원화를 시각 참조하며 사료 기반으로 창작한 사적 만남을 묘사한다. 실제 사진·인용·건축 고증을 표방하지 않으며 공개 배포 권리 및 역사 감수는 별도 필요.",
+        "attribution": "Game Studio · AI 생성 원화"
+      },
+      "bytes": 664920,
+      "sha256": "933f909528f5bc4a8e57793a6d3c0be0b863a3d9b3f534677aca84dd9336201b"
+    },
+    {
+      "id": "motion-liberation",
+      "kind": "animation",
+      "path": "motion-liberation.mp4",
+      "origin": {
+        "method": "derived",
+        "creator": "Game Studio 제작 세션",
+        "description": "독자 원화 두 컷을 카메라 움직임·디졸브·절차적 비 또는 빛 입자로 편집한 무음 6.5초 H.264 MP4. render-motions.mjs에서 재현한다. 관절 애니메이션은 아님. 60fps, 390프레임.",
+        "sources": [
+          "wolnam-cinematic-v05-delivery",
+          "wolnam-cinematic-closeups-b-v10"
+        ],
+        "tools": []
+      },
+      "rights": {
+        "status": "review",
+        "uses": [
+          "internal-review"
+        ],
+        "basis": "Game Studio용 독자 AI 생성 원화. 기존 프로젝트의 원화를 시각 참조하며 사료 기반으로 창작한 사적 만남을 묘사한다. 실제 사진·인용·건축 고증을 표방하지 않으며 공개 배포 권리 및 역사 감수는 별도 필요.",
+        "attribution": "Game Studio · AI 생성 원화"
+      },
+      "bytes": 609812,
+      "sha256": "dd042b8f9630cf42bef030f0b1bbfff0b4da01012929ae64b5b4e59d83768738"
+    },
+    {
+      "id": "motion-gesture",
+      "kind": "animation",
+      "path": "motion-gesture.mp4",
+      "origin": {
+        "method": "derived",
+        "creator": "Game Studio 제작 세션",
+        "description": "AI 생성 12장 연속 포즈 GIF를 모션 보간하여 60fps 156프레임 (2.6초) 무음 H.264 MP4로 편집. 실제 관절 리깅/입술 동기화는 아님. render-motions.mjs --gesture=원본.gif에서 재현.",
+        "sources": [
+          "wolnam-cinematic-gesture-v10"
+        ],
+        "tools": []
+      },
+      "rights": {
+        "status": "review",
+        "uses": [
+          "internal-review"
+        ],
+        "basis": "Game Studio용 독자 AI 생성 원화. 기존 프로젝트의 원화를 시각 참조하며 사료 기반으로 창작한 사적 만남을 묘사한다. 실제 사진·인용·건축 고증을 표방하지 않으며 공개 배포 권리 및 역사 감수는 별도 필요.",
+        "attribution": "Game Studio · AI 생성 원화"
+      },
+      "bytes": 358603,
+      "sha256": "d2fe4071f7b9f9d4e741cbc3c49e75b9a7780e6edaafe06315a76779ec8cc1b3"
     }
   ]
 }

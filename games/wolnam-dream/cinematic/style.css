@@ -336,3 +336,21 @@ dialog[data-mode="gallery"],dialog[data-mode="gallery-detail"],dialog[data-mode=
 .film[data-shot="incident-letter"] .rain{display:block;opacity:.27}
 .film[data-shot="incident-letter"].action-mode .rain{display:none}
 .film[data-shot="incident-letter"].action-mode .hotspot{border-color:#f5c57b;box-shadow:0 0 0 4px #f1bc5c24,0 4px 12px #0009}
+
+/* v0.10: eight additional authored visual cuts and optional motion comic clips.
+   Video is layered over the original still only after a successful play event. */
+.art[data-shot="cut-narae"]{background-image:var(--shot-cut-narae);background-size:cover;background-position:center}
+.art[data-shot="cut-lee"]{background-image:var(--shot-cut-lee);background-size:cover;background-position:center}
+.art[data-shot="cut-rain"]{background-image:var(--shot-cut-rain);background-size:cover;background-position:center}
+.art[data-shot="cut-minu"]{background-image:var(--shot-cut-minu);background-size:cover;background-position:center}
+.art[data-shot="cut-letter"]{background-image:var(--shot-cut-letter);background-size:cover;background-position:center}
+.art[data-shot="cut-march"]{background-image:var(--shot-cut-march);background-size:cover;background-position:center}
+.art[data-shot="cut-farewell"]{background-image:var(--shot-cut-farewell);background-size:cover;background-position:center}
+.art[data-shot="cut-liberation"]{background-image:var(--shot-cut-liberation);background-size:cover;background-position:center}
+.film[data-shot="cut-rain"] .rain{display:block;opacity:.55}
+.film[data-shot="cut-rain"] .loose-papers{display:block;opacity:.6}
+.reel-video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;pointer-events:none;opacity:0;transition:opacity .2s}
+.reel-video.is-playing{opacity:1}
+.reduce-motion .reel-video{display:none!important}
+@media(max-width:760px){.reel-video{height:auto;aspect-ratio:16/9;top:50%;transform:translateY(-50%);object-fit:contain}}
+@media(prefers-reduced-motion:reduce){.reel-video{display:none!important}}

@@ -14,10 +14,11 @@ class Element{
  setAttribute(k,v){this.attrs[k]=v}
  getContext(){return null}
  showModal(){this.open=true}close(){this.open=false}querySelector(){return {focus(){}}}focus(){}
+ play(){this.paused=false;return Promise.resolve()}pause(){this.paused=true}
 }
 const launch=(data={},realTravel=false,cinematics=false)=>{
  const settingsKey='wolnam-cinema.v1.settings';if(!data[settingsKey])data[settingsKey]=JSON.stringify({cinematics})
- const els=Object.fromEntries(['app','dialog','dialog-content','film','art','interact-area','storybox','endcard','location','notice','controls-hint','timer-bar','timer-seconds','journal-button','sound-button','episode-label','travel-layer','travel-canvas','travel-status','travel-interaction','travel-discovered','hope-meter','travel-arrow','travel-progress'].map(k=>[k,new Element()]))
+ const els=Object.fromEntries(['app','dialog','dialog-content','film','art','interact-area','storybox','endcard','location','notice','controls-hint','timer-bar','timer-seconds','journal-button','sound-button','episode-label','travel-layer','travel-canvas','travel-status','travel-interaction','travel-discovered','hope-meter','travel-arrow','travel-progress','reel-video'].map(k=>[k,new Element()]))
  const doc={getElementById:id=>els[id],documentElement:new Element(),hidden:false,activeElement:new Element(),events:{},addEventListener(k,v){this.events[k]=v}}
  class Audio{play(){return Promise.resolve()}pause(){}}
  let raf,time=0
@@ -26,7 +27,7 @@ const launch=(data={},realTravel=false,cinematics=false)=>{
   const T=sb.WolnamTravel
   sb.WolnamTravel={...T,create(_canvas,o){const sim=T.makeSimulation(o.route,{completedInteractions:o.completedInteractions});sim.setReducedMotion(!!o.reducedMotion);let sent=false;o.onStatus(sim.getState());return {interact(id){const p=sim.interact(id);o.onStatus(sim.getState());return p},update(dt){sim.update(dt);const state=sim.getState();o.onStatus(state);if(state.arrived&&!sent){sent=true;o.onArrive()}},setInput:sim.setInput,clearInput:sim.clearInput,dispose(){sim.clearInput()},resize(){},setReducedMotion:r=>sim.setReducedMotion(r),getState:sim.getState}}}
  }
- if(single){assert.equal(Object.keys(sb.WC_ASSETS).length,44);assert.ok(Object.entries(sb.WC_ASSETS).every(([id,v])=>v.startsWith(id==='score'?'data:audio/mpeg;':id==='hangeolRig'?'data:application/octet-stream;':'data:image/webp;')))}
+ if(single){assert.equal(Object.keys(sb.WC_ASSETS).length,55);assert.ok(Object.entries(sb.WC_ASSETS).every(([id,v])=>v.startsWith(id==='score'?'data:audio/mpeg;':id==='hangeolRig'?'data:application/octet-stream;':id.startsWith('motion-')?'data:video/mp4;':'data:image/webp;')))}
  const click=(action,attrs={})=>doc.events.click({target:{closest:()=>({dataset:{action,...attrs},disabled:false})}})
  const s=()=>JSON.parse(data[key])
  const node=()=>episode.nodes[s().node]
@@ -164,3 +165,18 @@ const reunion=launch({[key]:JSON.stringify(stateBefore('v9-reunion',{'v9-minu-ch
 const old8=loadCampaign({revision:8}),old8save=E.create(old8);while(!old8save.finished){const n=E.current(old8,old8save),d=n.choice||n.action;assert.ok(d?E.choose(old8,old8save,d.options[0].id):E.advance(old8,old8save))}
 const restored8=launch({[key]:JSON.stringify(old8save)});restored8.click('continue');assert.equal(restored8.s().node,old8save.node);assert.equal(restored8.s().history.filter(h=>h.autoRestored).length,4);assert.deepEqual(restored8.s().stats,old8save.stats);restored8.click('journal');assert.match(restored8.els['dialog-content'].innerHTML,/새로 생긴 선택 4개/);
 console.log('v0.9 controller: 4 incident alerts, 18-second interactive hotspots, delayed recall notice, 22 choices, neutral prior-save restoration.')
+
+// v0.10 presentation-only close-ups and media reels. The actual MP4s are
+// separately probed and decoded; this exercises the controller and fallback.
+const naraeCut=launch({[key]:JSON.stringify(stateBefore('narae-calls'))});naraeCut.click('continue');assert.equal(naraeCut.els.art.dataset.shot,'cut-narae');naraeCut.toDecision();assert.equal(naraeCut.s().node,'trustchoice');assert.equal(naraeCut.els.art.dataset.shot,'alley');
+const letterCut=launch({[key]:JSON.stringify(stateBefore('v9-letter-arrives'))});letterCut.click('continue');assert.equal(letterCut.els.art.dataset.shot,'cut-letter');letterCut.toDecision();assert.equal(letterCut.s().node,'v9-letter-choice');assert.equal(letterCut.els.art.dataset.shot,'incident-letter');assert.equal((letterCut.els['interact-area'].innerHTML.match(/class="hotspot"/g)||[]).length,3);
+const stormSave=stateBefore('crowd'),storm=launch({[key]:JSON.stringify(stormSave)},false,true);storm.click('continue');storm.step();assert.equal(storm.s().node,'rain');assert.match(storm.els.app.innerHTML,/<video id="reel-video"/);assert.match(storm.els.app.innerHTML,/1898 · 종로/);assert.equal(storm.s().history.length,stormSave.history.length);
+const vid=storm.els['reel-video'];vid.events.playing();assert.ok(vid.classes.has('is-playing'));vid.events.error();assert.ok(!vid.classes.has('is-playing'));
+storm.doc.hidden=true;storm.doc.events.visibilitychange();assert.equal(vid.paused,true);storm.advance(30);assert.equal(storm.s().node,'rain');assert.match(storm.els.app.innerHTML,/시네마틱 건너뛰기/);storm.doc.hidden=false;storm.doc.events.visibilitychange();assert.equal(vid.paused,false);storm.click('reel-skip');assert.equal(vid.paused,true);assert.equal(storm.s().node,'rain');assert.match(storm.els.storybox.innerHTML,/빗줄기/);storm.step();assert.equal(storm.s().node,'urgency');assert.equal(storm.s().remaining,15)
+const liberationSave=stateBefore('y5-years');const liberation=launch({[key]:JSON.stringify(liberationSave)},false,true);liberation.click('continue');liberation.step();assert.equal(liberation.s().node,'y5-liberation');assert.match(liberation.els.app.innerHTML,/<video id="reel-video"/);assert.match(liberation.els.app.innerHTML,/1945 · 8월 15일/);liberation.advance(7);assert.match(liberation.els.app.innerHTML,/storybox/);assert.equal(liberation.s().node,'y5-liberation');liberation.step();assert.equal(liberation.els.art.dataset.shot,'cut-liberation')
+const reduced=launch({[key]:JSON.stringify(stormSave),'wolnam-cinema.v1.settings':JSON.stringify({cinematics:true,motion:false})});reduced.click('continue');reduced.step();assert.doesNotMatch(reduced.els.app.innerHTML,/<video id="reel-video"/);assert.match(reduced.els.app.innerHTML,/시네마틱 건너뛰기/);reduced.click('reel-skip');assert.equal(reduced.s().node,'rain');
+const noMovies=launch({[key]:JSON.stringify(stormSave)},false,false);noMovies.click('continue');noMovies.step();assert.doesNotMatch(noMovies.els.app.innerHTML,/<video id="reel-video"/);assert.equal(noMovies.s().node,'rain');assert.match(noMovies.els.storybox.innerHTML,/빗줄기/);
+console.log('v0.10 controller: 8 new close-up assets, preserved interactive hotspots, motion reels auto-start/skip/auto-finish, media error fallback, hidden-tab pause, reduced motion and disabled cinematics.')
+
+const gesture=launch({[key]:JSON.stringify(stateBefore('v6-visit-2'))},false,true);gesture.click('continue');gesture.step();assert.equal(gesture.s().node,'v6-visit-3');assert.match(gesture.els.app.innerHTML,/<video id="reel-video"/);assert.match(gesture.els.app.innerHTML,/1927 · 이상재 선생님/);gesture.advance(3);assert.match(gesture.els.app.innerHTML,/storybox/);assert.equal(gesture.s().node,'v6-visit-3');assert.equal(gesture.els.art.dataset.shot,'cut-farewell');
+console.log('v0.10 gesture clip: natural beat transition, 2.6-second auto-finish, unchanged story state.');
