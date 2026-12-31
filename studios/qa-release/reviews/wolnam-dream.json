@@ -50,7 +50,9 @@
         "games/wolnam-dream/investigation/actor-test.mjs",
         "games/wolnam-dream/cinematic/engine-test.mjs",
         "games/wolnam-dream/cinematic/index.html",
-        "games/wolnam-dream/cinematic/style.css"
+        "games/wolnam-dream/cinematic/style.css",
+        "games/wolnam-dream/cinematic/visuals.mjs",
+        "games/wolnam-dream/cinematic/controller-test.mjs"
       ]
     },
     {
@@ -109,7 +111,8 @@
         "studios/model-rigging/character/validate_hangeol.py",
         "games/wolnam-dream/cinematic/media-test.mjs",
         "games/wolnam-dream/cinematic/visuals.mjs",
-        "games/wolnam-dream/cinematic/shader-test.py"
+        "games/wolnam-dream/cinematic/shader-test.py",
+        "games/wolnam-dream/cinematic/controller-test.mjs"
       ]
     },
     {
@@ -132,7 +135,8 @@
         "games/wolnam-dream/cinematic/campaign-test.mjs",
         "games/wolnam-dream/cinematic/media-test.mjs",
         "games/wolnam-dream/cinematic/visuals.mjs",
-        "games/wolnam-dream/cinematic/shader-test.py"
+        "games/wolnam-dream/cinematic/shader-test.py",
+        "games/wolnam-dream/cinematic/controller-test.mjs"
       ]
     }
   ]

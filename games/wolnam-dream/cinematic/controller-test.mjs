@@ -27,7 +27,7 @@ const launch=(data={},realTravel=false,cinematics=false)=>{
   const T=sb.WolnamTravel
   sb.WolnamTravel={...T,create(_canvas,o){const sim=T.makeSimulation(o.route,{completedInteractions:o.completedInteractions});sim.setReducedMotion(!!o.reducedMotion);let sent=false;o.onStatus(sim.getState());return {interact(id){const p=sim.interact(id);o.onStatus(sim.getState());return p},update(dt){sim.update(dt);const state=sim.getState();o.onStatus(state);if(state.arrived&&!sent){sent=true;o.onArrive()}},setInput:sim.setInput,clearInput:sim.clearInput,dispose(){sim.clearInput()},resize(){},setReducedMotion:r=>sim.setReducedMotion(r),getState:sim.getState}}}
  }
- if(single){assert.equal(Object.keys(sb.WC_ASSETS).length,57);assert.ok(Object.entries(sb.WC_ASSETS).every(([id,v])=>v.startsWith(id==='score'?'data:audio/mpeg;':id==='hangeolRig'?'data:application/octet-stream;':id.startsWith('motion-')?'data:video/mp4;':'data:image/webp;')))}
+ if(single){assert.equal(Object.keys(sb.WC_ASSETS).length,65);assert.ok(Object.entries(sb.WC_ASSETS).every(([id,v])=>v.startsWith(id==='score'?'data:audio/mpeg;':id==='hangeolRig'?'data:application/octet-stream;':id.startsWith('motion-')?'data:video/mp4;':'data:image/webp;')))}
  const click=(action,attrs={})=>doc.events.click({target:{closest:()=>({dataset:{action,...attrs},disabled:false})}})
  const s=()=>JSON.parse(data[key])
  const node=()=>episode.nodes[s().node]
@@ -187,3 +187,40 @@ const msave=stateBefore('ym-meet-minu'),m=launch({[key]:JSON.stringify(msave)});
 const mf=launch({[key]:JSON.stringify(msave)});mf.click('continue');mf.els['dialogue-video'].events.playing();mf.els['dialogue-video'].events.error();assert.ok(!mf.els['dialogue-motion'].classes.has('is-playing'));mf.step();assert.equal(mf.s().node,'ym-minu-asks');
 const mr=launch({[key]:JSON.stringify(msave),'wolnam-cinema.v1.settings':JSON.stringify({motion:false,cinematics:false})});mr.click('continue');assert.equal(mr.els['dialogue-motion'].innerHTML,'');assert.equal(mr.els.art.dataset.shot,'cut-minu-animated');mr.click('settings');mr.click('toggle',{key:'motion'});assert.match(mr.els['dialogue-motion'].innerHTML,/<video/);assert.equal(mr.els['dialogue-video'].paused,true);mr.click('close');assert.equal(mr.els['dialogue-video'].paused,false);mr.click('settings');mr.click('toggle',{key:'motion'});assert.equal(mr.els['dialogue-motion'].innerHTML,'');mr.click('close');mr.step();assert.ok(!mr.els['previous-shot'].classes.has('dissolve'));
 console.log('v0.11 in-dialogue motion: same-beat controls, no auto-advance, modal/hidden pause, ended hold, error fallback, stale callback guards, motion setting, true outgoing-shot dissolve and choice safety.');
+
+// v0.12: actual choice-dependent art and memory detail only for visited choices.
+// Verify two different reactions from the same decision, plus neutral and delayed.
+for(const [id,option,expected] of [
+ ['trustchoice','honest','reaction-narae-relieved'],['trustchoice','hide','reaction-narae-concern'],['trustchoice','promise','reaction-narae-relieved'],
+ ['v7-duty-choice','v7-stay','reaction-narae-relieved'],['v7-duty-choice','v7-wait','reaction-narae-concern'],
+ ['ym-minu-choice','join','reaction-minu-relieved'],['ym-minu-choice','exclude','reaction-minu-hurt'],['ym-minu-choice','point','cut-minu'],
+ ['v9-reunion-choice','v9-reunion-share','reaction-reunion-narae'],['v9-reunion-choice','v9-reunion-keeper','reaction-reunion-suyeon']
+]){
+ const p=launch({[key]:JSON.stringify(stateBefore(id))});p.click('continue');p.choose(option);
+ assert.equal(p.els.art.dataset.shot,expected,id+' '+option);
+ const before=JSON.stringify(p.s());const memory=p.s().history.at(-1);
+ p.click('journal');assert.match(p.els['dialog-content'].innerHTML,/지나온 선택/);
+ p.click('memory-list');assert.match(p.els['dialog-content'].innerHTML,/선택 장면 수첩/);assert.ok(p.els['dialog-content'].innerHTML.includes('data-decision="'+id+'"'));
+ p.click('memory-detail',{decision:id});assert.match(p.els['dialog-content'].innerHTML,/지나온 장면/);
+ assert.ok(p.els['dialog-content'].innerHTML.includes('--shot-'+expected),id+' actual memory shot');
+ assert.ok(p.els['dialog-content'].innerHTML.includes(memory.label));assert.ok(p.els['dialog-content'].innerHTML.includes(memory.memory.text));
+ p.advance(20);assert.equal(JSON.stringify(p.s()),before,'memory does not mutate story');
+ p.click('memory-list');assert.match(p.els['dialog-content'].innerHTML,/선택 장면 수첩/);const gallery=p.els['dialog-content'].innerHTML;p.click('memory-detail',{decision:'y5-archive'});if(!p.s().history.some(h=>h.node==='y5-archive'))assert.equal(p.els['dialog-content'].innerHTML,gallery,'future choice unavailable');
+ p.click('close');assert.equal(JSON.stringify(p.s()),before);
+}
+for(const [opts,shot,nid] of [
+ [{'y3-plan-choice':'consult','y3-urgent-choice':'confirm'},'reaction-suyeon-trust','v9-letter-close'],
+ [{'y3-plan-choice':'impose','y3-urgent-choice':'acknowledge'},'reaction-suyeon-guarded','v9-letter-wary'],
+ [{'y3-plan-choice':'propose','y3-urgent-choice':'acknowledge'},'incident-letter','v9-letter-neutral']
+]){
+ const p=launch({[key]:JSON.stringify(stateBefore('v9-letter-arrives',opts))});p.click('continue');p.step();assert.equal(p.s().node,nid);assert.equal(p.els.art.dataset.shot,shot);
+}
+const memoryClock=launch({[key]:JSON.stringify(stateBefore('urgency'))});memoryClock.click('continue');memoryClock.advance(2);memoryClock.click('journal');memoryClock.click('memory-list');const clock=memoryClock.s().remaining;memoryClock.advance(25);assert.equal(memoryClock.s().remaining,clock);assert.equal(memoryClock.s().node,'urgency');memoryClock.click('close');memoryClock.advance(1);assert.ok(memoryClock.s().remaining<clock);
+const savedReaction=launch({[key]:JSON.stringify(stateBefore('ym-minu-wary',{'ym-minu-choice':'exclude'}))});savedReaction.click('continue');assert.equal(savedReaction.els.art.dataset.shot,'reaction-minu-hurt');savedReaction.click('journal');savedReaction.click('memory-list');savedReaction.click('memory-detail',{decision:'ym-minu-choice'});assert.match(savedReaction.els['dialog-content'].innerHTML,/reaction-minu-hurt/);assert.doesNotMatch(savedReaction.els['dialog-content'].innerHTML,/reaction-minu-relieved/);
+console.log('v0.12: 10 immediate choice-reactive cases, 3 delayed relationship-dependent cuts, read-only memories, no future branch leaks, timer pause, save reload and unchanged state.');
+
+const completedMem=launch({...reunion.data});completedMem.click('continue');completedMem.click('journal');completedMem.click('memory-list');assert.equal((completedMem.els['dialog-content'].innerHTML.match(/data-decision="/g)||[]).length,22);const fullbefore=JSON.stringify(completedMem.s());
+for(const h of completedMem.s().history){completedMem.click('memory-detail',{decision:h.node});assert.match(completedMem.els['dialog-content'].innerHTML,/지나온 장면/);assert.ok(completedMem.els['dialog-content'].innerHTML.includes(h.label));completedMem.click('memory-list')}
+assert.equal(JSON.stringify(completedMem.s()),fullbefore);
+restored8.click('memory-list');restored8.click('memory-detail',{decision:'v9-minu-choice'});assert.match(restored8.els['dialog-content'].innerHTML,/이전 저장에서 적용된 선택/);
+console.log('v0.12: all 22 completed-route decisions available; saved prior-version defaults clearly marked.');

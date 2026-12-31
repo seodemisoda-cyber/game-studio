@@ -3,7 +3,7 @@
 const E=window.WolnamCinema,ep=window.WC_EPISODE
 E.validateEpisode(ep)
 const $=id=>document.getElementById(id),app=$('app'),dialog=$('dialog'),content=$('dialog-content')
-const visuals=window.WC_VISUALS||{shots:[],cuts:{},framing:{},clips:{},moments:{},dialogueMotion:{}};
+const visuals=window.WC_VISUALS||{shots:[],cuts:{},framing:{},clips:{},moments:{},dialogueMotion:{},reactions:{}};
 const ASSET=id=>window.WC_ASSETS?.[id]||(id==='score'?'../web/assets/score.mp3':'assets/'+id+(visuals.clips[id]?'.mp4':'.webp'))
 const shots=['street','alley','lee','press','storm','choice','dawn','room','ymca-street','ymca-hall','ymca-lee','ymca-class','ymca-crisis','ymca-night','ymca-open','ymca-dawn','y3-street','y3-meeting','y3-crisis','y3-dawn','y4-march','y4-class','y5-meeting','y5-liberation','mentor-book','mentor-hall','mentor-class','mentor-last','mentor-archive','ending-true','ending-normal','ending-bad','ending-verybad','ending-classroom','ending-archives','ending-reconcile','ending-paths','incident-minu','incident-letter','incident-class','incident-reunion',...visuals.shots]
 for(const id of shots)document.documentElement.style.setProperty('--shot-'+id,'url("'+ASSET(id)+'")')
@@ -63,7 +63,7 @@ let settings={...defaults},state=null,screen='menu',storageOK=true,modal='',focu
 const endingCatalog=ep.endings||Object.keys(ep.nodes).filter(id=>ep.nodes[id].end);
 const discoveredEndings=new Set();
 let gallerySelection=null,rewindSelection=null,restoredEndingChanged=false;
-let reel=null,dialogueMotion=null,lastFocus=null;
+let reel=null,dialogueMotion=null,lastFocus=null,memorySelection=null;
 function rememberEnding(id){if(!endingCatalog.includes(id))return;discoveredEndings.add(id);try{localStorage.setItem(endingsKey,JSON.stringify(endingCatalog.filter(k=>discoveredEndings.has(k))))}catch{}}
 try{const found=JSON.parse(localStorage.getItem(endingsKey));if(Array.isArray(found))found.forEach(id=>{if(endingCatalog.includes(id))discoveredEndings.add(id)})}catch{}
 
@@ -149,7 +149,7 @@ function menu(){
  app.innerHTML='<section class="game-shell menu-shell"><div class="menu">'+calmArt()+
  '<div class="menu-content"><div class="menu-kicker">이상재 서거 100주기 기념 역사 어드벤처</div><h1 class="title">월남의 꿈</h1><p class="title-en">Log-인, He:story</p><h2 class="episode-name">빛으로 이어진 다섯 시대</h2><p class="menu-blurb">1898년 종로에서 1945년 광복까지.<br>당신이 남긴 목소리가 다음 시대를 밝힙니다.</p><div class="menu-actions">'+
  (resume?button('continue','이어하기 '+icon('arrow'),'menu-btn')+button('new-confirm','처음부터 '+icon('replay'),'menu-btn secondary'):button('new','새 이야기 시작 '+icon('arrow'),'menu-btn')+(state?.finished?button('continue','지난 결말 보기 '+icon('book'),'menu-btn secondary'):''))+
- button('chapters','시대별 이야기 '+icon('book'),'menu-btn secondary')+button('gallery','기억의 서가 <span class="gallery-count">'+discoveredEndings.size+' / '+endingCatalog.length+'</span>','menu-btn secondary')+button('settings','게임 설정 '+icon('gear'),'menu-btn secondary')+'</div>'+(migrated?'<p class="migration-note">이전 저장을 이어갈 때 새로 추가된 선택은 기본값으로 적용되었습니다. 해당 시대를 다시 체험하거나 엔딩에서 선택을 되돌리면 직접 결정할 수 있습니다.</p>':'')+(restoredEndingChanged?'<p class="migration-note">이전 결말은 서가에 보존했습니다. 새 버전에서는 같은 선택이 다른 후일담으로 이어질 수 있습니다.</p>':'')+'</div><div class="menu-foot"><span>다섯 개의 에피소드 · v0.11</span><button type="button" data-action="about">역사와 창작</button></div></div></section>'
+ button('chapters','시대별 이야기 '+icon('book'),'menu-btn secondary')+button('gallery','기억의 서가 <span class="gallery-count">'+discoveredEndings.size+' / '+endingCatalog.length+'</span>','menu-btn secondary')+button('settings','게임 설정 '+icon('gear'),'menu-btn secondary')+'</div>'+(migrated?'<p class="migration-note">이전 저장을 이어갈 때 새로 추가된 선택은 기본값으로 적용되었습니다. 해당 시대를 다시 체험하거나 엔딩에서 선택을 되돌리면 직접 결정할 수 있습니다.</p>':'')+(restoredEndingChanged?'<p class="migration-note">이전 결말은 서가에 보존했습니다. 새 버전에서는 같은 선택이 다른 후일담으로 이어질 수 있습니다.</p>':'')+'</div><div class="menu-foot"><span>다섯 개의 에피소드 · v0.12</span><button type="button" data-action="about">역사와 창작</button></div></div></section>'
  applySettings()
 }
 function rainMarkup(){return '<div class="rain" aria-hidden="true">'+Array.from({length:42},(_,i)=>'<i style="--x:'+((i*31+9)%100)+'%;--h:'+(34+i%5*9)+'px;--t:'+(.65+i%6*.11).toFixed(2)+'s;--d:-'+(i*.13).toFixed(2)+'s"></i>').join('')+'</div><div class="loose-papers" aria-hidden="true">'+Array.from({length:7},(_,i)=>'<i style="--x:'+(16+i*12)+'%;--y:'+(34+(i*23)%43)+'%;--r:'+(i*53)+'deg;--d:-'+(i*.36)+'s"></i>').join('')+'</div>'}
@@ -192,14 +192,14 @@ function setText(el,t){if(el&&el.textContent!==t)el.textContent=t}
 function showNotice(text,title='관계의 변화',tone='neutral',person='',ripples=[]){
  if(!text)return;const el=$('notice');if(!el)return
  el.dataset.tone=tone;el.classList.remove('impulse');void el.offsetWidth;el.classList.add('impulse')
- el.innerHTML='<span class="memory-icon" aria-hidden="true">'+icon(tone==='warm'?'check':tone==='wary'?'eye':'book')+'</span><div><strong>'+esc(title)+'</strong><span>'+esc(text)+'</span>'+(person?'<small>'+esc(person)+' · 관계에 남은 기억</small>':'')+(ripples.length?'<div class="notice-ripples">'+ripples.map(m=>'<small data-tone="'+esc(m.tone)+'"><b>'+esc(m.person)+'</b> · '+esc(m.text)+'</small>').join('')+'</div>':'')+'</div>'
+ el.innerHTML='<span class="memory-icon" aria-hidden="true">'+icon(person?'book':tone==='warm'?'check':tone==='wary'?'eye':'book')+'</span><div><strong>'+esc(title)+'</strong><span>'+esc(text)+'</span>'+(person?'<small>'+esc(person)+' · 관계에 남은 기억</small>':'')+(ripples.length?'<div class="notice-ripples">'+ripples.map(m=>'<small data-tone="'+esc(m.tone)+'"><b>'+esc(m.person)+'</b> · '+esc(m.text)+'</small>').join('')+'</div>':'')+'</div>'
  el.hidden=false;noticeLeft=ripples.length?8:5.5
  if(tone==='warm'||tone==='wary'){const f=$('film');if(f){f.dataset.consequence=tone;f.classList.remove('consequence');void f.offsetWidth;f.classList.add('consequence')}}
  if(tone==='warm'||tone==='wary')cue(tone==='warm'?'page':'storm')
 }
 function choiceNotice(h){
  if(!h)return;
- if(h.memory)showNotice(h.memory.text,h.timedOut?'망설이는 사이, 남겨진 기억':h.memory.tone==='warm'?'마음이 움직였습니다':h.memory.tone==='wary'?'잊히지 않을 말':'선택이 기억됩니다',h.memory.tone,h.memory.person,h.ripples||[])
+ if(h.memory)showNotice(h.memory.text,h.timedOut?'망설이는 사이, 남겨진 기억':h.memory.person+'의 기억',h.memory.tone,h.memory.person,h.ripples||[])
  else if(h.feedback)showNotice((h.timedOut?'시간이 지나 · ':'')+h.feedback,'선택의 결과')
 }
 // Optional discoveries are separate from the historical story choices. Only
@@ -280,7 +280,7 @@ function renderNode(callback=''){
  const shot=visuals.cuts[state.node]||n.shot;
  film.dataset.shot=shot;film.dataset.speaker=n.speaker;film.classList.toggle('action-mode',!!n.action);film.classList.toggle('travel-mode',!!n.travel)
  const focus=!n.travel&&!n.action&&!n.chapterEnd&&!n.end&&!visuals.dialogueMotion?.[state.node]?framing[shot]?.[n.speaker]:null;
- const previousArt=$('previous-shot'),dissolve=first&&lastShot&&lastShot!==shot&&settings.motion&&!n.travel&&!n.action&&!n.choice&&!n.end&&!n.chapterEnd&&!ep.nodes[previous]?.travel&&!ep.nodes[previous]?.action&&!ep.nodes[previous]?.choice;
+ const previousArt=$('previous-shot'),dissolve=first&&lastShot&&lastShot!==shot&&settings.motion&&!n.travel&&!n.action&&!n.choice&&!n.end&&!n.chapterEnd&&!ep.nodes[previous]?.travel&&!ep.nodes[previous]?.action&&(!ep.nodes[previous]?.choice||!!visuals.reactions?.[state.node]);
  if(previousArt&&first){
   previousArt.classList.remove('dissolve');
   if(dissolve){
@@ -386,15 +386,49 @@ function replayOptions(){
  }
  return [...groups].map(([chapter,items])=>'<section class="rewind-group"><h3>제'+chapter+'화 · '+esc(ep.chapters?.[chapter]||'')+'</h3>'+items.map(h=>'<div class="rewind-row"><div><strong>'+esc((ep.nodes[h.node].choice||ep.nodes[h.node].action).prompt)+'</strong><small>이전 선택: '+esc(h.label)+(h.autoRestored?' · 이전 저장 기본값':'')+'</small></div>'+button('rewind-confirm','돌아가기','utility','data-decision="'+esc(h.node)+'"')+'</div>').join('')+'</section>').join('')
 }
+// Read-only memory scenes. Reconstruct from the engine's validated history
+// and visited sequence, never from unselected branch destinations.
+function memoryEntries(){
+ const visited=state?.visited||[],history=state?.history||[];
+ return history.flatMap(h=>{
+  const n=ep.nodes[h.node],option=(n?.choice||n?.action)?.options.find(o=>o.id===h.id),start=visited.indexOf(h.node);
+  if(!option||start<0||visited[start+1]!==option.next)return [];
+  const response=visited.slice(start+1).find(id=>{
+   const v=ep.nodes[id];return v&&(v.chapter||1)===(n.chapter||1)&&!v.branch;
+  });
+  const r=ep.nodes[response],usable=r&&!r.choice&&!r.action&&!r.travel&&!r.end&&!r.chapterEnd&&!!r.line;
+  const chosen=usable?response:h.node;
+  return [{h,n,option,response:usable?r:null,shot:visuals.cuts[chosen]||ep.nodes[chosen].shot,chapter:n.chapter||1}];
+ });
+}
+function memoryCards(){
+ const entries=memoryEntries();
+ if(!entries.length)return '<p class="modal-note">선택을 마치면 여기에 지나온 장면이 남습니다.</p>';
+ return [1,2,3,4,5].map(ch=>{
+  const list=entries.filter(e=>e.chapter===ch);if(!list.length)return '';
+  return '<h3 class="memory-chapter">'+esc(chapterMeta[ch-1][1])+' · '+esc(chapterMeta[ch-1][2])+'</h3><div class="memory-grid">'+list.map(e=>
+   button('memory-detail','<span class="memory-card-art" aria-hidden="true" style="--gallery-art:var(--shot-'+esc(e.shot)+')"></span><span class="memory-card-info"><small>'+esc(e.h.memory?.person||e.response?.speaker||'한결')+(e.h.autoRestored?' · 이전 저장 기본값':e.h.timedOut?' · 시간 종료':'')+'</small><strong>'+esc(e.option.label)+'</strong></span>','memory-card','data-decision="'+esc(e.h.node)+'"')
+  ).join('')+'</div>';
+ }).join('');
+}
+function memoryDetail(){
+ const e=memoryEntries().find(x=>x.h.node===memorySelection);if(!e)return '';
+ const reactions=[...(e.h.memory?[e.h.memory]:[]),...(e.h.ripples||[])];
+ return '<div class="memory-detail"><div class="gallery-detail-art" style="--gallery-art:var(--shot-'+esc(e.shot)+')" role="img" aria-label="지나온 장면 원화"></div><p class="memory-era">'+esc(chapterMeta[e.chapter-1][1])+' · '+esc(chapterMeta[e.chapter-1][2])+'</p><div class="memory-choice"><small>'+(e.h.autoRestored?'이전 저장에서 적용된 선택':e.h.timedOut?'시간이 지나 선택된 행동':'내가 선택한 말')+'</small><strong>'+esc(e.option.label)+'</strong></div>'+(e.response?'<div class="gallery-beat" data-voice="'+voice(e.response.speaker)+'">'+(e.response.speaker?'<strong>'+esc(e.response.speaker)+'</strong>':'')+'<p>'+esc(e.response.line)+'</p></div>':'')+(reactions.length?'<div class="memory-echoes">'+reactions.map(m=>'<div class="fact remembered" data-tone="'+esc(m.tone)+'"><h3>'+esc(m.person)+'의 기억</h3><p>'+esc(m.text)+'</p></div>').join('')+'</div>':'')+'</div>';
+}
 function showModal(kind){
  travelController?.clearInput?.();modal=kind;dialog.dataset.mode=kind;if(!dialog.open){focusBefore=document.activeElement;dialog.showModal()}motionPause();
  if(kind==='journal'){
   const facts=state?.facts||[];const restored=state?.history?.filter(h=>h.autoRestored===true&&ep.nodes[h.node]?.migrationDefault===h.id)||[];
-  content.innerHTML=heading('역사 기록 수첩')+'<p class="modal-note">플레이 중 발견한 실제 역사 기록입니다. 한결·나래·민우·수연과 구체적인 대화 및 사건은 교육적 창작입니다.</p>'+
+  content.innerHTML=heading('역사 기록 수첩')+'<p class="modal-note">플레이 중 발견한 실제 역사 기록입니다. 한결·나래·민우·수연과 구체적인 대화 및 사건은 교육적 창작입니다.</p>'+(memoryEntries().length?'<h3 class="journal-memory-title">사람들에게 남긴 말</h3>'+button('memory-list','<span>지나온 선택 '+memoryEntries().length+'개</span>'+icon('arrow'),'memory-open','aria-label="선택 장면 수첩 열기"'):'')+
    (facts.length?'<ul class="modal-list">'+facts.map(id=>{const f=ep.facts[id];return '<li class="fact"><h3>'+esc(f.title)+'</h3><p>'+esc(f.text)+'</p><a href="'+esc(f.source)+'" target="_blank" rel="noopener noreferrer">사료 해설 읽기 ↗</a></li>'}).join('')+'</ul>':'<p class="modal-note">아직 발견한 기록이 없습니다. 이야기를 진행하면 수첩에 기록됩니다.</p>')+
-   (restored.length?'<p class="modal-note migration-note">이전 저장에서 새로 생긴 선택 '+restored.length+'개는 기본값으로 적용되었습니다.</p>':'')+((state?.history||[]).some(h=>h.memory||h.ripples?.length)?'<h3 class="journal-memory-title">사람들에게 남긴 말</h3><ul class="modal-list">'+state.history.flatMap(h=>[...(h.memory?[h.memory]:[]),...(h.ripples||[])]).map(m=>'<li class="fact remembered" data-tone="'+esc(m.tone)+'"><h3>'+esc(m.person)+'</h3><p>'+esc(m.text)+'</p></li>').join('')+'</ul>':'')
+   (restored.length?'<p class="modal-note migration-note">이전 저장에서 새로 생긴 선택 '+restored.length+'개는 기본값으로 적용되었습니다.</p>':'')
   const discovered=(state?.visited||[]).flatMap(id=>{const points=travelPoints(ep.nodes[id]);return points.filter(p=>discoveryIds(id).includes(p.id)).map(p=>({point:p,chapter:ep.nodes[id].chapter}))});
   if(discovered.length)content.innerHTML+='<h3 class="journal-memory-title">현장에서 만난 이야기</h3><ul class="modal-list">'+discovered.map(({point:p,chapter})=>'<li class="fact travel-entry"><h3>'+esc(p.label)+'</h3><p>'+esc(p.speaker)+' · 제'+chapter+'화</p><p>'+esc(p.text)+'</p><small>창작 대화·관찰</small></li>').join('')+'</ul>';
+ }else if(kind==='memories'){
+  content.innerHTML=heading('선택 장면 수첩')+'<div class="memory-nav">'+button('journal','역사 기록 수첩','utility')+'</div>'+memoryCards();
+ }else if(kind==='memory-detail'&&memoryEntries().some(x=>x.h.node===memorySelection)){
+  content.innerHTML=heading('지나온 장면')+memoryDetail()+'<div class="end-buttons">'+button('memory-list','선택 장면 수첩으로 '+icon('book'),'utility')+'</div>';
  }else if(kind==='travel-observation'&&activeObservation){
   const p=activeObservation;content.innerHTML=heading(p.label)+'<div class="observation dialogue" data-voice="'+voice(p.speaker)+'"><div class="speaker">'+esc(p.speaker||'기록 안내')+'</div><p class="line">'+esc(p.text)+'</p></div><p class="modal-note">현장에서 만난 이야기 · 창작 대화 또는 관찰 · 수첩에 저장했습니다.</p><div class="end-buttons">'+button('close','돌아가기 '+icon('arrow'),'next')+'</div>'
  }else if(kind==='travel-list'&&nodeNow()?.travel){
@@ -441,6 +475,8 @@ function handle(action,el){
   while(ep.nodes[fresh.node].chapter<previewChapter){const n=ep.nodes[fresh.node];if(n.choice||n.action){const options=(n.choice||n.action).options;const wanted=preset[fresh.node];if(!E.choose(ep,fresh,options.find(o=>o.id===wanted)?.id||options[0].id))return}else if(!E.advance(ep,fresh))return}
   state=fresh;begin(false,previewChapter);return
  }
+ if(action==='memory-list'&&['journal','memory-detail'].includes(modal)){showModal('memories');return}
+ if(action==='memory-detail'&&modal==='memories'&&memoryEntries().some(e=>e.h.node===el.dataset.decision)){memorySelection=el.dataset.decision;showModal('memory-detail');return}
  if(action==='gallery'){showModal('gallery');return}
  if(action==='gallery-detail'&&modal==='gallery'&&discoveredEndings.has(el.dataset.ending)){gallerySelection=el.dataset.ending;showModal('gallery-detail');return}
  if(action==='rewind'&&state?.finished){showModal('rewind');return}

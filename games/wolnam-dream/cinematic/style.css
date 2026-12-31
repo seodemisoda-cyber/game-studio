@@ -370,3 +370,31 @@ dialog[data-mode="gallery"],dialog[data-mode="gallery-detail"],dialog[data-mode=
 .reduce-motion .dialogue-motion,.reduce-motion .previous-shot{opacity:0!important;visibility:hidden!important;animation:none!important}
 .motion-paused .art,.motion-paused .rain i,.motion-paused .loose-papers i,.motion-paused .previous-shot{animation-play-state:paused!important}
 @media(prefers-reduced-motion:reduce){.dialogue-motion,.previous-shot{display:none!important}}
+
+/* v0.12: expression close-ups and illustrated, read-only choice memories. */
+.art[data-shot="reaction-narae-relieved"]{background-image:var(--shot-reaction-narae-relieved)}
+.art[data-shot="reaction-narae-concern"]{background-image:var(--shot-reaction-narae-concern)}
+.art[data-shot="reaction-minu-relieved"]{background-image:var(--shot-reaction-minu-relieved)}
+.art[data-shot="reaction-minu-hurt"]{background-image:var(--shot-reaction-minu-hurt)}
+.art[data-shot="reaction-suyeon-trust"]{background-image:var(--shot-reaction-suyeon-trust)}
+.art[data-shot="reaction-suyeon-guarded"]{background-image:var(--shot-reaction-suyeon-guarded)}
+.art[data-shot="reaction-reunion-narae"]{background-image:var(--shot-reaction-reunion-narae)}
+.art[data-shot="reaction-reunion-suyeon"]{background-image:var(--shot-reaction-reunion-suyeon)}
+.memory-open{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;background:#24382e;border:1px solid #c8ad796b;border-radius:6px;padding:12px 14px;color:#f0dbb3;font-weight:650}
+.memory-open:hover,.memory-open:focus-visible{background:#344e3d}
+.memory-nav{margin-bottom:14px;display:flex;gap:8px}
+.memory-chapter{color:#d8be8f;font-size:14px;line-height:1.5;margin:18px 0 8px}
+.memory-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}
+.memory-card{padding:0;display:flex;flex-direction:column;text-align:left;border:1px solid #c9ad765d;border-radius:7px;overflow:hidden;background:#22332a;color:#f5ead2;min-width:0}
+.memory-card-art{display:block;width:100%;aspect-ratio:16/9;background:var(--gallery-art) center/cover no-repeat}
+.memory-card-info{display:flex;flex-direction:column;gap:5px;padding:10px;line-height:1.5}
+.memory-card-info small,.memory-era,.memory-choice small{color:#dfc291;font-size:12px}
+.memory-card-info strong{font-size:13px;font-weight:600;overflow-wrap:anywhere}
+.memory-card:hover{border-color:#e9ca8d;background:#314737}
+.memory-detail .gallery-detail-art{margin-bottom:8px}
+.memory-era{margin:0 0 14px}
+.memory-choice{border-left:3px solid #d5ad69;background:#273a30;padding:10px 12px;display:flex;flex-direction:column;gap:5px;margin:0 0 14px}
+.memory-choice strong{font-size:15px;line-height:1.55;font-weight:600}
+.memory-echoes{display:grid;gap:7px;margin:14px 0}
+.memory-echoes .fact p{margin:0}
+@media(max-width:375px){.memory-grid{grid-template-columns:1fr}}
