@@ -43,26 +43,27 @@ h.click('new');assert.equal(h.s().node,'opening');assert.match(h.els.storybox.in
 h.keydown(' ');assert.equal(h.s().node,'narae-calls')
 h.click('next',{node:'opening'});assert.equal(h.s().node,'narae-calls','stale input must be ignored')
 h.toDecision();assert.equal(h.s().node,'trustchoice');h.keydown('1');assert.equal(h.s().history[0].id,'honest')
+h.toDecision();assert.equal(h.s().node,'v7-duty-choice');assert.match(h.els.storybox.innerHTML,/결정 2 \/ 7/);h.choose('v7-stay');assert.match(h.els.notice.innerHTML,/나래/);
 h.toDecision();assert.equal(h.s().node,'inspect');assert.match(h.els['interact-area'].innerHTML,/요구가 적힌 종이/);assert.equal((h.els['interact-area'].innerHTML.match(/class="hotspot"/g)||[]).length,3)
-h.choose('paper');assert.equal(h.s().history[1].id,'paper');assert.equal(h.s().node,'paper')
-h.toDecision();assert.equal(h.s().node,'urgency');assert.match(h.els.storybox.innerHTML,/선택할 시간/)
+h.choose('paper');assert.equal(h.s().history[2].id,'paper');assert.equal(h.s().node,'paper')
+h.toDecision();assert.equal(h.s().node,'v7-hear-choice');h.choose('v7-context');h.toDecision();assert.equal(h.s().node,'urgency');assert.match(h.els.storybox.innerHTML,/선택할 시간/)
 const initial=h.s().remaining;h.advance(2);assert.ok(h.s().remaining<initial-1)
 h.click('settings');const paused=h.s().remaining;h.advance(20);assert.equal(h.s().remaining,paused);assert.equal(h.s().node,'urgency')
 h.click('toggle',{key:'timed'});h.click('close');h.advance(20);assert.equal(h.s().node,'urgency');assert.equal(h.s().remaining,paused)
 h.click('settings');h.click('toggle',{key:'timed'});h.click('close');h.doc.hidden=true;h.doc.events.visibilitychange();h.advance(20);assert.equal(h.s().remaining,paused)
-h.doc.hidden=false;h.doc.events.visibilitychange();h.advance(16);assert.equal(h.s().history[2].id,'call');assert.equal(h.s().history[2].timedOut,true)
-h.toDecision();h.choose('public');h.toDecision();assert.equal(h.s().finished,false);assert.equal(h.s().node,'together');assert.match(h.els.endcard.innerHTML,/함께 남긴 목소리/);assert.ok(h.s().facts.length>=3)
+h.doc.hidden=false;h.doc.events.visibilitychange();h.advance(16);assert.equal(h.s().history[4].id,'call');assert.equal(h.s().history[4].timedOut,true)
+h.toDecision();assert.equal(h.s().node,'v7-repair-choice');h.choose('v7-compare');h.toDecision();h.choose('public');h.toDecision();assert.equal(h.s().finished,false);assert.equal(h.s().node,'together');assert.match(h.els.endcard.innerHTML,/함께 남긴 목소리/);assert.ok(h.s().facts.length>=3)
 h.click('journal');assert.match(h.els['dialog-content'].innerHTML,/실제 역사 기록/);assert.match(h.els['dialog-content'].innerHTML,/https:\/\//);h.click('close')
 const chapterOneSaved={...h.data};h.click('home');assert.match(h.els.app.innerHTML,/이어하기/);h.click('continue');assert.match(h.els.endcard.innerHTML,/함께 남긴 목소리/)
 const r=launch({...h.data});r.click('continue');assert.equal(r.s().node,'together');r.click('new-confirm');assert.match(r.els['dialog-content'].innerHTML,/새 여정/);r.click('new');assert.equal(r.s().node,'opening')
-for(const [choices,expect] of [[['hide','paper','pages','reserve'],'preserved'],[['hide','lamp','pages','hurry'],'incomplete']]){
+for(const [choices,expect] of [[['hide','v7-divide','paper','v7-official','pages','v7-compare','reserve'],'preserved'],[['hide','v7-wait','lamp','v7-witness','help','v7-home','hurry'],'incomplete']]){
  const a=launch();a.click('new');for(const id of choices){a.toDecision();a.choose(id)}a.toDecision()
  assert.equal(a.s().finished,false);assert.equal(a.s().node,expect)
  assert.ok(a.els.endcard.innerHTML.includes(episode.nodes[expect].chapterEnd.title))
 }
-const mid=launch();mid.click('new');mid.toDecision();mid.choose('promise');mid.toDecision();mid.choose('ink');mid.toDecision();mid.advance(4)
+const mid=launch();mid.click('new');mid.toDecision();mid.choose('promise');mid.toDecision();mid.choose('v7-divide');mid.toDecision();mid.choose('ink');mid.toDecision();mid.choose('v7-witness');mid.toDecision();mid.advance(4)
 const snapshot=mid.s(),reload=launch({...mid.data});assert.match(reload.els.app.innerHTML,/이어하기/);reload.click('continue');assert.equal(reload.s().node,'urgency');assert.equal(reload.s().remaining,snapshot.remaining)
-reload.choose('help');reload.toDecision();reload.choose('public');reload.toDecision();assert.equal(reload.s().finished,false);assert.ok(episode.nodes[reload.s().node].chapterEnd)
+reload.choose('help');reload.toDecision();reload.choose('v7-talk');reload.toDecision();reload.choose('public');reload.toDecision();assert.equal(reload.s().finished,false);assert.ok(episode.nodes[reload.s().node].chapterEnd)
 const walk=launch({...chapterOneSaved},true)
 walk.click('continue');walk.step();walk.toDecision()
 assert.equal(walk.s().node,'ym-travel-street')
@@ -99,15 +100,15 @@ explore.click('close');explore.click('journal');assert.match(explore.els['dialog
 const recoveredExplore=launch({...explore.data},true);recoveredExplore.click('continue');assert.deepEqual(recoveredExplore.s().exploration['ym-travel-street'],['street-student'])
 assert.match(recoveredExplore.els['travel-discovered'].textContent,/1 \/ 3/)
 const fallback=launch({...chapterOneSaved});fallback.click('continue');fallback.step();fallback.toDecision();assert.match(fallback.els.storybox.innerHTML,/3D 미지원/);fallback.click('travel-list');assert.match(fallback.els['dialog-content'].innerHTML,/가게 앞 상인/);fallback.click('travel-list-item',{point:'street-vendor'});assert.match(fallback.els['dialog-content'].innerHTML,/창작 대화/);assert.deepEqual(fallback.s().exploration['ym-travel-street'],['street-vendor']);fallback.click('close');fallback.click('travel-arrive',{node:fallback.s().node});fallback.toDecision();assert.equal(fallback.s().node,'ym-minu-choice')
-const preview=launch();preview.click('preview-confirm');assert.match(preview.els['dialog-content'].innerHTML,/기본값/);preview.click('preview-start');assert.equal(preview.s().node,'ym-start');assert.equal(preview.s().history.length,4);preview.click('journal');assert.match(preview.els['dialog-content'].innerHTML,/사람들에게 남긴 말/);preview.click('close')
-const p3=launch();p3.click('preview-confirm',{chapter:'3'});assert.match(p3.els['dialog-content'].innerHTML,/제3화 바로 시작/);p3.click('preview-start');assert.equal(p3.s().node,'y3-start');assert.equal(p3.s().history.length,8)
+const preview=launch();preview.click('preview-confirm');assert.match(preview.els['dialog-content'].innerHTML,/기본값/);preview.click('preview-start');assert.equal(preview.s().node,'ym-start');assert.equal(preview.s().history.length,7);preview.click('journal');assert.match(preview.els['dialog-content'].innerHTML,/사람들에게 남긴 말/);preview.click('close')
+const p3=launch();p3.click('preview-confirm',{chapter:'3'});assert.match(p3.els['dialog-content'].innerHTML,/제3화 바로 시작/);p3.click('preview-start');assert.equal(p3.s().node,'y3-start');assert.equal(p3.s().history.length,11)
 p3.toDecision();assert.equal(p3.s().node,'y3-travel');p3.click('travel-arrive',{node:p3.s().node});p3.toDecision();p3.choose('consult');p3.toDecision();const oldTimer=p3.s().remaining;assert.equal(oldTimer,16)
 p3.advance(2);p3.click('settings');const held=p3.s().remaining;p3.advance(20);assert.equal(p3.s().remaining,held);p3.click('close');p3.advance(17);assert.equal(p3.s().history.at(-1).id,'confirm');assert.equal(p3.s().history.at(-1).timedOut,true)
 p3.toDecision();assert.equal(p3.s().node,'y3-end-connected')
 const E=globalThis.WolnamCinema,oldEp=loadCampaign({through:2}),oldSave=E.create(oldEp)
 while(!oldSave.finished){const n=E.current(oldEp,oldSave),c=n.choice??n.action;c?E.choose(oldEp,oldSave,c.options[0].id):E.advance(oldEp,oldSave)}
-const fromOld=launch({[key]:JSON.stringify(oldSave)});assert.match(fromOld.els.app.innerHTML,/이어하기/);fromOld.click('continue');assert.equal(fromOld.s().finished,false);assert.equal(fromOld.s().node,oldSave.node);assert.match(fromOld.els.endcard.innerHTML,/제3화 계속/)
-fromOld.step();assert.equal(fromOld.s().node,'y3-start');assert.equal(fromOld.s().history.length,8)
+const fromOld=launch({[key]:JSON.stringify(oldSave)});assert.match(fromOld.els.app.innerHTML,/이어하기/);fromOld.click('continue');assert.equal(fromOld.s().finished,false);assert.ok(episode.nodes[fromOld.s().node].chapterEnd);assert.equal(fromOld.s().history.filter(h=>h.autoRestored).length,3);assert.match(fromOld.els.endcard.innerHTML,/제3화 계속/)
+fromOld.step();assert.equal(fromOld.s().node,'y3-start');assert.equal(fromOld.s().history.length,11)
 console.log('Chapter 3 controller: prior-memory callback, new route, direct scene hotspots, timer pause/default, both endings, preview, prior finished-save migration passed.')
 console.log('Campaign controller: chapter 2 memory feedback, actual travel simulation, movement pause, accessibility skip, fallback, later consequences, ending passed.')
 console.log('Controller: menu, keyboard, 3 hotspots, 15-second timed choice, settings pause/off, hidden-tab pause, safe timeout, three endings, source journal, save/reload/restart passed.')
@@ -121,9 +122,18 @@ let seenLee=false
 while(menu5.node().next&&!menu5.node().chapterEnd){if(menu5.node().speaker==='이상재'){seenLee=true;assert.match(menu5.els.storybox.innerHTML,/data-voice="lee"/);assert.match(menu5.els.storybox.innerHTML,/사료 기반 창작 장면/)}menu5.step()}
 assert.ok(seenLee);assert.equal(menu5.s().node,'y4-class-choice');menu5.choose('circle');menu5.toDecision();menu5.step();menu5.toDecision();assert.equal(menu5.s().node,'y5-unity')
 menu5.choose('unite');menu5.toDecision();assert.equal(menu5.s().node,'v6-archive-1');assert.equal(menu5.node().travel.route,'archive');menu5.click('travel-arrive',{node:menu5.s().node});menu5.toDecision();menu5.choose('inherit');menu5.toDecision();assert.equal(menu5.s().finished,true);assert.equal(menu5.s().facts.length,27);assert.match(menu5.els.endcard.innerHTML,/실제 광복은 플레이 선택과 무관/)
-console.log('v0.6 controller: 3D interaction, E and fallback inspection, discovery journal/reload, 5 chapter selection, new art/speaker palette, school + archive and final ending passed.')
+console.log('v0.7 controller: 3D interaction, E and fallback inspection, discovery journal/reload, 5 chapter selection, new art/speaker palette, school + archive and final ending passed.')
 
 const reel=launch({},false,true);reel.click('new');assert.equal(reel.s().node,'opening');assert.match(reel.els.app.innerHTML,/시네마틱 건너뛰기/);reel.advance(4);assert.match(reel.els.app.innerHTML,/월남 이상재/);reel.advance(9);assert.match(reel.els.app.innerHTML,/storybox/);assert.equal(reel.s().node,'opening');
 const skip=launch({},false,true);skip.click('new');skip.keydown('Escape');assert.match(skip.els.app.innerHTML,/storybox/);assert.equal(skip.s().node,'opening');
 const stage=launch({},false,true);stage.click('preview-confirm',{chapter:'4'});stage.click('preview-start');assert.match(stage.els.app.innerHTML,/1919 · 경성/);stage.click('reel-skip');assert.equal(stage.s().node,'y4-start');assert.match(stage.els.app.innerHTML,/storybox/);
 console.log('Cinematic reels: opening auto-play, keyboard skip, stage preview skip, unchanged story state.');
+
+// New decision memories, explicit save migration, and progress in the first chapter.
+const old6=loadCampaign({revision:6});const old6save=E.create(old6);
+while(old6save.node!=='ym-start'){const n=E.current(old6,old6save),c=n.choice??n.action;c?E.choose(old6,old6save,c.options[0].id):E.advance(old6,old6save)}
+const restored6=launch({[key]:JSON.stringify(old6save)});
+assert.match(restored6.els.app.innerHTML,/기본값으로 적용/);restored6.click('continue');
+assert.equal(restored6.s().node,'ym-start');assert.equal(restored6.s().history.filter(h=>h.autoRestored).length,3);
+restored6.click('journal');assert.match(restored6.els['dialog-content'].innerHTML,/새로 생긴 선택 3개/);restored6.click('close');
+console.log('First chapter: seven decision steps, new memories, choices restored explicitly, progress and recap.');

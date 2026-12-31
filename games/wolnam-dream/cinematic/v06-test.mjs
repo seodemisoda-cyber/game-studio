@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import {loadCampaign} from './campaign.mjs'
 import './engine.js'
-const E=globalThis.WolnamCinema,ep=loadCampaign(),v05=loadCampaign({expanded:false}),v04=loadCampaign({through:3})
+const E=globalThis.WolnamCinema,ep=loadCampaign({revision:6}),v05=loadCampaign({expanded:false}),v04=loadCampaign({through:3})
 const copy=o=>JSON.parse(JSON.stringify(o)),endings={},reached=new Set,expectedFacts=Object.keys(ep.facts)
 assert.equal(Object.keys(ep.nodes).length,235);assert.equal(expectedFacts.length,27)
 assert.equal(Object.keys(v05.nodes).length,178);assert.equal(Object.keys(v05.facts).length,24)

@@ -21,7 +21,8 @@
         "games/wolnam-dream/cinematic/travel-test.mjs",
         "games/wolnam-dream/cinematic/chapter3-test.mjs",
         "games/wolnam-dream/cinematic/rig-test.mjs",
-        "games/wolnam-dream/cinematic/v06-test.mjs"
+        "games/wolnam-dream/cinematic/v06-test.mjs",
+        "games/wolnam-dream/cinematic/v07-test.mjs"
       ]
     },
     {
@@ -66,7 +67,8 @@
         "games/wolnam-dream/cinematic/episode3.patch.json",
         "games/wolnam-dream/cinematic/episode45-notes.md",
         "games/wolnam-dream/cinematic/v06-dilemmas.mjs",
-        "games/wolnam-dream/cinematic/v06-scenes.mjs"
+        "games/wolnam-dream/cinematic/v06-scenes.mjs",
+        "games/wolnam-dream/cinematic/v07-opening.mjs"
       ]
     },
     {

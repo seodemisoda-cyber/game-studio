@@ -273,3 +273,13 @@ dialog{padding:0;width:min(510px,calc(100vw - 24px));max-height:min(80vh,700px);
 .reduce-motion .reel-image,.reduce-motion .reel-caption,.reduce-motion .reel-grade{animation:none;transform:none;opacity:1}
 @media(max-width:760px){.reel-frame{display:grid;place-items:center}.reel-image{background-size:contain;background-repeat:no-repeat;background-position:center 38%}.reel-grade{background:linear-gradient(0deg,#070c0b 0%,#070c0b 16%,transparent 58%)}.reel-caption{bottom:17%;inset-inline:7%}.reel-toolbar{inset:6% 5% auto}.reel-bars{border:0}.reel-progress{bottom:10%}}
 @media(prefers-reduced-motion:reduce){.reel-image,.reel-caption,.reel-grade{animation:none!important;opacity:1;transform:none}}
+
+/* First chapter: readable, meaningful decisions rather than answer colors. */
+.decision-progress{margin:0 0 5px;font-size:11px;letter-spacing:.055em;color:#c7c6ae;font-weight:600}
+.dialogue[data-voice="student"]{--voice-name:#bad7a1;--voice-line:#e7f3d6}
+.dialogue[data-voice="merchant"]{--voice-name:#e6bc8b;--voice-line:#f7e5cf}
+.choice>span:last-child{min-width:0;white-space:normal;overflow-wrap:anywhere;line-height:1.45;word-break:keep-all}
+.migration-note{max-width:39ch;font-size:12px;line-height:1.6;color:#d5c399;margin:12px 0 0}
+.opening-summary{max-width:590px;margin:8px auto 10px}
+.opening-summary>div{line-height:1.5;text-align:left}
+@media(max-width:760px){.opening-summary{padding:8px 0}.decision-progress{font-size:11px}}

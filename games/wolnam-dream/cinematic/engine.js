@@ -61,6 +61,7 @@
         }
         if(own(c,'seconds')&&(!inRange(c.seconds,0.01,600)||!seen.has(c.default)))fail(at+'timed decision requires valid seconds and a safe default');
         if(own(c,'default')&&!seen.has(c.default))fail(at+'invalid default');
+        if(own(n,'migrationDefault')&&(!seen.has(n.migrationDefault)||!str(n.migrationAfter)||!own(nodes,n.migrationAfter)||n.migrationAfter===id))fail(at+'invalid legacy decision default');
       }
       if(type==='branch'){
         if(!Array.isArray(n.branch)||!n.branch.length||!own(n,'fallback'))fail(at+'branch requires cases and fallback');
@@ -264,10 +265,19 @@
         if(s.finished||allChoices&&n.chapterEnd&&(!old.finished&&priorEp.nodes[old.node]?.chapterEnd))break;
         if(allChoices&&n.chapter>priorEp.nodes[old.node].chapter)break;
         if(c){
+          // Fill newly inserted decisions only when their old continuation
+          // has already been visited. Retain old option IDs and identify
+          // defaults in the journal.
+          if(n.migrationDefault&&old.visited.includes(n.migrationAfter)&&old.history[index]?.node!==s.node){
+            if(!choose(ep,s,n.migrationDefault,false,s.node))return null;
+            s.history.at(-1).autoRestored=true;
+            continue;
+          }
           if(allChoices)break;
           const h=old.history[index++];if(h.node!==s.node||!c.options.some(o=>o.id===h.id))return null;
           if(h.timedOut){if(!timing(ep,s)||c.default!==h.id)return null;s.remaining=0;}
           if(!choose(ep,s,h.id,h.timedOut,s.node))return null;
+          if(h.autoRestored===true&&n.migrationDefault===h.id)s.history.at(-1).autoRestored=true;
         }else if(!advance(ep,s,s.node))return null;
       }
       if(index!==old.history.length||!validateState(ep,s))return null;
