@@ -5,7 +5,7 @@
 (() => {
   'use strict';
   const VERSION = 1;
-  const SHOTS = new Set(['street','alley','lee','press','storm','choice','dawn','room','ymca-street','ymca-hall','ymca-lee','ymca-class','ymca-crisis','ymca-night','ymca-open','ymca-dawn','y3-street','y3-meeting','y3-crisis','y3-dawn','y4-march','y4-class','y5-meeting','y5-liberation','mentor-book','mentor-hall','mentor-class','mentor-last','mentor-archive','ending-true','ending-normal','ending-bad','ending-verybad']);
+  const SHOTS = new Set(['street','alley','lee','press','storm','choice','dawn','room','ymca-street','ymca-hall','ymca-lee','ymca-class','ymca-crisis','ymca-night','ymca-open','ymca-dawn','y3-street','y3-meeting','y3-crisis','y3-dawn','y4-march','y4-class','y5-meeting','y5-liberation','mentor-book','mentor-hall','mentor-class','mentor-last','mentor-archive','ending-true','ending-normal','ending-bad','ending-verybad','ending-classroom','ending-archives','ending-reconcile','ending-paths']);
   const STAT_KEYS = ['trust','light','record'];
   const STAT_RANGE = { trust:[-20,20], light:[0,100], record:[0,100] };
   const own = (o,k) => Object.prototype.hasOwnProperty.call(o,k);
@@ -26,6 +26,10 @@
     if(!nodeIds.length||!str(ep.start)||!own(nodes,ep.start)) fail('invalid start');
     for(const [id,f] of Object.entries(facts)) {
       if(!str(id)||!obj(f)||!str(f.title)||!str(f.text)||!str(f.source)||!/^https?:\/\//.test(f.source)) fail('invalid fact '+id);
+    }
+    if(own(ep,'endings')){
+      const actual=nodeIds.filter(id=>nodes[id]?.end);
+      if(!Array.isArray(ep.endings)||ep.endings.length!==actual.length||new Set(ep.endings).size!==actual.length||ep.endings.some(id=>!actual.includes(id)||!str(nodes[id].end.hint)))fail('invalid ending gallery');
     }
     const links=new Map();
     for(const [id,n] of Object.entries(nodes)){
@@ -69,6 +73,7 @@
           if(!obj(b)||!obj(b.if)||!Object.keys(b.if).length)fail(at+'invalid branch predicate');
           for(const [k,v] of Object.entries(b.if)){
             if(k==='flag'||k==='flagNot'){if(!str(v))fail(at+'invalid flag predicate');}
+            else if(k==='flagsAll'||k==='flagsAny'){if(!Array.isArray(v)||v.length<1||v.length>12||v.some(x=>!str(x))||new Set(v).size!==v.length)fail(at+'invalid multi-flag predicate');}
             else if(k==='bondGte'||k==='bondLte'){if(!obj(v)||!str(v.person)||!finite(v.value)||Math.abs(v.value)>100)fail(at+'invalid relationship predicate');}
             else if(k==='trustGte'||k==='lightGte'||k==='recordGte'){if(!finite(v))fail(at+'invalid stat predicate');}
             else fail(at+'unknown branch predicate '+k);
@@ -103,6 +108,8 @@
       switch(k){
         case 'flag':return s.flags.includes(v);
         case 'flagNot':return !s.flags.includes(v);
+        case 'flagsAll':return v.every(f=>s.flags.includes(f));
+        case 'flagsAny':return v.some(f=>s.flags.includes(f));
         case 'trustGte':return s.stats.trust>=v;
         case 'recordGte':return s.stats.record>=v;
         case 'bondGte':return bond(s,v.person)>=v.value;
@@ -262,6 +269,7 @@
       while(steps++<Object.keys(ep.nodes).length){
         const n=current(ep,s),c=choiceOf(n),allChoices=index===old.history.length;
         if(allChoices&&s.node===old.node){if(c&&finite(old.remaining)&&finite(s.remaining))s.remaining=Math.min(s.remaining,old.remaining);break;}
+        if(allChoices&&!old.finished&&old.visited.includes('y5-ending-gate')&&s.visited.includes('y5-ending-gate')&&n.shot.startsWith('ending-')&&!old.visited.includes(s.node))break;
         if(s.finished||allChoices&&n.chapterEnd&&(!old.finished&&priorEp.nodes[old.node]?.chapterEnd))break;
         if(allChoices&&n.chapter>priorEp.nodes[old.node].chapter)break;
         if(c){
@@ -286,7 +294,24 @@
       return s;
     }catch{return null;}
   }
+  function rewindChoice(ep,saved,target){
+    try{
+      if(!validateState(ep,saved)||!saved.history.some(h=>h.node===target)||!choiceOf(ep.nodes[target]))return null;
+      const replay=create(ep);let hi=0,steps=0;
+      while(replay.node!==target&&steps++<Object.keys(ep.nodes).length){
+        const n=current(ep,replay),c=choiceOf(n);
+        if(c){const h=saved.history[hi++];if(!h||h.node!==replay.node)return null;
+          if(h.timedOut)replay.remaining=0;
+          if(!choose(ep,replay,h.id,h.timedOut,replay.node))return null;
+          if(h.autoRestored===true&&n.migrationDefault===h.id)replay.history.at(-1).autoRestored=true;
+        }else if(!advance(ep,replay,replay.node))return null;
+      }
+      if(replay.node!==target||!validateState(ep,replay))return null;
+      if(obj(saved.exploration))replay.exploration=Object.fromEntries(Object.entries(saved.exploration).filter(([id])=>replay.visited.includes(id)).map(([id,points])=>[id,JSON.parse(JSON.stringify(points))]));
+      return replay;
+    }catch{return null;}
+  }
   globalThis.WolnamCinema=Object.freeze({
-    VERSION,validateEpisode,create,restart:create,current,timing,bond,validateState,migrateFirstChapter,migrateCampaign,migrateRevised,advance,choose,tick
+    VERSION,validateEpisode,create,restart:create,current,timing,bond,validateState,migrateFirstChapter,migrateCampaign,migrateRevised,rewindChoice,advance,choose,tick
   });
 })();

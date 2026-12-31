@@ -6,7 +6,7 @@
 
 | 게임 | 장르 | 현재 상태 | 실행 |
 |---|---|---|---|
-| 월남의 꿈 Log-인, He:story | 역사 시네마틱 / 선택형 내러티브 / 교육 | 제1~5화 플레이 빌드 v0.7 | [게임 진입점](games/wolnam-dream/cinematic/index.html) |
+| 월남의 꿈 Log-인, He:story | 역사 시네마틱 / 선택형 내러티브 / 교육 | 제1~5화 플레이 빌드 v0.8 | [게임 진입점](games/wolnam-dream/cinematic/index.html) |
 | 월남의 꿈 — 기록 탐험판 | 2D 역사 탐험 / 기록 복원 | 보존용 v1.2 | [탐험판 실행](games/wolnam-dream/investigation/index.html) |
 | 월남의 꿈 — 이전 횡스크롤판 | 2D 스토리 · 횡스크롤 | 보존용 v0.3 | [이전판 실행](games/wolnam-dream/web/index.html) |
 
@@ -38,7 +38,8 @@ python3 studio.py pack pipeline-calibration --purpose internal-review
 
 ## 월남의 꿈 — 시네마틱 제1~5화
 - 1898년 한성에서 1945년 광복까지 다섯 시대. 이상재와 함께하는 가상 청년 한결의 성장과 관계를 기록한다.
-- 265개 서사 노드, 27개 역사 사실 카드, 33개 독자 일러스트, 관계 및 기록의 네 결말. 첫 화의 7개 결정과 나머지 시대의 복수 가치 딜레마를 구성하고 인물별 대사색과 선택의 여파를 구현했다.
+- 289개 서사 노드, 27개 역사 사실 카드, 37개 독자 일러스트, 관계 및 기록의 여덟 결말. 첫 화의 7개 결정과 나머지 시대의 복수 가치 딜레마를 구성하고 인물별 대사색과 선택의 여파를 구현했다.
+- 배움·기록·화해·다른 방식의 연대로 이어지는 네 가지 신규 후일담, 발견한 엔딩을 다시 보는 서가, 18개의 지나간 결정에서 원하는 순간으로 복귀하는 분기 재플레이.
 - 5개 시대별 3D 공간, 원근·충돌·카메라, 움직이는 주변인, 15개 근접 대화/조사. 독자 22관절 한결 리그의 24키포즈를 거리 기반으로 재생한다. 3D의 복장 색·헤어와 환경을 시대별로 변화시켰다.
 - 제1화는 4개에서 7개 결정으로 확장했다. 역할 분담·시민의 목소리·사건 이후 관계 조정에 따라 이후의 대사와 기억이 달라진다. 첫 화 2,187개 전 경로를 검증했다.
 - 시작 오프닝과 시대 전환 시네마틱 4개: 원화 카메라 이동, 페이드, 날짜와 장 제목, 기존 오리지널 음악. 모두 스킵 가능.
@@ -50,6 +51,7 @@ node engine-test.mjs
 node chapter3-test.mjs
 node v06-test.mjs
 node v07-test.mjs
+node v08-test.mjs
 node travel-test.mjs
 node rig-test.mjs
 node build.mjs --standalone=/tmp/wolnam-cinematic.html

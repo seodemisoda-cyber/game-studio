@@ -283,3 +283,47 @@ dialog{padding:0;width:min(510px,calc(100vw - 24px));max-height:min(80vh,700px);
 .opening-summary{max-width:590px;margin:8px auto 10px}
 .opening-summary>div{line-height:1.5;text-align:left}
 @media(max-width:760px){.opening-summary{padding:8px 0}.decision-progress{font-size:11px}}
+
+.art[data-shot="ending-classroom"]{background-image:var(--shot-ending-classroom);background-size:cover;background-position:center}
+.art[data-shot="ending-archives"]{background-image:var(--shot-ending-archives);background-size:cover;background-position:center}
+.art[data-shot="ending-reconcile"]{background-image:var(--shot-ending-reconcile);background-size:cover;background-position:center}
+.art[data-shot="ending-paths"]{background-image:var(--shot-ending-paths);background-size:cover;background-position:center}
+
+/* Ending collection: image and title are hidden until actually discovered.
+   Read-only epilogues and confirmed decision replay preserve campaign saves. */
+.gallery-count{margin-left:auto;color:#e5ce97;white-space:nowrap;font-size:12px;font-weight:700}
+.ending-unlocked{font-size:12px;color:#dfca94;margin:10px auto 6px;letter-spacing:.025em}
+dialog[data-mode="gallery"],dialog[data-mode="gallery-detail"],dialog[data-mode="rewind"]{width:min(750px,calc(100vw - 24px));max-height:86svh}
+.gallery-progress{display:flex;align-items:center;gap:12px;margin:10px 0 20px;color:#e5ce97}
+.gallery-progress strong{font-size:13px;white-space:nowrap}
+.gallery-track{height:5px;border-radius:5px;overflow:hidden;flex:1;background:#82938a3d}
+.gallery-track i{display:block;height:100%;background:linear-gradient(90deg,#c3a466,#ead1a0)}
+.gallery-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-bottom:18px}
+.gallery-entry{display:flex;flex-direction:column;min-width:0;border:1px solid #b99b6159;border-radius:9px;overflow:hidden;background:#1c2b24}
+.gallery-art,.gallery-detail-art{aspect-ratio:16/9;background:var(--gallery-art) center/cover no-repeat}
+.gallery-copy{display:flex;flex-direction:column;align-items:flex-start;gap:7px;padding:12px;flex:1}
+.gallery-copy small,.gallery-detail-tier{color:#e7c98e;font-size:11px;letter-spacing:.03em}
+.gallery-copy strong{font-size:16px;line-height:1.4;color:#fae8c7;word-break:keep-all}
+.gallery-copy p{font-size:12px;line-height:1.6;color:#c9c6b3;margin:0;word-break:keep-all}
+.gallery-copy .utility{margin-top:auto;min-height:36px;align-self:stretch;justify-content:space-between}
+.gallery-entry.locked{border-color:#7f887340;background:#17231f}
+.locked-art{background:radial-gradient(ellipse,#35443b,#17221e);display:grid;place-items:center;border-bottom:1px solid #b9c1942e}
+.locked-art svg{width:34px;height:34px;color:#789182;opacity:.65}
+.gallery-entry.locked strong{color:#bac3b7;font-size:14px}
+.gallery-detail-art{border:1px solid #b9a07b66;border-radius:7px;margin:6px 0 12px}
+.gallery-detail-summary{color:#f1e5d1;line-height:1.7;font-size:15px;word-break:keep-all}
+.gallery-beats{border-left:2px solid #c9ab745e;margin:16px 0;padding-left:13px}
+.gallery-beat{margin:0 0 15px}
+.gallery-beat strong{font-size:12px;color:#f4d29c}.gallery-beat p{font-size:14px;color:#e8e3d2;line-height:1.65;margin:3px 0;word-break:keep-all}
+.gallery-beat[data-voice="narae"] strong{color:#f4a9af}
+.gallery-beat[data-voice="hangeol"] strong{color:#91ceec}
+.gallery-beat[data-voice="minu"] strong{color:#a0d7b1}
+.gallery-beat[data-voice="suyeon"] strong{color:#cfb7f4}
+.gallery-beat[data-voice="student"] strong{color:#bad7a1}
+.rewind-group{margin:18px 0}.rewind-group h3{font-size:14px;color:#e7c98e;margin:0 0 8px}
+.rewind-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:center;padding:10px 0;border-bottom:1px solid #d5bd812b}
+.rewind-row strong,.rewind-row small{display:block;line-height:1.5;word-break:keep-all}
+.rewind-row strong{font-size:14px;color:#f3e3c8}.rewind-row small{font-size:12px;color:#b5c4b6;margin-top:4px}
+.rewind-row .utility{min-height:40px;padding:8px 12px;white-space:nowrap}
+.end-buttons [data-action="rewind"]{max-width:none}
+@media(max-width:415px){.gallery-grid{gap:8px}.gallery-copy{padding:9px;gap:5px}.gallery-copy strong{font-size:14px}.gallery-copy p{font-size:11px}.gallery-copy .utility{font-size:11px;padding:7px}.rewind-row{gap:8px}.rewind-row strong{font-size:13px}.rewind-row .utility{padding:7px 9px}}

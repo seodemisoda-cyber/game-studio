@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import {loadCampaign} from './campaign.mjs'
 import './engine.js'
-const E=globalThis.WolnamCinema,e=loadCampaign(),old6=loadCampaign({revision:6}),old5=loadCampaign({expanded:false})
+const E=globalThis.WolnamCinema,e=loadCampaign({revision:7}),old6=loadCampaign({revision:6}),old5=loadCampaign({expanded:false})
 const clone=s=>JSON.parse(JSON.stringify(s)),choice=(ep,s)=>{const n=ep.nodes[s.node];return n.choice||n.action}
 const advanceTo=(ep,s,until,defaultIndex=0)=>{
  let safety=0;

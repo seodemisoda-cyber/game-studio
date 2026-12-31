@@ -26,7 +26,7 @@ const launch=(data={},realTravel=false,cinematics=false)=>{
   const T=sb.WolnamTravel
   sb.WolnamTravel={...T,create(_canvas,o){const sim=T.makeSimulation(o.route,{completedInteractions:o.completedInteractions});sim.setReducedMotion(!!o.reducedMotion);let sent=false;o.onStatus(sim.getState());return {interact(id){const p=sim.interact(id);o.onStatus(sim.getState());return p},update(dt){sim.update(dt);const state=sim.getState();o.onStatus(state);if(state.arrived&&!sent){sent=true;o.onArrive()}},setInput:sim.setInput,clearInput:sim.clearInput,dispose(){sim.clearInput()},resize(){},setReducedMotion:r=>sim.setReducedMotion(r),getState:sim.getState}}}
  }
- if(single){assert.equal(Object.keys(sb.WC_ASSETS).length,36);assert.ok(Object.entries(sb.WC_ASSETS).every(([id,v])=>v.startsWith(id==='score'?'data:audio/mpeg;':id==='hangeolRig'?'data:application/octet-stream;':'data:image/webp;')))}
+ if(single){assert.equal(Object.keys(sb.WC_ASSETS).length,40);assert.ok(Object.entries(sb.WC_ASSETS).every(([id,v])=>v.startsWith(id==='score'?'data:audio/mpeg;':id==='hangeolRig'?'data:application/octet-stream;':'data:image/webp;')))}
  const click=(action,attrs={})=>doc.events.click({target:{closest:()=>({dataset:{action,...attrs},disabled:false})}})
  const s=()=>JSON.parse(data[key])
  const node=()=>episode.nodes[s().node]
@@ -137,3 +137,18 @@ assert.match(restored6.els.app.innerHTML,/기본값으로 적용/);restored6.cli
 assert.equal(restored6.s().node,'ym-start');assert.equal(restored6.s().history.filter(h=>h.autoRestored).length,3);
 restored6.click('journal');assert.match(restored6.els['dialog-content'].innerHTML,/새로 생긴 선택 3개/);restored6.click('close');
 console.log('First chapter: seven decision steps, new memories, choices restored explicitly, progress and recap.');
+
+const galleryKey='wolnam-cinema.v1.endings'
+const emptyGallery=launch();emptyGallery.click('gallery');assert.match(emptyGallery.els['dialog-content'].innerHTML,/0 \/ 8/);assert.equal((emptyGallery.els['dialog-content'].innerHTML.match(/아직 만나지 못한 결말/g)||[]).length,8);assert.doesNotMatch(emptyGallery.els['dialog-content'].innerHTML,/배움의 등불/);
+emptyGallery.click('gallery-detail',{ending:'v8-end-classroom'});assert.match(emptyGallery.els['dialog-content'].innerHTML,/0 \/ 8/)
+const beforeEnding=E.create(episode)
+while(beforeEnding.node!=='v8-end-classroom-5'){const n=E.current(episode,beforeEnding),c=n.choice??n.action;assert.ok(c?E.choose(episode,beforeEnding,c.options[0].id):E.advance(episode,beforeEnding))}
+const endingPlayer=launch({[key]:JSON.stringify(beforeEnding)});endingPlayer.click('continue');endingPlayer.step();assert.equal(endingPlayer.s().node,'v8-end-classroom');assert.match(endingPlayer.els.endcard.innerHTML,/새로운 결말을 만났습니다/);assert.deepEqual(JSON.parse(endingPlayer.data[galleryKey]),['v8-end-classroom'])
+endingPlayer.click('gallery');assert.match(endingPlayer.els['dialog-content'].innerHTML,/1 \/ 8/);assert.match(endingPlayer.els['dialog-content'].innerHTML,/배움의 등불/);assert.doesNotMatch(endingPlayer.els['dialog-content'].innerHTML,/잊히지 않는 기록/)
+endingPlayer.click('gallery-detail',{ending:'v8-end-classroom'});assert.match(endingPlayer.els['dialog-content'].innerHTML,/여기 적힌 글자들은 누구 이야기예요/);assert.equal(endingPlayer.s().node,'v8-end-classroom')
+endingPlayer.click('gallery');endingPlayer.click('rewind');endingPlayer.click('rewind-confirm',{decision:'y5-archive'});assert.match(endingPlayer.els['dialog-content'].innerHTML,/이 선택으로 돌아갈까요/);endingPlayer.click('rewind');assert.equal(endingPlayer.s().node,'v8-end-classroom')
+endingPlayer.click('rewind-confirm',{decision:'y5-archive'});endingPlayer.click('rewind-start');assert.equal(endingPlayer.s().node,'y5-archive');assert.equal(endingPlayer.s().history.length,17);endingPlayer.choose('repair');endingPlayer.toDecision();assert.equal(endingPlayer.s().node,'y5-end-hope');assert.deepEqual(JSON.parse(endingPlayer.data[galleryKey]),['y5-end-hope','v8-end-classroom'])
+const reopened=launch({...endingPlayer.data});reopened.click('gallery');assert.match(reopened.els['dialog-content'].innerHTML,/2 \/ 8/);reopened.click('close');reopened.click('new');reopened.click('gallery');assert.match(reopened.els['dialog-content'].innerHTML,/2 \/ 8/)
+const old7=loadCampaign({revision:7}),ended7=E.create(old7);while(!ended7.finished){const n=E.current(old7,ended7),c=n.choice??n.action;assert.ok(c?E.choose(old7,ended7,c.options[0].id):E.advance(old7,ended7))}
+assert.equal(ended7.node,'y5-end-hope');const oldEnding=launch({[key]:JSON.stringify(ended7)});assert.match(oldEnding.els.app.innerHTML,/이전 결말은 서가에 보존/);assert.deepEqual(JSON.parse(oldEnding.data[galleryKey]),['y5-end-hope']);oldEnding.click('continue');assert.equal(oldEnding.s().node,'v8-end-classroom');assert.deepEqual(JSON.parse(oldEnding.data[galleryKey]),['y5-end-hope','v8-end-classroom'])
+console.log('v0.8 controller: hidden gallery, actual unlock, detail, cancel/rewind, alternate ending, persistent discovery, prior completed ending preserved.')
