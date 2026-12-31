@@ -1,7 +1,9 @@
 import {readFileSync} from 'node:fs'
+import {expandScenes} from './v06-scenes.mjs'
+import {expandDilemmas} from './v06-dilemmas.mjs'
 const read=name=>JSON.parse(readFileSync(new URL(name,import.meta.url),'utf8'))
-export function loadCampaign({through=3}={}){
- if(![1,2,3].includes(through))throw Error('Invalid campaign chapter count')
+export function loadCampaign({through=5,expanded=through===5}={}){
+ if(![1,2,3,4,5].includes(through))throw Error('Invalid campaign chapter count')
  const ep=read('episode.json')
  const chapters={1:'목소리가 남는 밤'}
  const memory={
@@ -35,5 +37,6 @@ export function loadCampaign({through=3}={}){
   }
   for(const [id,f] of Object.entries(patch.facts)){if(id in ep.facts)throw Error('Duplicate chapter fact '+id);ep.facts[id]=f}
  }
- return {...ep,subtitle:Object.entries(chapters).map(([i,title])=>'제'+i+'화 · '+title).join(' / '),chapters}
+ const result={...ep,subtitle:Object.entries(chapters).map(([i,title])=>'제'+i+'화 · '+title).join(' / '),chapters}
+ return expanded&&through===5?expandDilemmas(expandScenes(result)):result
 }

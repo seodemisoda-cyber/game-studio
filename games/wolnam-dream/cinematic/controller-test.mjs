@@ -15,17 +15,18 @@ class Element{
  getContext(){return null}
  showModal(){this.open=true}close(){this.open=false}querySelector(){return {focus(){}}}focus(){}
 }
-const launch=(data={},realTravel=false)=>{
- const els=Object.fromEntries(['app','dialog','dialog-content','film','art','interact-area','storybox','endcard','location','notice','controls-hint','timer-bar','timer-seconds','journal-button','sound-button','episode-label','travel-layer','travel-canvas','travel-status'].map(k=>[k,new Element()]))
+const launch=(data={},realTravel=false,cinematics=false)=>{
+ const settingsKey='wolnam-cinema.v1.settings';if(!data[settingsKey])data[settingsKey]=JSON.stringify({cinematics})
+ const els=Object.fromEntries(['app','dialog','dialog-content','film','art','interact-area','storybox','endcard','location','notice','controls-hint','timer-bar','timer-seconds','journal-button','sound-button','episode-label','travel-layer','travel-canvas','travel-status','travel-interaction','travel-discovered','hope-meter','travel-arrow','travel-progress'].map(k=>[k,new Element()]))
  const doc={getElementById:id=>els[id],documentElement:new Element(),hidden:false,activeElement:new Element(),events:{},addEventListener(k,v){this.events[k]=v}}
  class Audio{play(){return Promise.resolve()}pause(){}}
  let raf,time=0
  const sb={document:doc,Audio,console,localStorage:{getItem:k=>data[k]??null,setItem:(k,v)=>data[k]=v},requestAnimationFrame:f=>raf=f,matchMedia:()=>({matches:false})};sb.window=sb;vm.createContext(sb);for(const s of scripts)vm.runInContext(s,sb)
  if(realTravel){
   const T=sb.WolnamTravel
-  sb.WolnamTravel={...T,create(_canvas,o){const sim=T.makeSimulation(o.route);let sent=false;return {update(dt){sim.update(dt);const state=sim.getState();o.onStatus(state);if(state.arrived&&!sent){sent=true;o.onArrive()}},setInput:sim.setInput,clearInput:sim.clearInput,dispose(){sim.clearInput()},resize(){},setReducedMotion(){},getState:sim.getState}}}
+  sb.WolnamTravel={...T,create(_canvas,o){const sim=T.makeSimulation(o.route,{completedInteractions:o.completedInteractions});sim.setReducedMotion(!!o.reducedMotion);let sent=false;o.onStatus(sim.getState());return {interact(id){const p=sim.interact(id);o.onStatus(sim.getState());return p},update(dt){sim.update(dt);const state=sim.getState();o.onStatus(state);if(state.arrived&&!sent){sent=true;o.onArrive()}},setInput:sim.setInput,clearInput:sim.clearInput,dispose(){sim.clearInput()},resize(){},setReducedMotion:r=>sim.setReducedMotion(r),getState:sim.getState}}}
  }
- if(single){assert.equal(Object.keys(sb.WC_ASSETS).length,23);assert.ok(Object.entries(sb.WC_ASSETS).every(([id,v])=>v.startsWith(id==='score'?'data:audio/mpeg;':id==='hangeolRig'?'data:application/octet-stream;':'data:image/webp;')))}
+ if(single){assert.equal(Object.keys(sb.WC_ASSETS).length,36);assert.ok(Object.entries(sb.WC_ASSETS).every(([id,v])=>v.startsWith(id==='score'?'data:audio/mpeg;':id==='hangeolRig'?'data:application/octet-stream;':'data:image/webp;')))}
  const click=(action,attrs={})=>doc.events.click({target:{closest:()=>({dataset:{action,...attrs},disabled:false})}})
  const s=()=>JSON.parse(data[key])
  const node=()=>episode.nodes[s().node]
@@ -34,7 +35,8 @@ const launch=(data={},realTravel=false)=>{
  const advance=(sec)=>{for(let i=0;i<Math.ceil(sec*60);i++){const f=raf;time+=1000/60;f(time)}}
  const toDecision=()=>{for(let i=0;i<70&&node().next&&!node().chapterEnd&&!node().travel;i++)step();assert.ok(node().choice||node().action||node().end||node().chapterEnd||node().travel)}
  const keydown=k=>doc.events.keydown({key:k,repeat:false,target:{tagName:'BODY'},preventDefault(){}})
- return {data,doc,els,click,s,node,step,choose,advance,toDecision,keydown}
+ const keyup=k=>doc.events.keyup({key:k})
+ return {data,doc,els,click,s,node,step,choose,advance,toDecision,keydown,keyup}
 }
 const h=launch();assert.match(h.els.app.innerHTML,/새 이야기 시작/)
 h.click('new');assert.equal(h.s().node,'opening');assert.match(h.els.storybox.innerHTML,/누구의 목소리/)
@@ -78,11 +80,26 @@ walk.step();walk.toDecision();assert.equal(walk.s().node,'y3-travel');assert.mat
 walk.click('travel-skip',{node:walk.s().node});walk.toDecision();assert.equal(walk.s().node,'y3-plan-choice');assert.ok(walk.s().visited.includes('y3-old-hurt'))
 walk.choose('impose');assert.equal(walk.els.notice.dataset.tone,'wary');walk.toDecision();assert.equal(walk.s().node,'y3-urgent-choice')
 assert.equal((walk.els['interact-area'].innerHTML.match(/class="hotspot"/g)||[]).length,3)
-assert.match(walk.els['interact-area'].innerHTML,/수연에게 확인/);assert.match(walk.els.storybox.innerHTML,/선택할 시간/)
-walk.choose('guess');walk.toDecision();assert.equal(walk.s().finished,true);assert.equal(walk.s().node,'y3-end-lost')
+assert.match(walk.els['interact-area'].innerHTML,/수첩으로 재확인/);assert.match(walk.els.storybox.innerHTML,/선택할 시간/)
+walk.choose('guess');walk.toDecision();assert.equal(walk.s().finished,false);assert.equal(walk.s().node,'y3-end-lost')
 assert.match(walk.els.endcard.innerHTML,/제3화 · 끝/);assert.match(walk.els['episode-label'].innerHTML,/멀리 닿는 불빛/)
-const fallback=launch({...chapterOneSaved});fallback.click('continue');fallback.step();fallback.toDecision();assert.match(fallback.els.storybox.innerHTML,/3D 미지원/);fallback.click('travel-arrive',{node:fallback.s().node});fallback.toDecision();assert.equal(fallback.s().node,'ym-minu-choice')
-const preview=launch();preview.click('preview-confirm');assert.match(preview.els['dialog-content'].innerHTML,/기본 선택/);preview.click('preview-start');assert.equal(preview.s().node,'ym-start');assert.equal(preview.s().history.length,4);preview.click('journal');assert.match(preview.els['dialog-content'].innerHTML,/사람들에게 남긴 말/);preview.click('close')
+// Proximity interaction is real simulation; touch button and E share the
+// guarded action. Preserve discovery through reload and journal, not stats.
+const explore=launch({...chapterOneSaved},true)
+explore.click('continue');explore.step();explore.toDecision()
+explore.click('settings');explore.click('toggle',{key:'motion'});explore.click('close')
+explore.click('travel-interact',{point:'street-student'});assert.equal(explore.doc.getElementById('dialog').open,false,'out of range must do nothing')
+explore.keydown('ArrowLeft');explore.advance(.55);explore.keyup('ArrowLeft')
+explore.keydown('ArrowUp');explore.advance(3.15);explore.keyup('ArrowUp')
+assert.match(explore.els['travel-interaction'].innerHTML,/책을 든 청년/)
+const priorStats=explore.s().stats;explore.keydown('e');assert.equal(explore.els.dialog.open,true)
+assert.match(explore.els['dialog-content'].innerHTML,/책을 든 청년/)
+assert.deepEqual(explore.s().stats,priorStats);assert.deepEqual(explore.s().exploration['ym-travel-street'],['street-student'])
+explore.click('close');explore.click('journal');assert.match(explore.els['dialog-content'].innerHTML,/현장에서 만난 이야기/);explore.click('close')
+const recoveredExplore=launch({...explore.data},true);recoveredExplore.click('continue');assert.deepEqual(recoveredExplore.s().exploration['ym-travel-street'],['street-student'])
+assert.match(recoveredExplore.els['travel-discovered'].textContent,/1 \/ 3/)
+const fallback=launch({...chapterOneSaved});fallback.click('continue');fallback.step();fallback.toDecision();assert.match(fallback.els.storybox.innerHTML,/3D 미지원/);fallback.click('travel-list');assert.match(fallback.els['dialog-content'].innerHTML,/가게 앞 상인/);fallback.click('travel-list-item',{point:'street-vendor'});assert.match(fallback.els['dialog-content'].innerHTML,/창작 대화/);assert.deepEqual(fallback.s().exploration['ym-travel-street'],['street-vendor']);fallback.click('close');fallback.click('travel-arrive',{node:fallback.s().node});fallback.toDecision();assert.equal(fallback.s().node,'ym-minu-choice')
+const preview=launch();preview.click('preview-confirm');assert.match(preview.els['dialog-content'].innerHTML,/기본값/);preview.click('preview-start');assert.equal(preview.s().node,'ym-start');assert.equal(preview.s().history.length,4);preview.click('journal');assert.match(preview.els['dialog-content'].innerHTML,/사람들에게 남긴 말/);preview.click('close')
 const p3=launch();p3.click('preview-confirm',{chapter:'3'});assert.match(p3.els['dialog-content'].innerHTML,/제3화 바로 시작/);p3.click('preview-start');assert.equal(p3.s().node,'y3-start');assert.equal(p3.s().history.length,8)
 p3.toDecision();assert.equal(p3.s().node,'y3-travel');p3.click('travel-arrive',{node:p3.s().node});p3.toDecision();p3.choose('consult');p3.toDecision();const oldTimer=p3.s().remaining;assert.equal(oldTimer,16)
 p3.advance(2);p3.click('settings');const held=p3.s().remaining;p3.advance(20);assert.equal(p3.s().remaining,held);p3.click('close');p3.advance(17);assert.equal(p3.s().history.at(-1).id,'confirm');assert.equal(p3.s().history.at(-1).timedOut,true)
@@ -94,3 +111,19 @@ fromOld.step();assert.equal(fromOld.s().node,'y3-start');assert.equal(fromOld.s(
 console.log('Chapter 3 controller: prior-memory callback, new route, direct scene hotspots, timer pause/default, both endings, preview, prior finished-save migration passed.')
 console.log('Campaign controller: chapter 2 memory feedback, actual travel simulation, movement pause, accessibility skip, fallback, later consequences, ending passed.')
 console.log('Controller: menu, keyboard, 3 hotspots, 15-second timed choice, settings pause/off, hidden-tab pause, safe timeout, three endings, source journal, save/reload/restart passed.')
+
+const menu5=launch();menu5.click('chapters');assert.match(menu5.els['dialog-content'].innerHTML,/오늘을 건네는 사람들/)
+menu5.click('preview-confirm',{chapter:'4'});menu5.click('preview-start');assert.equal(menu5.s().node,'y4-start')
+menu5.toDecision();menu5.choose('verify');menu5.toDecision();menu5.choose('peace');menu5.toDecision();
+assert.equal(menu5.s().node,'v6-class-1');assert.equal(menu5.node().travel.route,'school')
+menu5.click('travel-arrive',{node:menu5.s().node})
+let seenLee=false
+while(menu5.node().next&&!menu5.node().chapterEnd){if(menu5.node().speaker==='이상재'){seenLee=true;assert.match(menu5.els.storybox.innerHTML,/data-voice="lee"/);assert.match(menu5.els.storybox.innerHTML,/사료 기반 창작 장면/)}menu5.step()}
+assert.ok(seenLee);assert.equal(menu5.s().node,'y4-class-choice');menu5.choose('circle');menu5.toDecision();menu5.step();menu5.toDecision();assert.equal(menu5.s().node,'y5-unity')
+menu5.choose('unite');menu5.toDecision();assert.equal(menu5.s().node,'v6-archive-1');assert.equal(menu5.node().travel.route,'archive');menu5.click('travel-arrive',{node:menu5.s().node});menu5.toDecision();menu5.choose('inherit');menu5.toDecision();assert.equal(menu5.s().finished,true);assert.equal(menu5.s().facts.length,27);assert.match(menu5.els.endcard.innerHTML,/실제 광복은 플레이 선택과 무관/)
+console.log('v0.6 controller: 3D interaction, E and fallback inspection, discovery journal/reload, 5 chapter selection, new art/speaker palette, school + archive and final ending passed.')
+
+const reel=launch({},false,true);reel.click('new');assert.equal(reel.s().node,'opening');assert.match(reel.els.app.innerHTML,/시네마틱 건너뛰기/);reel.advance(4);assert.match(reel.els.app.innerHTML,/월남 이상재/);reel.advance(9);assert.match(reel.els.app.innerHTML,/storybox/);assert.equal(reel.s().node,'opening');
+const skip=launch({},false,true);skip.click('new');skip.keydown('Escape');assert.match(skip.els.app.innerHTML,/storybox/);assert.equal(skip.s().node,'opening');
+const stage=launch({},false,true);stage.click('preview-confirm',{chapter:'4'});stage.click('preview-start');assert.match(stage.els.app.innerHTML,/1919 · 경성/);stage.click('reel-skip');assert.equal(stage.s().node,'y4-start');assert.match(stage.els.app.innerHTML,/storybox/);
+console.log('Cinematic reels: opening auto-play, keyboard skip, stage preview skip, unchanged story state.');

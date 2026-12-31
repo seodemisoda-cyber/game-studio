@@ -5,7 +5,7 @@
 (() => {
   'use strict';
   const VERSION = 1;
-  const SHOTS = new Set(['street','alley','lee','press','storm','choice','dawn','room','ymca-street','ymca-hall','ymca-lee','ymca-class','ymca-crisis','ymca-night','ymca-open','ymca-dawn','y3-street','y3-meeting','y3-crisis','y3-dawn']);
+  const SHOTS = new Set(['street','alley','lee','press','storm','choice','dawn','room','ymca-street','ymca-hall','ymca-lee','ymca-class','ymca-crisis','ymca-night','ymca-open','ymca-dawn','y3-street','y3-meeting','y3-crisis','y3-dawn','y4-march','y4-class','y5-meeting','y5-liberation','mentor-book','mentor-hall','mentor-class','mentor-last','mentor-archive','ending-true','ending-normal','ending-bad','ending-verybad']);
   const STAT_KEYS = ['trust','light','record'];
   const STAT_RANGE = { trust:[-20,20], light:[0,100], record:[0,100] };
   const own = (o,k) => Object.prototype.hasOwnProperty.call(o,k);
@@ -35,8 +35,9 @@
       if(types.length!==1) fail(at+'exactly one of next/choice/action/branch/end is required');
       const type=types[0];
       if(!SHOTS.has(n.shot)||typeof n.speaker!=='string'||typeof n.line!=='string') fail(at+'invalid shot, speaker or line');
-      if(own(n,'chapter')&&![1,2,3].includes(n.chapter))fail(at+'invalid chapter');
-      if(own(n,'travel')&&(type!=='next'||!obj(n.travel)||!['street','courtyard','federation'].includes(n.travel.route)||!str(n.travel.objective)))fail(at+'invalid travel route');
+      if(n.v06Added&&(type!=='next'||own(n,'set')||!n.dramatized))fail(at+'inserted legacy-migration beat must be deterministic');
+      if(own(n,'chapter')&&![1,2,3,4,5].includes(n.chapter))fail(at+'invalid chapter');
+      if(own(n,'travel')&&(type!=='next'||!obj(n.travel)||!['street','courtyard','federation','school','archive'].includes(n.travel.route)||!str(n.travel.objective)))fail(at+'invalid travel route');
       if(own(n,'chapterEnd')&&(type!=='next'||!obj(n.chapterEnd)||!str(n.chapterEnd.title)||!str(n.chapterEnd.summary)))fail(at+'invalid chapter recap');
       if(own(n,'location')&&!str(n.location))fail(at+'location must be nonempty');
       if(own(n,'fact')&&(!str(n.fact)||!own(facts,n.fact))) fail(at+'unknown fact '+n.fact);
@@ -53,6 +54,7 @@
           if(own(o,'effects')&&!effectsValid(o.effects))fail(at+'invalid option effects '+o.id);
           if(own(o,'flag')&&!str(o.flag))fail(at+'invalid option flag '+o.id);
           if(own(o,'feedback')&&!str(o.feedback))fail(at+'invalid option feedback '+o.id);
+          if(own(o,'ripples')&&(!Array.isArray(o.ripples)||o.ripples.length>3||o.ripples.some(m=>!obj(m)||!str(m.person)||!['warm','wary','neutral'].includes(m.tone)||!str(m.text))||new Set(o.ripples.map(m=>m.person)).size!==o.ripples.length))fail(at+'invalid secondary memory '+o.id);
           if(own(o,'memory')&&(!obj(o.memory)||!str(o.memory.person)||!['warm','wary','neutral'].includes(o.memory.tone)||!str(o.memory.text)))fail(at+'invalid memory '+o.id);
           if(type==='action'&&(!inRange(o.x,0,100)||!inRange(o.y,0,100)))fail(at+'invalid action hotspot '+o.id);
           if(own(o,'hotspotLabel')&&(type!=='action'||!str(o.hotspotLabel)))fail(at+'invalid hotspot label '+o.id);
@@ -66,6 +68,7 @@
           if(!obj(b)||!obj(b.if)||!Object.keys(b.if).length)fail(at+'invalid branch predicate');
           for(const [k,v] of Object.entries(b.if)){
             if(k==='flag'||k==='flagNot'){if(!str(v))fail(at+'invalid flag predicate');}
+            else if(k==='bondGte'||k==='bondLte'){if(!obj(v)||!str(v.person)||!finite(v.value)||Math.abs(v.value)>100)fail(at+'invalid relationship predicate');}
             else if(k==='trustGte'||k==='lightGte'||k==='recordGte'){if(!finite(v))fail(at+'invalid stat predicate');}
             else fail(at+'unknown branch predicate '+k);
           }
@@ -93,6 +96,7 @@
     if(!d)return;
     for(const k of STAT_KEYS)if(own(d,k))s.stats[k]=clip(s.stats[k]+d[k],STAT_RANGE[k]);
   }
+  function bond(s,person){let value=0;for(const h of s.history)for(const m of [...(h.memory?[h.memory]:[]),...(h.ripples||[])])if(m.person===person)value+=m.tone==='warm'?1:m.tone==='wary'?-1:0;return value;}
   function matches(s,p){
     return Object.entries(p).every(([k,v])=>{
       switch(k){
@@ -100,6 +104,8 @@
         case 'flagNot':return !s.flags.includes(v);
         case 'trustGte':return s.stats.trust>=v;
         case 'recordGte':return s.stats.record>=v;
+        case 'bondGte':return bond(s,v.person)>=v.value;
+        case 'bondLte':return bond(s,v.person)<=v.value;
         case 'lightGte':return s.stats.light>=v;
         default:return false;
       }
@@ -145,7 +151,7 @@
     const node=s.node;
     apply(s,o.effects);
     if(o.flag&&!s.flags.includes(o.flag))s.flags.push(o.flag);
-    s.history.push({node,id:o.id,label:o.label,feedback:o.feedback??'',timedOut,...(o.memory?{memory:{...o.memory}}:{})});
+    s.history.push({node,id:o.id,label:o.label,feedback:o.feedback??'',timedOut,...(o.memory?{memory:{...o.memory}}:{}),...(o.ripples?{ripples:o.ripples.map(m=>({...m}))}:{})});
     enter(ep,s,o.next);return true;
   }
   function tick(ep,s,deltaSeconds,enabled=true){
@@ -202,17 +208,75 @@
       return validateState(ep,migrated)?migrated:null;
     }catch{return null;}
   }
+  // v0.6 inserted only deterministic, zero-effect story beats. Reconstruct the
+  // exact canonical state from older choice IDs, then verify the OLD path and
+  // every saved field after removing only explicitly marked new beats/facts.
+  // This preserves v0.4 and v0.5 progress without trusting user-supplied stats.
+  function migrateExpanded(ep,legacy){
+    try{
+      if(!obj(legacy)||legacy.version!==VERSION||!own(ep.nodes,legacy.node)||ep.nodes[legacy.node].v06Added||
+        !Array.isArray(legacy.visited)||!Array.isArray(legacy.history)||!Array.isArray(legacy.facts)||!Array.isArray(legacy.flags)||typeof legacy.finished!=='boolean'||!obj(legacy.stats))return null;
+      if(legacy.visited.some(id=>!own(ep.nodes,id)||ep.nodes[id].v06Added))return null;
+      const replay=create(ep);let hi=0,steps=0;
+      while(replay.node!==legacy.node&&steps++<Object.keys(ep.nodes).length){
+        const n=current(ep,replay),c=choiceOf(n);
+        if(c){const h=legacy.history[hi++];if(!obj(h)||h.node!==replay.node||typeof h.timedOut!=='boolean')return null;
+          if(h.timedOut)replay.remaining=0;if(!choose(ep,replay,h.id,h.timedOut,replay.node))return null;
+        }else if(!advance(ep,replay,replay.node))return null;
+      }
+      if(replay.node!==legacy.node||hi!==legacy.history.length||
+        !eq(replay.visited.filter(id=>!ep.nodes[id].v06Added),legacy.visited)||
+        !eq(replay.facts.filter(id=>!ep.facts[id].v06Added),legacy.facts)||!eq(replay.flags,legacy.flags)||
+        !eq(replay.stats,legacy.stats)||replay.finished!==legacy.finished&&!(legacy.finished&&ep.nodes[legacy.node].chapterEnd))return null;
+      for(let i=0;i<replay.history.length;i++){
+        const a=replay.history[i],b=legacy.history[i],option=choiceOf(ep.nodes[a.node])?.options.find(o=>o.id===a.id);
+        const previous={...a,...(option?.legacyFeedback?{feedback:option.legacyFeedback}:{}),...(option?.legacyMemoryText&&a.memory?{memory:{...a.memory,text:option.legacyMemoryText}}:{})};
+        if(!obj(b)||!Object.keys(a).every(k=>eq(a[k],b[k]))&&!Object.keys(previous).every(k=>eq(previous[k],b[k])))return null;
+      }
+      const c=timing(ep,replay);if(c?!inRange(legacy.remaining,0,c.seconds):legacy.remaining!==null)return null;
+      replay.remaining=legacy.remaining;
+      // Optional exploration IDs are filtered against the canonical route at
+      // render time. They cannot affect campaign stats, history, or endings.
+      if(obj(legacy.exploration))replay.exploration=JSON.parse(JSON.stringify(legacy.exploration));
+      return validateState(ep,replay)?replay:null;
+    }catch{return null;}
+  }
   function migrateCampaign(ep,legacy){
-    // The old completed endpoint is now a chapter recap. Keep the exact route,
-    // memories, facts, stats and flags; replay validation rejects forged saves.
+    // Old completed endpoints become chapter recaps. If the old route crossed
+    // an inserted scene, reconstruct it from the prior decisions and verify.
     try{
       if(validateState(ep,legacy))return JSON.parse(JSON.stringify(legacy));
-      if(!obj(legacy)||legacy.finished!==true||!ep.nodes[legacy.node]?.chapterEnd)return null;
-      const migrated=JSON.parse(JSON.stringify(legacy));migrated.finished=false;
-      return validateState(ep,migrated)?migrated:null;
+      if(obj(legacy)&&legacy.finished===true&&ep.nodes[legacy.node]?.chapterEnd){
+        const migrated=JSON.parse(JSON.stringify(legacy));migrated.finished=false;
+        if(validateState(ep,migrated))return migrated;
+      }
+      return migrateExpanded(ep,legacy);
+    }catch{return null;}
+  }
+  function migrateRevised(ep,priorEp,legacy){
+    try{
+      if(!priorEp)return null;
+      const old=migrateCampaign(priorEp,legacy);if(!old)return null;
+      const s=create(ep);let index=0,steps=0;
+      while(steps++<Object.keys(ep.nodes).length){
+        const n=current(ep,s),c=choiceOf(n),allChoices=index===old.history.length;
+        if(allChoices&&s.node===old.node){if(c&&finite(old.remaining)&&finite(s.remaining))s.remaining=Math.min(s.remaining,old.remaining);break;}
+        if(s.finished||allChoices&&n.chapterEnd&&(!old.finished&&priorEp.nodes[old.node]?.chapterEnd))break;
+        if(allChoices&&n.chapter>priorEp.nodes[old.node].chapter)break;
+        if(c){
+          if(allChoices)break;
+          const h=old.history[index++];if(h.node!==s.node||!c.options.some(o=>o.id===h.id))return null;
+          if(h.timedOut){if(!timing(ep,s)||c.default!==h.id)return null;s.remaining=0;}
+          if(!choose(ep,s,h.id,h.timedOut,s.node))return null;
+        }else if(!advance(ep,s,s.node))return null;
+      }
+      if(index!==old.history.length||!validateState(ep,s))return null;
+      // Discovery IDs are separately canonicalized by the controller.
+      if(obj(old.exploration))s.exploration=JSON.parse(JSON.stringify(old.exploration));
+      return s;
     }catch{return null;}
   }
   globalThis.WolnamCinema=Object.freeze({
-    VERSION,validateEpisode,create,restart:create,current,timing,validateState,migrateFirstChapter,migrateCampaign,advance,choose,tick
+    VERSION,validateEpisode,create,restart:create,current,timing,bond,validateState,migrateFirstChapter,migrateCampaign,migrateRevised,advance,choose,tick
   });
 })();

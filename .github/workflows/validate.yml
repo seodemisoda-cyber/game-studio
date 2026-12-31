@@ -48,3 +48,4 @@ jobs:
       - run: node rig-test.mjs
       - run: node campaign-test.mjs
       - run: node chapter3-test.mjs
+      - run: node v06-test.mjs

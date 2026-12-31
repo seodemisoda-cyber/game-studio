@@ -12,7 +12,42 @@ const STRIDE=1.20,STANCE=.60,HALF_STEP=STRIDE*STANCE/2,PACE=1.55;
 const ROUTES={
  street:{start:[-.7,11],target:[0,-15.25],name:'청년회 입구',bounds:[-4.35,4.35,-16,13],obstacles:[[-4.5,-3.25,1.6,3.4],[3.4,4.5,-7.5,-5.5]],width:10},
  courtyard:{start:[-3.35,8.3],target:[4.1,-12.3],name:'배움터',bounds:[-6.1,6.1,-15,10],obstacles:[[-1.8,1.65,-5.5,-1.75],[-5.9,-4.2,-8.1,-5.4],[2.6,4.7,2.1,3.75]],width:14},
- federation:{start:[-3.35,8.3],target:[4.1,-12.3],name:'모임방',bounds:[-6.1,6.1,-15,10],obstacles:[[-1.8,1.65,-5.5,-1.75],[-5.9,-4.2,-8.1,-5.4],[2.6,4.7,2.1,3.75]],width:14}
+ federation:{start:[-3.35,8.3],target:[4.1,-12.3],name:'모임방',bounds:[-6.1,6.1,-15,10],obstacles:[[-1.8,1.65,-5.5,-1.75],[-5.9,-4.2,-8.1,-5.4],[2.6,4.7,2.1,3.75]],width:14},
+ school:{start:[-3.35,8.3],target:[4.1,-12.3],name:'배움터 교실',bounds:[-6.1,6.1,-15,10],obstacles:[[-1.8,1.65,-5.5,-1.75],[-5.9,-4.2,-8.1,-5.4],[2.6,4.7,2.1,3.75]],width:14},
+ archive:{start:[-3.35,8.3],target:[4.1,-12.3],name:'기록방',bounds:[-6.1,6.1,-15,10],obstacles:[[-1.8,1.65,-5.5,-1.75],[-5.9,-4.2,-8.1,-5.4],[2.6,4.7,2.1,3.75]],width:14}
+};
+const routeName=route=>Object.hasOwn(ROUTES,route)?route:'street';
+const isHall=route=>route==='federation'||route==='archive';
+const INTERACTION_RANGE=1.65;
+// These optional conversations and objects belong to the fictional scene, never
+// archival quotations, historical fact tokens, or prerequisites to the route goal.
+// Dynamic talk markers follow actual ambient characters without teleporting them.
+const INTERACTIONS={
+ street:[
+  {id:'street-student',label:'책을 든 청년',kind:'talk',npc:'student',speaker:'지나가던 청년',text:'낮에는 일하고 저녁에 배울 곳을 찾고 있지요. 한결 씨도 함께 오실래요?'},
+  {id:'street-vendor',label:'가게 앞 상인',kind:'talk',npc:'vendor',speaker:'상인',text:'오늘도 길에서 만난 사람들의 이야기를 듣는구나. 조심해서 다녀오렴.'},
+  {id:'street-jars',label:'담장 곁 항아리',kind:'inspect',at:[3.3,-6.25],height:1.05,speaker:'한결',text:'가게와 집을 오가는 사람들의 손길이 묻은 물건이다. 이야기에는 이런 평범한 하루도 담겨야겠다.'}
+ ],
+ courtyard:[
+  {id:'court-student',label:'배우러 온 청년',kind:'talk',npc:'student',speaker:'청년',text:'저는 셈을 조금 배웠어요. 글을 잘 아는 분과 서로 가르치면 좋겠지요?'},
+  {id:'court-tree',label:'마당의 나무',kind:'inspect',at:[-2.45,-3.35],height:1.25,speaker:'한결',text:'나무 그늘 아래서도 이야기를 나눌 수 있겠다. 누구에게나 앉을 자리가 있으면 좋겠어.'},
+  {id:'court-lantern',label:'배움터 등불',kind:'inspect',at:[-4.85,-11.8],height:2.22,speaker:'한결',text:'해가 저물어도 빛이 남아 있다. 늦게 오는 사람도 문을 찾을 수 있겠어.'}
+ ],
+ federation:[
+  {id:'federation-visitor',label:'다른 고을에서 온 청년',kind:'talk',npc:'visitor',speaker:'모임에 온 청년',text:'처음 만나는 분들이 많아요. 서로 다른 곳의 이야기를 듣고 돌아가고 싶습니다.'},
+  {id:'federation-tree',label:'나무 아래 긴 의자',kind:'inspect',at:[-2.45,-3.35],height:1.15,speaker:'한결',text:'함께 앉아 이야기할 곳이다. 편지를 보내기 전 생각을 모으기에 알맞겠어.'},
+  {id:'federation-entrance',label:'벽돌 회관의 입구',kind:'inspect',at:[2.35,-13.35],height:1.62,speaker:'한결',text:'회관에 불이 켜져 있다. 오늘은 만날 사람들의 이야기를 먼저 듣고 싶다.'}
+ ],
+ school:[
+  {id:'school-student',label:'배울 것을 적는 청년',kind:'talk',npc:'student',speaker:'공부하러 온 청년',text:'학교 문이 모두에게 열리면 얼마나 좋을까요? 저는 오늘 배운 글을 집에서도 읽어 드릴 거예요.'},
+  {id:'school-tree',label:'나무 아래 작은 책상',kind:'inspect',at:[-2.45,-3.35],height:1.15,speaker:'한결',text:'펼친 공책 두 권이 나란히 있다. 서로 아는 것을 나누며 배우는 모습이 떠오른다.'},
+  {id:'school-stall',label:'나눔 책 상자',kind:'inspect',at:[4.95,2.95],height:1.20,speaker:'한결',text:'책과 종이를 조금씩 모은 상자가 있다. 작은 물건도 다음 사람의 배움에 도움이 되겠지.'}
+ ],
+ archive:[
+  {id:'archive-visitor',label:'기록을 나누러 온 청년',kind:'talk',npc:'visitor',speaker:'모임에 온 청년',text:'생각이 다르다고 해서 기록에서 지우면 안 되겠지요. 오늘 들은 말을 꼼꼼히 남기겠습니다.'},
+  {id:'archive-tree',label:'마당의 기록 책상',kind:'inspect',at:[-2.45,-3.35],height:1.15,speaker:'한결',text:'빈 종이들이 놓여 있다. 서로 다른 이야기도 함께 기록할 수 있도록 자리를 마련한 모양이다.'},
+  {id:'archive-entrance',label:'기록방 입구의 등불',kind:'inspect',at:[2.35,-13.35],height:1.62,speaker:'한결',text:'문 너머 사람들이 기다리고 있다. 오늘 어떤 말을 기록하게 될까?'}
+ ]
 };
 const DIR=['up','down','left','right'];
 const smoothstep=t=>t*t*(3-2*t);
@@ -34,7 +69,7 @@ const CROWD={
 // Choreographed, continuous ambient motion. Walkers yield at close range and
 // turn in place at route ends: no teleporting, no immersion-breaking sliders.
 function makeCrowd(route){
- const npcs=(CROWD[route]||CROWD.street).map((n,i)=>{
+ const npcs=(CROWD[route==='school'?'courtyard':route==='archive'?'federation':route]||CROWD.street).map((n,i)=>{
   const len=n.a?Math.hypot(n.b[0]-n.a[0],n.b[1]-n.a[1]):0,u=n.a?n.offset:0,
    dx=n.a?n.b[0]-n.a[0]:0,dz=n.a?n.b[1]-n.a[1]:0;
   return {...n,baseYaw:n.yaw,index:i,len,dist:u*len,dx,dz,x:n.a?lerp(n.a[0],n.b[0],u):n.at[0],z:n.a?lerp(n.a[1],n.b[1],u):n.at[1],yaw:n.a?Math.atan2(dx*n.heading,-dz*n.heading):n.yaw,phase:i*.29,travelled:0,velocity:0,weight:0,turnPause:0,clock:i*1.33};
@@ -67,7 +102,10 @@ function makeCrowd(route){
   }
   n.weight=reduced?0:lerp(n.weight,delta>1e-7?clamp(n.velocity/.43,0,1):0,1-Math.exp(-dt*8));
  }}
- return {step,get:()=>npcs.map(({id,index,model,x,z,yaw,phase,velocity,weight,travelled,scale})=>({id,index,model,x,z,yaw,phase,velocity,weight,travelled,scale})),canMove:(a,b,x,z)=>npcs.every(n=>{
+ function face(id,x,z){const n=npcs.find(a=>a.id===id);if(!n)return;
+  n.yaw=Math.atan2(x-n.x,-(z-n.z));n.weight=0;n.velocity=0;n.turnPause=Math.max(n.turnPause,1.10);
+ }
+ return {step,face,get:()=>npcs.map(({id,index,model,x,z,yaw,phase,velocity,weight,travelled,scale})=>({id,index,model,x,z,yaw,phase,velocity,weight,travelled,scale})),canMove:(a,b,x,z)=>npcs.every(n=>{
    const d=Math.hypot(a-n.x,b-n.z);return d>=.48||d>=Math.hypot(x-n.x,z-n.z)-1e-7;
   })};
 }
@@ -75,8 +113,13 @@ function gaitSample(phase,side=1){
  const p=((phase+(side===1?.5:0))%1+1)%1,stance=p<STANCE,u=stance?p/STANCE:(p-STANCE)/(1-STANCE);
  return {stance,z:stance?lerp(-HALF_STEP,HALF_STEP,u):lerp(HALF_STEP,-HALF_STEP,smoothstep(u)),lift:stance?0:.115*Math.sin(Math.PI*u),portion:u};
 }
-function makeSimulation(route='street'){
- const map=ROUTES[route]||ROUTES.street,crowd=makeCrowd(route);
+function listInteractions(route='street'){
+ return INTERACTIONS[routeName(route)].map(({at,npc,height,...p})=>({...p,completed:false}));
+}
+function makeSimulation(route='street',{completedInteractions=[]}={}){
+ route=routeName(route);
+ const map=ROUTES[route],crowd=makeCrowd(route),points=INTERACTIONS[route];
+ const completed=new Set(Array.isArray(completedInteractions)?completedInteractions.filter(id=>points.some(p=>p.id===id)):[]);
  let x=map.start[0],z=map.start[1],yaw=0,phase=0,travelled=0,velocity=0,arrived=false,moving=false,gaitWeight=0,reduced=false;
  const totalDistance=Math.hypot(map.start[0]-map.target[0],map.start[1]-map.target[1]);
  let pressed=new Set;
@@ -87,6 +130,26 @@ function makeSimulation(route='street'){
   return !map.obstacles.some(([l,r,t,d])=>a>l-radius&&a<r+radius&&b>t-radius&&b<d+radius)&&crowd.canMove(a,b,x,z);
  }
  const distance=()=>Math.hypot(x-map.target[0],z-map.target[1]);
+ function interactions(npcs=crowd.get()){
+  return points.map(({at,npc,height,...p})=>{
+   const actor=npc&&npcs.find(a=>a.id===npc),pos=actor?[actor.x,actor.z]:at;
+   return {...p,x:pos[0],z:pos[1],height:actor?1.85*actor.scale+.15:height,distance:Math.hypot(x-pos[0],z-pos[1]),completed:completed.has(p.id)};
+  });
+ }
+ function nearest(entries){return arrived?null:entries.filter(p=>!p.completed&&p.distance<=INTERACTION_RANGE).sort((a,b)=>a.distance-b.distance)[0]||null;}
+ function interact(id){
+  if(arrived)return null;
+  const entries=interactions(),point=id===undefined?nearest(entries):entries.find(p=>p.id===id&&!p.completed&&p.distance<=INTERACTION_RANGE);
+  if(!point)return null;
+  completed.add(point.id);pressed.clear();velocity=0;moving=false;gaitWeight=0;
+  if(point.distance>.02)yaw=Math.atan2(point.x-x,-(point.z-z));
+  const def=points.find(p=>p.id===point.id);if(def.npc)crowd.face(def.npc,x,z);
+  return {...point,completed:true};
+ }
+ function getState(){
+  const npcs=crowd.get(),entries=interactions(npcs);
+  return {route,x,z,yaw,phase,gaitWeight,crowd:npcs,velocity:pressed.size?velocity:0,moving,distance:distance(),totalDistance,arrived,target:[...map.target],destination:map.name,travelled,progress:arrived?1:clamp(1-distance()/totalDistance,0,1),text:arrived?map.name+'에 도착했습니다':map.name+'까지 약 '+Math.ceil(distance())+'m',interactions:entries,nearby:nearest(entries)};
+ }
  function update(seconds){
   if(!Number.isFinite(seconds)||seconds<=0||arrived)return false;
   let left=Math.min(seconds,.2),moved=0;
@@ -123,7 +186,7 @@ function makeSimulation(route='street'){
   return arrived;
  }
  return {update,setInput:(direction,on)=>{if(!DIR.includes(direction))return;if(on)pressed.add(direction);else pressed.delete(direction);},
-  clearInput:()=>{pressed.clear();velocity=0;moving=false;},setReducedMotion:value=>{reduced=!!value;},getState:()=>({route:ROUTES[route]?route:'street',x,z,yaw,phase,gaitWeight,crowd:crowd.get(),velocity:pressed.size?velocity:0,moving,distance:distance(),totalDistance,arrived,target:[...map.target],destination:map.name,travelled,progress:arrived?1:clamp(1-distance()/totalDistance,0,1),text:arrived?map.name+'에 도착했습니다':map.name+'까지 약 '+Math.ceil(distance())+'m'}),map};
+  clearInput:()=>{pressed.clear();velocity=0;moving=false;},setReducedMotion:value=>{reduced=!!value;},getState,interact,map};
 }
 const hex=s=>[parseInt(s.slice(0,2),16)/255,parseInt(s.slice(2,4),16)/255,parseInt(s.slice(4,6),16)/255];
 const mul=(c,v)=>c.map(n=>clamp(n*v,0,1));
@@ -135,6 +198,17 @@ const C={
  blue:hex('536c70'),coat:hex('454955'),trouser:hex('504137'),shoe:hex('443831'),hair:hex('332a28'),white:hex('e7d8b9'),
  glow:hex('ffe0a0'),bag:hex('795337'),blossom:hex('c59791'),brick:hex('93665a'),mortar:hex('c7b69a')
 };
+// Art-direction palettes rather than a claim to reproduce specific historical sites.
+// Each route keeps the same walkable geometry contract, with a date-appropriate
+// wardrobe palette, ground material, daylight, and distinct building silhouette.
+const ERA={
+ street:{fog:'a8968e',horizon:'c7a185',zenith:'525b75',cloud:'b4a1a0',grade:[1.08,1.00,.92],cloth:[1.04,.96,.91],ground:'877463',path:'ad9a82',age:0},
+ courtyard:{fog:'b39e8c',horizon:'e1c1a1',zenith:'737d84',cloud:'ddc9b0',grade:[1.08,1.03,.93],cloth:[1.03,1.01,.96],ground:'91836d',path:'b2a38a',age:0},
+ federation:{fog:'a5afb7',horizon:'aebec7',zenith:'546c83',cloud:'b6c6cd',grade:[.98,1.03,1.08],cloth:[.86,1.04,1.20],ground:'8b8880',path:'b6b3a7',age:.10},
+ school:{fog:'b5b69d',horizon:'d5d1ae',zenith:'799ba1',cloud:'dfd8be',grade:[1.09,1.08,.95],cloth:[.97,1.08,.96],ground:'96876a',path:'c1b79a',age:.29},
+ archive:{fog:'9c9da8',horizon:'c0a9a5',zenith:'465772',cloud:'aaa7b6',grade:[.95,.96,1.06],cloth:[1.17,1.02,.87],ground:'8d8581',path:'aba59c',age:.40}
+};
+const eraFor=route=>ERA[route]||ERA.street;
 const vadd=(a,b)=>[a[0]+b[0],a[1]+b[1],a[2]+b[2]],vsub=(a,b)=>[a[0]-b[0],a[1]-b[1],a[2]-b[2]],vmul=(a,t)=>a.map(n=>n*t);
 const cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];
 const norm=a=>{let l=Math.hypot(...a)||1;return a.map(n=>n/l);};
@@ -313,13 +387,15 @@ function tree(m,x,z,s=1,bloom=false){
  }
  m.mat=null;
 }
-function stall(m,x,z,r){
+function stall(m,x,z,r,{books=false}={}){
  m.box(x,.05,z,1.6,.80,.9,C.woodLight);m.box(x,.84,z,1.75,.10,1,C.wood);
  for(let j=0;j<4;j++)m.box(x,.13+j*.18,z+.47,1.55,.026,.026,mul(C.wood,.85));
  for(let side of [-1,1])m.box(x+side*.8,.07,z-.43,.055,1.98,.055,C.wood);
  const cloth=hex('69786c');m.quad([x-1.03,2.1,z-.6],[x-1.03,1.88,z+.62],[x+1.03,1.88,z+.62],[x+1.03,2.1,z-.6],cloth,false);
  for(let j=0;j<8;j++)m.box(x-1+j*.27,1.77,z+.6,.25,.12,.048,mul(cloth,j%2?.88:.98));
- for(let i=0;i<4;i++){m.cylinder([x-.55+i*.35,.94,z],[x-.55+i*.35,1.12+r()*.13,z],.13,.16,mul(C.paper,.82+r()*.25),7);}
+ if(books){
+  bookPile(m,x-.56,.945,z-.10,4);bookPile(m,x-.18,.945,z+.10,2);bookPile(m,x+.24,.945,z-.06,5);bookPile(m,x+.56,.945,z+.12,3);
+ }else for(let i=0;i<4;i++){m.cylinder([x-.55+i*.35,.94,z],[x-.55+i*.35,1.12+r()*.13,z],.13,.16,mul(C.paper,.82+r()*.25),7);}
 }
 function lantern(m,x,z,y=1.8){
  m.cylinder([x,0,z],[x,y+.09,z],.055,.04,C.wood,6);
@@ -352,15 +428,15 @@ function archWindow(m,x,y,z,w,h,lit=true){
  }m.mat=null;
 }
 function federationHall(m,x,z,r){
- const w=10.3,d=4.7,front=z+d*.5;
+ const w=10.3,d=4.7,front=z+d*.5,brick=C.brick;
  m.mat=MAT.stone;m.box(x,0,z,w+.22,.4,d+.2,C.rock);
- m.mat=MAT.brick;m.box(x,.4,z,w,7.53,d,C.brick);
+ m.mat=MAT.brick;m.box(x,.4,z,w,7.53,d,brick);
  m.mat=MAT.plain;for(const y of [.38,2.8,5.06,7.77])m.box(x,y,front,w+.16,.14,.16,C.mortar);
  for(let side of [-1,1]){
   for(const y of [1.12,3.25,5.57])for(let j=0;j<2;j++)archWindow(m,x+side*(2.13+j*1.75),y,front+.09,1.04,1.06,true);
   m.mat=MAT.brick;
   for(const q of [1.15,3.03,4.8]){
-   m.box(x+side*q,.4,front,q===4.8?.48:.13,7.44,q===4.8?.32:.15,mul(C.brick,1.06));
+   m.box(x+side*q,.4,front,q===4.8?.48:.13,7.44,q===4.8?.32:.15,mul(brick,1.06));
    m.mat=MAT.plain;for(const y of [2.8,5.06,7.68])m.box(x+side*q,y,front+.09,q===4.8?.60:.20,.15,.21,C.mortar);m.mat=MAT.brick;
   }m.mat=null;
  }
@@ -377,14 +453,89 @@ function federationHall(m,x,z,r){
  m.mat=null;roof(m,x,2.77,front+.52,3.1,1.05,C.roof);
  m.mat=MAT.plain;m.box(x,7.83,z,w+.32,.16,d+.32,C.mortar);m.mat=null;
  roof(m,x,8.03,z,w+.35,d+.20,C.roof);
- m.mat=MAT.brick;for(let k=0;k<2;k++)m.box(x+(k?3.3:-3.8),7.95,z-.8,.48,.92,.48,mul(C.brick,.87));m.mat=null;
+ m.mat=MAT.brick;for(let k=0;k<2;k++)m.box(x+(k?3.3:-3.8),7.95,z-.8,.48,.92,.48,mul(brick,.87));m.mat=null;
+}
+function squaredWindow(m,x,y,z,w,h,{lit=false,timber=true}={}){
+ const frame=timber?C.wood:hex('6a6b68'),sill=timber?C.woodLight:C.mortar;
+ m.mat=MAT.wood;m.box(x,y,z,w+.17,h+.16,.105,frame);
+ m.mat=lit?MAT.glow:MAT.plain;m.box(x,y+.08,z+.061,w,h,.085,lit?hex('d6b37f'):hex('7d9ba4'));
+ m.mat=MAT.wood;for(let j=-1;j<=1;j++)m.box(x+j*w*.28,y+.08,z+.117,.037,h,.044,frame);
+ for(let j=1;j<3;j++)m.box(x,y+.08+h*j/3,z+.119,w,.039,.048,frame);
+ m.mat=MAT.stone;m.box(x,y-.02,z+.11,w+.27,.12,.21,sill);m.mat=null;
+}
+function gabledRoof(m,x,y,z,w,d,h,col){
+ const X=w*.5,Z=d*.5;
+ m.mat=MAT.tile;for(const s of [-1,1]){
+  m.quad([x-X,y,z+s*Z],[x+X,y,z+s*Z],[x+X,y+h,z],[x-X,y+h,z],col,false);
+  for(let j=0;j<=Math.ceil(w/.27);j++){let u=x-X+w*j/Math.ceil(w/.27);m.cylinder([u,y+.025,z+s*Z],[u,y+h+.025,z],.027,.027,mul(col,1.15),5);}
+  m.cylinder([x-X,y,z+s*Z],[x+X,y,z+s*Z],.075,.075,C.roofEdge,6);
+  m.mat=MAT.plaster;m.face([x+s*X,y,z-Z],[x+s*X,y,z+Z],[x+s*X,y+h,z],C.plaster,true);m.mat=MAT.tile;
+ }
+ m.cylinder([x-X,y+h,z],[x+X,y+h,z],.10,.10,C.roofEdge,8);m.mat=null;
+}
+function schoolHall(m,x,z){
+ const w=10.15,d=4.7,front=z+d/2,h=3.8;
+ m.mat=MAT.stone;m.box(x,0,z,w+.30,.36,d+.32,C.rock);
+ m.mat=MAT.plaster;m.box(x,.36,z,w,h-.36,d,hex('d3c2a4'));
+ m.mat=MAT.wood;m.box(x,.36,front,w,.31,.11,C.woodLight);m.box(x,h-.25,front,w,.20,.12,C.wood);
+ for(const s of [-1,1]){
+  for(const q of [1.22,2.88,4.53])m.box(x+s*q,.65,front,.11,h-.9,.12,C.wood);
+  for(const q of [2.05,3.68])squaredWindow(m,x+s*q,1.20,front+.05,1.17,1.55);
+ }
+ m.mat=MAT.wood;m.box(x,.36,front,1.62,2.40,.16,C.wood);
+ squaredWindow(m,x,1.43,front+.13,1.20,1.07,{lit:true});
+ m.mat=MAT.wood;m.box(x,.43,front+.20,.060,.96,.05,C.woodLight);
+ m.mat=MAT.stone;for(let j=0;j<3;j++)m.box(x,.12*j,front+.42,2.2-.15*j,.12,.93-j*.25,C.rock);
+ m.mat=null;gabledRoof(m,x,h,z,w+.65,d+.58,1.25,hex('536163'));
+ // Small porch and rain-shield eaves, kept beyond the navigation boundary.
+ m.mat=MAT.wood;for(const q of [-1,1])m.box(x+q*1.08,.23,front+.90,.13,2.84,.14,C.wood);
+ m.mat=null;gabledRoof(m,x,3.08,front+.52,2.62,1.35,.52,hex('536163'));
+}
+function archiveHall(m,x,z){
+ const w=9.75,d=4.7,front=z+d/2,brick=hex('947367');
+ m.mat=MAT.stone;m.box(x,0,z,w+.22,.43,d+.18,C.rock);
+ m.mat=MAT.brick;m.box(x,.43,z,w,5.52,d,brick);
+ m.mat=MAT.stone;for(const h of [.43,2.93,5.71])m.box(x,h,front,w+.14,.16,.20,C.mortar);
+ for(const s of [-1,1])for(const q of [1.99,3.85]){
+  for(const y of [1.10,3.40])squaredWindow(m,x+s*q,y,front+.04,1.06,1.44,{timber:false,lit:y>3});
+ }
+ squaredWindow(m,x,3.40,front+.04,1.10,1.44,{timber:false,lit:true});
+ m.mat=MAT.stone;m.box(x,.43,front,1.86,2.38,.16,C.mortar);
+ m.mat=MAT.wood;m.box(x,.45,front+.12,1.58,2.24,.15,hex('6c4939'));m.box(x,1.61,front+.19,.06,1.06,.045,C.woodLight);
+ squaredWindow(m,x,1.81,front+.24,1.32,.73,{lit:true});
+ m.mat=MAT.stone;for(let j=0;j<3;j++)m.box(x,.145*j,front+.43,2.28-j*.12,.145,.96-j*.25,C.rock);
+ m.mat=null;gabledRoof(m,x,5.96,z,w+.65,d+.47,1.30,hex('505566'));
+ m.mat=MAT.brick;m.box(x-3.5,5.85,z-.67,.52,1.40,.54,mul(brick,.86));m.mat=null;
+}
+function crate(m,x,z,y=0){
+ m.mat=MAT.wood;m.box(x,y,z,.48,.34,.38,C.woodLight);
+ for(const dx of [-.18,.18])m.box(x+dx,y,z+.20,.065,.34,.055,C.wood);
+ for(const dz of [-.13,.13])m.box(x,y+.34,z+dz,.48,.045,.055,C.wood);
+ // Blank paper inventory tag; no invented archival writing.
+ m.mat=MAT.plaster;m.box(x,y+.11,z+.232,.15,.10,.012,C.paper);m.mat=null;
+}
+// Shared building footprint; route-specific props distinguish fictional 1922 and
+// 1927 scenes while keeping the obstruction/wayfinding contract identical.
+function bookPile(m,x,y,z,n=3){for(let j=0;j<n;j++){
+ const Y=y+j*.042,X=x+.026*(j%3-1),wide=.28-j*.018;
+ m.mat=MAT.cloth;m.box(X,Y,z,wide,.009,.23,hex(['65756f','89654f','897b60'][j%3]));
+ m.mat=MAT.plaster;m.box(X,Y+.008,z,.94*wide,.027,.208,C.paper);
+ m.mat=MAT.cloth;m.box(X,Y+.034,z,wide,.008,.23,hex(['65756f','89654f','897b60'][j%3]));
+ }m.mat=null;
+}
+function readingDesk(m,x,z,archive=false){
+ m.mat=MAT.wood;for(const dx of [-.46,.46])for(const dz of [-.27,.27])m.box(x+dx,.29,z+dz,.085,.63,.085,C.wood);
+ m.box(x,.9,z,1.18,.10,.72,C.woodLight);m.mat=null;
+ bookPile(m,x+.25,1.01,z,archive?2:4);bookPile(m,x-.34,1.01,z+.08,1);
+ m.mat=MAT.plaster;m.box(x-.02,1.025,z-.04,.43,.014,.27,C.paper);m.mat=null;
+ // An unlettered blank sheet is a stage prop, not a historical document.
 }
 function makeEnvironment(route){
- const m=new Mesh(),federation=route==='federation',courtyard=route!=='street',r=seedRandom(federation?91413:courtyard?23990:8820),map=ROUTES[route]||ROUTES.street;
- const width=map.width,extent=width/2;
+ const m=new Mesh(),archive=route==='archive',school=route==='school',federation=isHall(route),courtyard=route!=='street',r=seedRandom(archive?27629:school?22192:federation?91413:courtyard?23990:8820),map=ROUTES[route]||ROUTES.street;
+ const era=eraFor(route),width=map.width,extent=width/2,ground=hex(era.ground),pathColor=hex(era.path);
  // Distant gradient sky surface behind the skyline. Fixed orientation keeps it stable while walking.
  m.mat=10;m.quad([-120,-1,-74],[120,-1,-74],[120,70,-74],[-120,70,-74],[1,1,1],false);m.mat=null;
- m.box(0,-.07,-6,92,.06,103,C.ground);
+ m.mat=MAT.stone;m.box(0,-.07,-6,92,.06,103,ground);m.mat=null;
  // Earthen lane with irregular pale stepping stones, uneven gutters, kerb and tufts.
  const rows=60;
  for(let j=0;j<rows;j++){
@@ -394,7 +545,7 @@ function makeEnvironment(route){
    if(Math.abs(x)>extent-.1)continue;
    let path=Math.abs(x)<2.1;
    if(courtyard)path=Math.abs(x+2.2)<.8||Math.abs(x-3.8)<.8||Math.abs(z+11)<1;
-   if(path||r()>.68)pave(m,x,z,.75+r()*.08,.56+r()*.06,mul(path?C.stone:C.earth,.92+r()*.16),r);
+   if(path||r()>(school?.80:archive?.54:.68))pave(m,x,z,.75+r()*.08,.56+r()*.06,mul(path?pathColor:ground,.92+r()*.16),r);
   }
  }
  // Outer skyline in continuous mountains and soft-roof silhouettes through fog.
@@ -418,7 +569,7 @@ function makeEnvironment(route){
    }
    for(let j=0;j<4;j++)tree(m,s*(8.4+r()*1.9),8-j*8,1.1+r()*.3,j===1&&s===-1||j===2&&s===1);
   }
-  stall(m,-3.86,2.5,r);jars(m,3.95,-6.25,1.12);
+  stall(m,-3.86,2.5,r);jars(m,3.95,-6.25,1.12);crate(m,-4.60,3.1);crate(m,-4.60,3.55);
   // Main passage, with massive wooden columns and low stone flanks.
   gate(m,0,-17.0,3.8);wall(m,-3.75,-17,3.64,.52,1.4,r);wall(m,3.75,-17,3.64,.52,1.4,r);
   house(m,0,-23.0,7.3,4.2,2.8,r,{lit:true});tree(m,4.2,-21,.95);
@@ -430,12 +581,19 @@ function makeEnvironment(route){
   }
   // Study building, the goal is a distinct open front with rows of lattice panels.
   if(federation){
-   federationHall(m,4.1,-18.0,r);
+   if(archive)archiveHall(m,4.1,-18.0);else federationHall(m,4.1,-18.0,r);
    house(m,-5.9,-17.5,3.8,3.9,2.55,r,{lit:true});
    // Low brick pilasters frame the route to the larger association hall.
    m.mat=MAT.brick;m.box(2.55,0,-14.05,.60,2.3,.58,C.brick);m.box(5.65,0,-14.05,.60,2.3,.58,C.brick);m.mat=null;
    m.box(2.55,2.25,-14.05,.78,.14,.76,C.mortar);m.box(5.65,2.25,-14.05,.78,.14,.76,C.mortar);
    wall(m,-.9,-14,5.6,.3,.72,r);lantern(m,2.1,-13.5,1.85);lantern(m,5.9,-13.5,1.85);
+  }else if(school){
+   schoolHall(m,4.10,-18.05);
+   house(m,-5.9,-17.5,3.8,3.9,2.55,r,{lit:false});
+   // Open approach to the classroom, framed by a modest fence and timber posts.
+   wall(m,-1.7,-14.0,4.7,.30,.74,r);m.mat=MAT.wood;
+   for(const q of [2.7,5.5])m.box(q,0,-14.05,.26,1.80,.28,C.woodLight);
+   m.mat=null;
   }else{
    house(m,-3.35,-17.8,5.3,4.2,2.7,r,{lit:true});house(m,3.76,-17.4,5.0,4.0,2.9,r,{lit:true});
    gate(m,4.1,-14.0,2.2);wall(m,-.9,-14.0,5.6,.30,1.0,r);
@@ -444,12 +602,26 @@ function makeEnvironment(route){
   wall(m,4.35,10.65,4,.33,.82,r);
   m.box(-.05,.025,-3.6,3.65,.24,4.0,C.rock);
   m.box(-.05,.265,-3.6,3.35,.12,3.65,C.earth);
-  tree(m,-.1,-3.6,federation?1.13:1.40,!federation);
+  tree(m,-.1,-3.6,school?1.18:federation?1.13:1.40,!federation&&!school);
   for(let i=0;i<4;i++){m.ellipsoid(-1+.58*i,.38,-2.45,.16,.11,.14,federation?C.leafGold:C.leaf,7,4);}
-  if(federation){
+  if(archive||school){
+   readingDesk(m,-.98,-3.72,archive);if(archive)readingDesk(m,1.04,-3.72,true);
+   if(school){
+    // Slate and bench remain inside the existing tree-island obstacle.
+    m.mat=MAT.wood;for(const dx of [-.48,.48])m.box(1.01+dx,.34,-3.52,.07,1.35,.075,C.wood);
+    m.box(1.01,1.02,-3.52,1.03,.56,.105,C.woodLight);
+    m.mat=MAT.plain;m.box(1.01,1.065,-3.442,.93,.47,.048,hex('53665d'));m.mat=null;
+    m.mat=MAT.wood;m.box(1.05,.42,-4.30,1.13,.12,.36,C.woodLight);for(const dx of [-.44,.44])m.box(1.05+dx,.34,-4.30,.10,.08,.30,C.wood);m.mat=null;
+   }else{
+    crate(m,-5.58,-6.56);crate(m,-5.58,-6.56,.39);crate(m,-5.61,-7.27);
+    crate(m,3.14,3.13);crate(m,3.14,3.13,.39);
+   }
+  }
+  else if(federation){
    for(const side of [-1,1]){m.box(side*1.25,.36,-3.67,.26,.16,1.9,C.woodLight);for(const k of [-1,1])m.box(side*1.25,.20,-3.67+k*.67,.14,.16,.14,C.wood);}
   }
-  stall(m,-5,-6.8,r);stall(m,3.6,2.95,r);
+  stall(m,-5,-6.8,r,{books:archive});stall(m,3.6,2.95,r,{books:school});
+
   lantern(m,5.15,-12.6,1.7);lantern(m,-4.85,-11.8,1.7);jars(m,-5.4,5.7,.93);
  }
  // Fallen leaves, grass clumps and dust markings in the margins.
@@ -465,7 +637,11 @@ function makeEnvironment(route){
  const nearNPCs=courtyard?[
     [5.22,-6.7,-1.9,1.04],[-3.15,-11.2,.65,1.06],[-4.05,-11.0,1.9,1.01]
    ]:[[-3.7,8.8,1.1,.98],[3.65,-7.85,-.7,1.06],[-3.65,-12.9,1.8,.95]];
- const palette=[{coat:hex('87725e'),pants:hex('b8a996'),longCoat:true},{coat:hex('66626e'),pants:hex('bdb19b'),hat:true,longCoat:true},{coat:hex('83755a'),pants:hex('5a5146')}];
+ const palette=archive?
+  [{coat:hex('62646b'),pants:hex('77746c'),longCoat:true,hair:hex('6d6661')},{coat:hex('625349'),pants:hex('8a7d6e'),hat:true,longCoat:true},{coat:hex('54716c'),pants:hex('a79d84')}]:
+  school?[{coat:hex('6a7469'),pants:hex('a79c82')},{coat:hex('4b6172'),pants:hex('786f64'),hat:true},{coat:hex('b0a187'),pants:hex('766b5b'),longCoat:true}]:
+  federation?[{coat:hex('6a6e73'),pants:hex('b4aa96'),longCoat:true},{coat:hex('4f5d70'),pants:hex('666362'),hat:true,longCoat:true},{coat:hex('b19a78'),pants:hex('716657')}]:
+  [{coat:hex('87725e'),pants:hex('b8a996'),longCoat:true},{coat:hex('66626e'),pants:hex('bdb19b'),hat:true,longCoat:true},{coat:hex('83755a'),pants:hex('5a5146')}];
  nearNPCs.forEach((a,i)=>person(m,a[0],a[1],a[2],0,false,palette[i%palette.length],a[3],i===2,{detail:.72}));
  return new Float32Array(m.data);
 }
@@ -476,7 +652,7 @@ function solveKnee(ax,hy,ay,az){
  return [ax,hy+t*uy-h*uz,t*uz+h*uy];
 }
 function person(m,x,z,yaw,phase,walk,colors={},scale=1,parcel=false,{detail=1,gesture=false,shadow=true}={}){
- const coat=colors.coat||C.coat,pants=colors.pants||C.trouser,skin=colors.skin||C.skin;
+ const coat=colors.coat||C.coat,pants=colors.pants||C.trouser,skin=colors.skin||C.skin,hair=colors.hair||C.hair;
  const c=Math.cos(yaw),s=Math.sin(yaw);
  const world=(a,b,d)=>[x+scale*(a*c-d*s),b*scale,z+scale*(a*s+d*c)];
  const quality=n=>Math.max(5,Math.round(n*detail));
@@ -525,11 +701,11 @@ function person(m,x,z,yaw,phase,walk,colors={},scale=1,parcel=false,{detail=1,ge
  ell(0,1.448+bob,-.124,.023,.012,.016,mul(skin,.97),12,6);
  ell(-.104,1.481+bob,-.001,.018,.039,.025,skin,12,7);
  ell(.104,1.481+bob,-.001,.018,.039,.025,skin,12,7);
- ell(0,1.559+bob,.01,.114,.082,.113,C.hair,20,10);
- ell(0,1.514+bob,.055,.110,.094,.076,C.hair,18,10);
+ ell(0,1.559+bob,.01,.114,.082,.113,hair,20,10);
+ ell(0,1.514+bob,.055,.110,.094,.076,hair,18,10);
  for(let i=0;i<9;i++){
   const a=i*TAU/9;
-  ell(Math.cos(a)*.067,1.587+bob+Math.sin(i*2.1)*.009,.006+Math.sin(a)*.064,.043,.037,.055,mul(C.hair,1.10+i%3*.04),12,7);
+  ell(Math.cos(a)*.067,1.587+bob+Math.sin(i*2.1)*.009,.006+Math.sin(a)*.064,.043,.037,.055,mul(hair,1.10+i%3*.04),12,7);
  }
  for(let side of [-1,1]){
   ell(side*.039,1.505+bob,-.107,.020,.008,.006,mul(skin,.68),12,6);
@@ -567,6 +743,24 @@ function destination(m,x,z,t,reduced){
   m.face(top,p,q,glow,false);m.face(bottom,q,p,mul(glow,.80),false);
  }m.mat=null;
 }
+function interactionMarker(m,p,active,t,reduced){
+ if(p.completed)return;
+ // Quieter and smaller than the golden route objective. The teal talk symbol
+ // follows a moving person; amber inspect markers stand beside a physical prop.
+ const c=p.kind==='talk'?(active?hex('a7e3c9'):hex('75a99a')):(active?hex('f2cc8d'):hex('bda477'));
+ const pulse=active&&!reduced?1+.09*Math.sin(t*3.1):1;
+ const [x,z]=[p.x,p.z],h=p.height+(active&&!reduced?.025*Math.sin(t*3.1):0);
+ m.mat=MAT.plain;
+ const n=16,rad=(active?.39:.26)*pulse,thick=active?.042:.021;
+ for(let i=0;i<n;i++){const a=i/n*TAU,b=(i+1)/n*TAU,R=rad+thick;
+  m.quad([x+rad*Math.cos(a),.058,z+rad*Math.sin(a)],[x+rad*Math.cos(b),.058,z+rad*Math.sin(b)],[x+R*Math.cos(b),.058,z+R*Math.sin(b)],[x+R*Math.cos(a),.058,z+R*Math.sin(a)],mul(c,active?.97:.77),false);
+ }
+ // Small world-space faceted diamond, stable in reduced motion (no spinning).
+ const top=[x,h+.095*pulse,z],bottom=[x,h-.095*pulse,z],r=.075*pulse;
+ for(let i=0;i<4;i++){const a=i*TAU/4,b=(i+1)*TAU/4,A=[x+Math.cos(a)*r,h,z+Math.sin(a)*r],B=[x+Math.cos(b)*r,h,z+Math.sin(b)*r];
+  m.face(top,A,B,c,false);m.face(bottom,B,A,mul(c,.72),false);
+ }m.mat=null;
+}
 function matPerspective(fovy,aspect,near,far){
  const f=1/Math.tan(fovy*.5),nf=1/(near-far);
  return new Float32Array([f/aspect,0,0,0,0,f,0,0,0,0,(far+near)*nf,-1,0,0,2*far*near*nf,0]);
@@ -586,7 +780,7 @@ void main(){vec3 p=mix(aRestPos,mix(aPos,aNextPos,uPoseMix),uGaitWeight);float c
 const FRAG=`
 precision mediump float;
 varying vec3 vColor;varying vec3 vWorld;varying vec3 vTexturePos;varying vec3 vNormal;varying float vMaterial;varying float vDepth;
-uniform vec3 uFog;uniform vec3 uPlayer;uniform vec3 uNpc0;uniform vec3 uNpc1;uniform vec3 uNpc2;uniform float uCourtyard;uniform float uFederation;uniform float uTextureReady;uniform sampler2D uAtlas;
+uniform vec3 uFog;uniform vec3 uHorizon;uniform vec3 uZenith;uniform vec3 uCloud;uniform vec3 uGrade;uniform vec3 uPlayer;uniform vec3 uNpc0;uniform vec3 uNpc1;uniform vec3 uNpc2;uniform float uCourtyard;uniform float uTextureReady;uniform sampler2D uAtlas;
 float hash(vec3 p){p=fract(p*.1031);p+=dot(p,p.yzx+33.33);return fract((p.x+p.y)*p.z);}
 float cloud(vec2 p){return sin(p.x*.73+sin(p.y*.96))*sin(p.y*.51+sin(p.x*.41))*.5+.5;}
 float contactAt(vec3 actor){vec2 d=vWorld.xz-actor.xy-vec2(.08,-.08);return (1.-smoothstep(.10,.36,length(d*vec2(1.10,.76))))*actor.z;}
@@ -601,9 +795,9 @@ void main(){
  float mat=floor(vMaterial+.5);
  if(mat>9.5&&mat<10.5){
   float h=clamp(vWorld.y/38.,0.,1.);
-  vec3 twilight=mix(mix(vec3(.78,.58,.45),vec3(.66,.68,.71),uFederation),vec3(.31,.36,.49),smoothstep(0.,.85,h));
+  vec3 twilight=mix(uHorizon,uZenith,smoothstep(0.,.85,h));
   float clouds=smoothstep(.44,.83,cloud(vWorld.xz*.22+vWorld.y*.19)+.16*cloud(vWorld.xy*.52));
-  gl_FragColor=vec4(mix(twilight,vec3(.61,.56,.59),clouds*.34*smoothstep(.05,.27,h)),1.);return;
+  gl_FragColor=vec4(mix(twilight,uCloud,clouds*.34*smoothstep(.05,.27,h)),1.);return;
  }
  float grain=hash(floor(vWorld*vec3(42.,57.,43.)));
  float bands=sin(vWorld.x*15.7+vWorld.z*18.3+vWorld.y*12.)*sin(vWorld.z*14.4-vWorld.y*11.2);
@@ -637,7 +831,8 @@ void main(){
  // Soft warm light spilling from the illuminated windows and lanterns onto the paving.
  float spill=nearFloor*exp(-pow((abs(vWorld.x)-(lane-.8))*.55,2.))*(.5+.5*sin(vWorld.z*.94+1.2));
  c=mix(c,c*vec3(1.25,1.09,.88),spill*.48);
- c*=mix(vec3(1.07,1.00,.94),vec3(1.02,1.03,1.05),uFederation);
+ // Leave goal rings, interactive icons and lamps legible through every grade.
+ if(mat<8.5||mat>10.5)c*=uGrade;
  float fog=clamp((vDepth-10.)/52.,0.,.91);fog=fog*fog*(3.-2.*fog);
  c=mix(c,uFog,fog);gl_FragColor=vec4(c,1.);
 }
@@ -683,6 +878,18 @@ function rigIdle(rig){
  for(let i=0;i<rig.vertexCount;i++){const r=i*VERTEX_SIZE,v=i*3;data[r]=p[v];data[r+1]=p[v+1];data[r+2]=p[v+2];}
  return data;
 }
+function ageHair(data,rig,age){
+ if(age<=0)return data;
+ // Recolor only dark hair-region vertices in the authored rig, not the skin,
+ // rig geometry or baked joint palettes. Subtle temple streaks for later years.
+ for(let i=0;i<rig.vertexCount;i++){
+  const q=i*VERTEX_SIZE,x=rig.rest[q],y=rig.rest[q+1],b=rig.rest[q+3],g=rig.rest[q+4],r=rig.rest[q+5];
+  if(rig.rest[q+9]!==MAT.plain||y<1.53||Math.max(b,g,r)>.29)continue;
+  const t=age*(.35+.65*clamp((Math.abs(x)-.035)/.062,0,1));
+  for(let j=0;j<3;j++)data[q+3+j]=lerp(data[q+3+j],[.49,.46,.43][j],t);
+ }
+ return data;
+}
 function embeddedRig(){
  const uri=globalThis.WC_ASSETS?.hangeolRig;
  if(typeof uri!=='string')return null;
@@ -699,11 +906,12 @@ function renderer(canvas,route){
  const shader=(type,source)=>{const s=gl.createShader(type);gl.shaderSource(s,source);gl.compileShader(s);
   if(!gl.getShaderParameter(s,gl.COMPILE_STATUS)){const log=gl.getShaderInfoLog(s);gl.deleteShader(s);throw Error(log||'Shader compile failed');}return s;};
  let vs,fs,p,worldBuffer,dynamicBuffer,atlas,rigIndex=null,authoredRig=null;const poses=new Map;
+ const era=eraFor(route),late=route==='archive',school=route==='school',federationEra=route==='federation';
  try{authoredRig=embeddedRig();}catch(e){console.warn("Local character rig unavailable; procedural fallback used.",e);}
  const models={
-  player:{frames:GAIT_POSES,colors:{},parcel:true,detail:1},
-  walker:{frames:NPC_POSES,colors:{coat:hex('69727b'),pants:hex('b7a895'),longCoat:true,hat:true},parcel:false,detail:.64},
-  merchant:{frames:8,colors:{coat:hex('927659'),pants:hex('7f7363'),longCoat:true},parcel:false,detail:.68,gesture:true}
+  player:{frames:GAIT_POSES,colors:{hair:tint(C.hair,hex('7d756e'),era.age)},parcel:true,detail:1},
+  walker:{frames:NPC_POSES,colors:{coat:hex(late?'58606a':school?'5c756e':federationEra?'4c6375':'69727b'),pants:hex(late?'726e66':school?'8e8671':federationEra?'8d8b80':'b7a895'),longCoat:!school,hat:!school},parcel:false,detail:.64},
+  merchant:{frames:8,colors:{coat:hex(late?'706b62':school?'aa9576':'927659'),pants:hex(late?'77716b':'7f7363'),longCoat:!school,hair:late?hex('736b66'):C.hair},parcel:false,detail:.68,gesture:true}
  };
  try{
   vs=shader(gl.VERTEX_SHADER,VERT);fs=shader(gl.FRAGMENT_SHADER,FRAG);p=gl.createProgram();gl.attachShader(p,vs);gl.attachShader(p,fs);gl.linkProgram(p);
@@ -711,9 +919,9 @@ function renderer(canvas,route){
   const w=makeEnvironment(route);
   worldBuffer=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,worldBuffer);gl.bufferData(gl.ARRAY_BUFFER,w,gl.STATIC_DRAW);
   dynamicBuffer=gl.createBuffer();
-  const pos=gl.getAttribLocation(p,'aPos'),color=gl.getAttribLocation(p,'aColor'),nextPos=gl.getAttribLocation(p,'aNextPos'),restPos=gl.getAttribLocation(p,'aRestPos'),normal=gl.getAttribLocation(p,'aNormal'),mat=gl.getAttribLocation(p,'aMaterial'),proj=gl.getUniformLocation(p,'uProjection'),view=gl.getUniformLocation(p,'uView'),fog=gl.getUniformLocation(p,'uFog'),court=gl.getUniformLocation(p,'uCourtyard'),federation=gl.getUniformLocation(p,'uFederation'),sampler=gl.getUniformLocation(p,'uAtlas'),textureReadyUniform=gl.getUniformLocation(p,'uTextureReady'),actor=gl.getUniformLocation(p,'uActor'),poseMix=gl.getUniformLocation(p,'uPoseMix'),gaitWeightUniform=gl.getUniformLocation(p,'uGaitWeight'),actorScale=gl.getUniformLocation(p,'uActorScale'),cloth=gl.getUniformLocation(p,'uClothTone'),player=gl.getUniformLocation(p,'uPlayer'),npcUniforms=[0,1,2].map(i=>gl.getUniformLocation(p,'uNpc'+i));
+  const pos=gl.getAttribLocation(p,'aPos'),color=gl.getAttribLocation(p,'aColor'),nextPos=gl.getAttribLocation(p,'aNextPos'),restPos=gl.getAttribLocation(p,'aRestPos'),normal=gl.getAttribLocation(p,'aNormal'),mat=gl.getAttribLocation(p,'aMaterial'),proj=gl.getUniformLocation(p,'uProjection'),view=gl.getUniformLocation(p,'uView'),fog=gl.getUniformLocation(p,'uFog'),horizon=gl.getUniformLocation(p,'uHorizon'),zenith=gl.getUniformLocation(p,'uZenith'),cloud=gl.getUniformLocation(p,'uCloud'),grade=gl.getUniformLocation(p,'uGrade'),court=gl.getUniformLocation(p,'uCourtyard'),sampler=gl.getUniformLocation(p,'uAtlas'),textureReadyUniform=gl.getUniformLocation(p,'uTextureReady'),actor=gl.getUniformLocation(p,'uActor'),poseMix=gl.getUniformLocation(p,'uPoseMix'),gaitWeightUniform=gl.getUniformLocation(p,'uGaitWeight'),actorScale=gl.getUniformLocation(p,'uActorScale'),cloth=gl.getUniformLocation(p,'uClothTone'),player=gl.getUniformLocation(p,'uPlayer'),npcUniforms=[0,1,2].map(i=>gl.getUniformLocation(p,'uNpc'+i));
   let disposed=false,cam=null,size=[1,1],textureReady=0,img=null;
-  const sky=hex(route==='federation'?'a8abad':route==='courtyard'?'b39a87':'a8968e');
+  const sky=hex(era.fog),skyHorizon=hex(era.horizon),skyZenith=hex(era.zenith),skyCloud=hex(era.cloud);
   atlas=gl.createTexture();gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,atlas);
   gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);
   gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);
@@ -756,7 +964,7 @@ function renderer(canvas,route){
    let data;
    if(indexed){
     if(!rigIndex){rigIndex=gl.createBuffer();gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,rigIndex);gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,authoredRig.indices,gl.STATIC_DRAW);}
-    data=active?skinRig(authoredRig,frame+1):rigIdle(authoredRig);
+    data=active?skinRig(authoredRig,frame+1):ageHair(rigIdle(authoredRig),authoredRig,era.age);
    }else{
     const model=models[name],mesh=new Mesh(active);
     person(mesh,0,0,0,active?frame/model.frames:0,active&&!model.gesture,model.colors,1,model.parcel,{detail:model.detail,gesture:active&&model.gesture,shadow:false});
@@ -808,16 +1016,17 @@ function renderer(canvas,route){
    }
    gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);gl.useProgram(p);
    gl.uniformMatrix4fv(proj,false,matPerspective(Math.PI/3.55,Math.max(.65,size[0]/size[1]),.10,155));
-   gl.uniformMatrix4fv(view,false,matView(cam.eye,cam.target));gl.uniform3fv(fog,sky);gl.uniform3fv(player,[s.x,s.z,1]);s.crowd.forEach((n,i)=>gl.uniform3fv(npcUniforms[i],[n.x,n.z,1]));gl.uniform1f(court,route!=='street'?1:0);gl.uniform1f(federation,route==='federation'?1:0);
+   gl.uniformMatrix4fv(view,false,matView(cam.eye,cam.target));gl.uniform3fv(fog,sky);gl.uniform3fv(horizon,skyHorizon);gl.uniform3fv(zenith,skyZenith);gl.uniform3fv(cloud,skyCloud);gl.uniform3fv(grade,era.grade);gl.uniform3fv(player,[s.x,s.z,1]);s.crowd.forEach((n,i)=>gl.uniform3fv(npcUniforms[i],[n.x,n.z,1]));gl.uniform1f(court,route!=='street'?1:0);
    gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,atlas);gl.uniform1i(sampler,0);gl.uniform1f(textureReadyUniform,textureReady);
    resetActor();draw(worldBuffer,w.length/VERTEX_SIZE);
-   drawActor('player',s.x,s.z,s.yaw,s.phase,s.arrived?0:s.gaitWeight);
+   drawActor('player',s.x,s.z,s.yaw,s.phase,s.arrived?0:s.gaitWeight,1,era.cloth);
    for(const n of s.crowd){const tone=n.index===1?[1.19,.90,.79]:n.index===2?[.95,1.05,1.0]:[1,1,1];
     drawActor(n.model,n.x,n.z,n.yaw,n.phase,reduced?0:n.weight,n.scale,tone);
    }
    resetActor();
    const m=new Mesh();
    destination(m,s.target[0],s.target[1],t,reduced);
+   if(!s.arrived)for(const p of s.interactions)interactionMarker(m,p,s.nearby?.id===p.id,t,reduced);
    const dy=new Float32Array(m.data);
    gl.bindBuffer(gl.ARRAY_BUFFER,dynamicBuffer);gl.bufferData(gl.ARRAY_BUFFER,dy,gl.DYNAMIC_DRAW);draw(dynamicBuffer,dy.length/VERTEX_SIZE);schedulePoses();
   }
@@ -828,12 +1037,12 @@ function renderer(canvas,route){
   console.warn('Wolnam 3D rendering unavailable; use accessible route option.',err);return null;
  }
 }
-function create(canvas,{route='street',onArrive=()=>{},onStatus=()=>{},reducedMotion=false}={}){
- const sim=makeSimulation(route),r=renderer(canvas,sim.getState().route);
+function create(canvas,{route='street',onArrive=()=>{},onStatus=()=>{},reducedMotion=false,completedInteractions=[]}={}){
+ const sim=makeSimulation(route,{completedInteractions}),r=renderer(canvas,sim.getState().route);
  if(!r)return null;
  let reduce=!!reducedMotion,elapsed=0,lastStatus='',disposed=false,arrivedSent=false;sim.setReducedMotion(reduce);
  function report(force=false){
-  const s=sim.getState(),key=Math.ceil(s.distance)+'/'+s.arrived;
+  const s=sim.getState(),key=Math.ceil(s.distance)+'/'+s.arrived+'/'+(s.nearby?.id||'')+'/'+s.interactions.filter(p=>p.completed).length;
   if(force||key!==lastStatus){lastStatus=key;onStatus(s);}
  }
  function update(dt){
@@ -842,13 +1051,19 @@ function create(canvas,{route='street',onArrive=()=>{},onStatus=()=>{},reducedMo
   elapsed+=step;const arrived=sim.update(step);r.render(sim.getState(),elapsed,step,reduce);report();
   if(arrived&&!arrivedSent){arrivedSent=true;onArrive(sim.getState());}
  }
+ function interact(id){
+  if(disposed)return null;
+  const result=sim.interact(id);
+  if(result){r.render(sim.getState(),elapsed,0,reduce);report(true);}
+  return result;
+ }
  const contextLost=ev=>{ev.preventDefault();sim.clearInput();onStatus({...sim.getState(),unavailable:true});};
  const contextRestored=()=>onStatus({...sim.getState(),unavailable:true});
  canvas.addEventListener?.('webglcontextlost',contextLost);canvas.addEventListener?.('webglcontextrestored',contextRestored);
  const resize=()=>{if(disposed)return;r.resize();r.render(sim.getState(),elapsed,0,true);};
  function dispose(){if(disposed)return;disposed=true;sim.clearInput();canvas.removeEventListener?.('webglcontextlost',contextLost);canvas.removeEventListener?.('webglcontextrestored',contextRestored);r.dispose();}
  resize();report(true);
- return {update,setInput:sim.setInput,clearInput:sim.clearInput,resize,dispose,getState:sim.getState,setReducedMotion:value=>{reduce=!!value;sim.setReducedMotion(reduce);}};
+ return {update,interact,setInput:sim.setInput,clearInput:sim.clearInput,resize,dispose,getState:sim.getState,setReducedMotion:value=>{reduce=!!value;sim.setReducedMotion(reduce);}};
 }
-globalThis.WolnamTravel=Object.freeze({create,makeSimulation,gaitSample,decodeRig,skinRig,version:4});
+globalThis.WolnamTravel=Object.freeze({create,makeSimulation,listInteractions,gaitSample,decodeRig,skinRig,version:5});
 })();

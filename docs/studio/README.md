@@ -1,6 +1,6 @@
 # Game Studio 운영 가이드
 
-게임은 각자의 실행 파일과 자산을 소유한다. 스튜디오는 게임 개발에 쓰는 제작 도구, 자료의 출처, 검수 기준을 관리한다. 첫 프로젝트인 **월남의 꿈 Log-인, He:story**는 `games/wolnam-dream/cinematic/index.html`에서 시네마틱 제1·2·3화를 실행한다. 이전 기록 탐험판과 횡스크롤판은 같은 프로젝트의 `investigation/index.html`, `web/index.html`에 보존한다. 플레이어에게는 게임 폴더 또는 해당 게임의 단일 HTML만 전달해도 된다.
+게임은 각자의 실행 파일과 자산을 소유한다. 스튜디오는 게임 개발에 쓰는 제작 도구, 자료의 출처, 검수 기준을 관리한다. 첫 프로젝트인 **월남의 꿈 Log-인, He:story**는 `games/wolnam-dream/cinematic/index.html`에서 시네마틱 제1~5화를 실행한다. 이전 기록 탐험판과 횡스크롤판은 같은 프로젝트의 `investigation/index.html`, `web/index.html`에 보존한다. 플레이어에게는 게임 폴더 또는 해당 게임의 단일 HTML만 전달해도 된다.
 
 ## 시작
 

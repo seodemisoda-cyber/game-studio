@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import {loadCampaign} from './campaign.mjs'
 import {readFileSync} from 'node:fs'
 import './engine.js'
-const E=globalThis.WolnamCinema,ep=loadCampaign(),oldEp=loadCampaign({through:2}),patch=JSON.parse(readFileSync(new URL('episode3.patch.json',import.meta.url),'utf8'))
+const E=globalThis.WolnamCinema,ep=loadCampaign({through:3}),oldEp=loadCampaign({through:2}),patch=JSON.parse(readFileSync(new URL('episode3.patch.json',import.meta.url),'utf8'))
 const cp=x=>JSON.parse(JSON.stringify(x)),facts=Object.keys(patch.facts),reached=new Set(),endings={},sampled=new Set(),prior={};let total=0,saveChecks=0
 assert.equal(E.validateEpisode(ep),true)
 function walk(s){
