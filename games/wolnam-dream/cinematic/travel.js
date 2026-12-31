@@ -61,6 +61,35 @@ function idleMotion(time,index,weight,reduced=false){
  const amount=reduced?0:1-clamp(weight,0,1),phase=time*TAU/(3.8+index*.41)+index*1.79;
  return [amount*.008*Math.sin(phase*.57),amount*.006*Math.sin(phase),amount*.007*Math.sin(phase+1.05)];
 }
+// Separate the root travel metric from the presentation clip phase. Short
+// strides during acceleration/turns and a brief double-support settle prevent
+// full-length strides on tiny translations. Turning contributes virtual foot
+// travel but NEVER moves the world root or advances the destination.
+const wrap01=v=>((v%1)+1)%1;
+const newLocomotion=phase=>({posePhase:wrap01(phase),strideScale:.36,gaitWeight:0,lean:[0,0,0]});
+function advanceLocomotion(m,delta,rotation,dt,preferred=PACE,scale=1){
+ const speed=delta/dt,angular=rotation/dt,actual=clamp(speed/preferred,0,1);
+ // Approximate short pivot steps; the walk palette is reused rather than
+ // claiming a dedicated captured turn animation.
+ const turn=clamp(Math.abs(angular)/5,0,1),activity=Math.max(clamp(speed/.48,0,1),turn*.72);
+ const targetStride=clamp(.34+.66*actual,.34,1);
+ m.strideScale=lerp(m.strideScale,targetStride,1-Math.exp(-dt*15));
+ m.gaitWeight=lerp(m.gaitWeight,activity,1-Math.exp(-dt*(activity>m.gaitWeight?16:10)));
+ if(delta>1e-7||Math.abs(rotation)>1e-5){
+  const effective=delta+Math.abs(rotation)*.18*scale*(1-actual*.55);
+  m.posePhase=wrap01(m.posePhase+Math.min(dt*2.1,effective/(STRIDE*scale*m.strideScale)));
+ }else if(m.gaitWeight>.012){
+  // Finish the current lift toward the next interval where both feet are
+  // down (0.05 or 0.55) as the stride is shortened to idle.
+  const goal=Math.ceil((m.posePhase-.05-1e-8)*2)/2+.05;
+  const gap=Math.max(0,goal-m.posePhase);
+  m.posePhase=wrap01(m.posePhase+Math.min(gap,dt*1.8));
+ }
+ if(activity===0&&m.gaitWeight<.006){m.gaitWeight=0;m.posePhase=m.posePhase<.30||m.posePhase>=.80?.05:.55;}
+ const leanTarget=[clamp(angular*.006,-.024,.024),0,-actual*.032];
+ m.lean=m.lean.map((v,i)=>lerp(v,leanTarget[i],1-Math.exp(-dt*12)));
+ return m;
+}
 const CROWD={
  street:[
   {id:'student',a:[-2.42,6.3],b:[-2.22,3.65],offset:.12,heading:1,pace:.76,scale:.98,model:'walker'},
@@ -81,7 +110,7 @@ function makeCrowd(route){
  const npcs=(CROWD[route==='school'?'courtyard':route==='archive'?'federation':route]||CROWD.street).map((n,i)=>{
   const len=n.a?Math.hypot(n.b[0]-n.a[0],n.b[1]-n.a[1]):0,u=n.a?n.offset:0,
    dx=n.a?n.b[0]-n.a[0]:0,dz=n.a?n.b[1]-n.a[1]:0;
-  return {...n,baseYaw:n.yaw,index:i,len,dist:u*len,dx,dz,x:n.a?lerp(n.a[0],n.b[0],u):n.at[0],z:n.a?lerp(n.a[1],n.b[1],u):n.at[1],yaw:n.a?Math.atan2(dx*n.heading,-dz*n.heading):n.yaw,phase:i*.29,travelled:0,velocity:0,weight:0,turnPause:0,clock:i*1.33};
+  return {...n,baseYaw:n.yaw,index:i,len,dist:u*len,dx,dz,x:n.a?lerp(n.a[0],n.b[0],u):n.at[0],z:n.a?lerp(n.a[1],n.b[1],u):n.at[1],yaw:n.a?Math.atan2(dx*n.heading,-dz*n.heading):n.yaw,phase:i*.29,travelled:0,velocity:0,weight:0,turnPause:0,lookYaw:null,clock:i*1.33,motion:newLocomotion(i*.29)};
  });
  function step(dt,x,z,reduced){for(const n of npcs){
   if(!reduced)n.clock+=dt;
@@ -91,9 +120,10 @@ function makeCrowd(route){
    // A restrained beckoning/working gesture, not constant repetitive waving.
    n.phase=(n.clock/6.5)%1;n.weight=reduced?0:1;continue;
   }
-  const near=Math.hypot(x-n.x,z-n.z),turning=n.turnPause>0;
+  const near=Math.hypot(x-n.x,z-n.z),turning=n.turnPause>0,oldYaw=n.yaw;
   n.turnPause=Math.max(0,n.turnPause-dt);
-  const target=Math.atan2(n.dx*n.heading,-n.dz*n.heading);
+  const target=turning&&n.lookYaw!==null?n.lookYaw:Math.atan2(n.dx*n.heading,-n.dz*n.heading);
+  if(!turning)n.lookYaw=null;
   if(!reduced)n.yaw+=angleDelta(target,n.yaw)*(1-Math.exp(-dt*5.4));
   const wanted=reduced||turning?0:n.pace*smoothstep(clamp((near-.77)/.63,0,1));
   n.velocity=reduced?0:lerp(n.velocity,wanted,1-Math.exp(-dt*(wanted>n.velocity?4.8:8.5)));
@@ -109,12 +139,13 @@ function makeCrowd(route){
   if(!turning&&(n.heading===1?n.dist>=n.len-1e-6:n.dist<=1e-6)){
    n.heading*=-1;n.turnPause=.78;n.velocity=0;
   }
-  n.weight=reduced?0:lerp(n.weight,delta>1e-7?clamp(n.velocity/.43,0,1):0,1-Math.exp(-dt*8));
+  if(reduced)n.motion=newLocomotion(n.phase);else advanceLocomotion(n.motion,delta,angleDelta(n.yaw,oldYaw),dt,n.pace,n.scale);
+  n.weight=n.motion.gaitWeight;
  }}
  function face(id,x,z){const n=npcs.find(a=>a.id===id);if(!n)return;
-  n.yaw=Math.atan2(x-n.x,-(z-n.z));n.weight=0;n.velocity=0;n.turnPause=Math.max(n.turnPause,1.10);
+  n.yaw=Math.atan2(x-n.x,-(z-n.z));n.lookYaw=n.yaw;n.weight=0;n.motion=newLocomotion(n.phase);n.velocity=0;n.turnPause=Math.max(n.turnPause,1.10);
  }
- return {step,face,get:()=>npcs.map(({id,index,model,x,z,yaw,phase,velocity,weight,travelled,scale})=>({id,index,model,x,z,yaw,phase,velocity,weight,travelled,scale})),canMove:(a,b,x,z)=>npcs.every(n=>{
+ return {step,face,get:()=>npcs.map(({id,index,model,x,z,yaw,phase,velocity,weight,travelled,scale,motion})=>({id,index,model,x,z,yaw,phase,velocity,weight,travelled,scale,posePhase:model==='merchant'?phase:motion.posePhase,strideScale:model==='merchant'?1:motion.strideScale,lean:motion.lean.slice()})),canMove:(a,b,x,z)=>npcs.every(n=>{
    const d=Math.hypot(a-n.x,b-n.z);return d>=.48||d>=Math.hypot(x-n.x,z-n.z)-1e-7;
   })};
 }
@@ -130,6 +161,7 @@ function makeSimulation(route='street',{completedInteractions=[]}={}){
  const map=ROUTES[route],crowd=makeCrowd(route),points=INTERACTIONS[route];
  const completed=new Set(Array.isArray(completedInteractions)?completedInteractions.filter(id=>points.some(p=>p.id===id)):[]);
  let x=map.start[0],z=map.start[1],yaw=0,phase=0,travelled=0,velocity=0,arrived=false,moving=false,gaitWeight=0,reduced=false;
+ const motion=newLocomotion(.05);
  const totalDistance=Math.hypot(map.start[0]-map.target[0],map.start[1]-map.target[1]);
  let pressed=new Set;
  const radius=.29,baseSpeed=PACE;
@@ -150,14 +182,14 @@ function makeSimulation(route='street',{completedInteractions=[]}={}){
   if(arrived)return null;
   const entries=interactions(),point=id===undefined?nearest(entries):entries.find(p=>p.id===id&&!p.completed&&p.distance<=INTERACTION_RANGE);
   if(!point)return null;
-  completed.add(point.id);pressed.clear();velocity=0;moving=false;gaitWeight=0;
+  completed.add(point.id);pressed.clear();velocity=0;moving=false;gaitWeight=0;Object.assign(motion,newLocomotion(.05));
   if(point.distance>.02)yaw=Math.atan2(point.x-x,-(point.z-z));
   const def=points.find(p=>p.id===point.id);if(def.npc)crowd.face(def.npc,x,z);
   return {...point,completed:true};
  }
  function getState(){
   const npcs=crowd.get(),entries=interactions(npcs);
-  return {route,x,z,yaw,phase,gaitWeight,crowd:npcs,velocity:pressed.size?velocity:0,moving,distance:distance(),totalDistance,arrived,target:[...map.target],destination:map.name,travelled,progress:arrived?1:clamp(1-distance()/totalDistance,0,1),text:arrived?map.name+'에 도착했습니다':map.name+'까지 약 '+Math.ceil(distance())+'m',interactions:entries,nearby:nearest(entries)};
+  return {route,x,z,yaw,phase,posePhase:motion.posePhase,strideScale:motion.strideScale,lean:motion.lean.slice(),gaitWeight,crowd:npcs,velocity:pressed.size?velocity:0,moving,distance:distance(),totalDistance,arrived,target:[...map.target],destination:map.name,travelled,progress:arrived?1:clamp(1-distance()/totalDistance,0,1),text:arrived?map.name+'에 도착했습니다':map.name+'까지 약 '+Math.ceil(distance())+'m',interactions:entries,nearby:nearest(entries)};
  }
  function update(seconds){
   if(!Number.isFinite(seconds)||seconds<=0||arrived)return false;
@@ -165,11 +197,11 @@ function makeSimulation(route='street',{completedInteractions=[]}={}){
   const dx=Number(pressed.has('right'))-Number(pressed.has('left')),
    dz=Number(pressed.has('down'))-Number(pressed.has('up')),mag=Math.hypot(dx,dz);
   while(left>1e-8){
-   const dt=Math.min(1/60,left);left-=dt;const ox=x,oz=z;
+   const dt=Math.min(1/60,left);left-=dt;const ox=x,oz=z,oldYaw=yaw;
    crowd.step(dt,x,z,reduced);
    velocity=lerp(velocity,mag?baseSpeed:0,1-Math.exp(-dt*(mag?8.5:22)));
    if(mag){
-    const desired=Math.atan2(dx,-dz),error=angleDelta(desired,yaw),pace=turnPace(error);
+    const desired=Math.atan2(dx,-dz),error=angleDelta(desired,yaw),pace=turnPace(error)*clamp((Math.PI/2-Math.abs(error))/(Math.PI/4),0,1);
     // Yaw turns even while movement is gated, so abrupt reversals cannot stall.
     yaw+=error*(1-Math.exp(-dt*12));
     const vx=dx/mag*velocity*dt*pace,vz=dz/mag*velocity*dt*pace;
@@ -191,7 +223,7 @@ function makeSimulation(route='street',{completedInteractions=[]}={}){
     if(d>1e-7&&Math.abs(angleDelta(target,desired))>.2)yaw+=angleDelta(target,yaw)*(1-Math.exp(-dt*8));
    }
    const delta=Math.hypot(x-ox,z-oz);
-   gaitWeight=lerp(gaitWeight,delta>1e-7?clamp(delta/dt/.42,0,1):0,1-Math.exp(-dt*(delta>1e-7?11:9)));
+   advanceLocomotion(motion,delta,angleDelta(yaw,oldYaw),dt);gaitWeight=motion.gaitWeight;
    if(distance()<1.02){arrived=true;pressed.clear();velocity=0;gaitWeight=0;break;}
   }
   moving=moved>1e-6&&!arrived;travelled+=moved;phase=(travelled/STRIDE)%1;
@@ -783,11 +815,15 @@ function matView(eye,target){
 }
 const VERT=`
 attribute vec3 aPos;attribute vec3 aNextPos;attribute vec3 aRestPos;attribute vec3 aColor;attribute vec3 aNormal;attribute float aMaterial;
-uniform mat4 uProjection;uniform mat4 uView;uniform vec3 uActor;uniform float uPoseMix;uniform float uGaitWeight;uniform float uActorScale;uniform vec3 uClothTone;uniform vec3 uIdleMotion;
+uniform mat4 uProjection;uniform mat4 uView;uniform vec3 uActor;uniform float uPoseMix;uniform float uGaitWeight;uniform float uActorScale;uniform vec3 uClothTone;uniform vec3 uIdleMotion;uniform float uStrideScale;uniform vec3 uLocomotionLean;
 varying vec3 vColor;varying vec3 vWorld;varying vec3 vTexturePos;varying vec3 vNormal;varying float vMaterial;varying float vDepth;
 void main(){vec3 p=mix(aRestPos,mix(aPos,aNextPos,uPoseMix),uGaitWeight);
  // Continuous torso deformation, with exactly zero displacement below the hips.
- float upper=smoothstep(.84,1.27,p.y);p+=uIdleMotion*upper;
+ float upper=smoothstep(.84,1.27,p.y);
+ // Compress only longitudinal leg displacement at low pace, retaining vertical
+ // clearance. Lean is upper-body only; the shoe plane is unaffected.
+ p.z=mix(p.z,mix(aRestPos.z,p.z,uStrideScale),1.-smoothstep(.56,.89,aRestPos.y));
+ p+=(uIdleMotion+uLocomotionLean)*upper;
  float co=cos(uActor.z),si=sin(uActor.z);
  vec3 q=p*uActorScale;vec3 world=vec3(q.x*co-q.z*si+uActor.x,q.y,q.x*si+q.z*co+uActor.y);
  vec4 v=uView*vec4(world,1.);gl_Position=uProjection*v;vColor=aColor*(abs(aMaterial-4.)<.25?mix(vec3(1.),uClothTone,1.-smoothstep(.38,.58,dot(aColor,vec3(.333)))):vec3(1.));vWorld=world;vTexturePos=p;vNormal=aNormal;vMaterial=aMaterial;vDepth=-v.z;}
@@ -934,7 +970,7 @@ function renderer(canvas,route){
   const w=makeEnvironment(route);
   worldBuffer=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,worldBuffer);gl.bufferData(gl.ARRAY_BUFFER,w,gl.STATIC_DRAW);
   dynamicBuffer=gl.createBuffer();
-  const pos=gl.getAttribLocation(p,'aPos'),color=gl.getAttribLocation(p,'aColor'),nextPos=gl.getAttribLocation(p,'aNextPos'),restPos=gl.getAttribLocation(p,'aRestPos'),normal=gl.getAttribLocation(p,'aNormal'),mat=gl.getAttribLocation(p,'aMaterial'),proj=gl.getUniformLocation(p,'uProjection'),view=gl.getUniformLocation(p,'uView'),fog=gl.getUniformLocation(p,'uFog'),horizon=gl.getUniformLocation(p,'uHorizon'),zenith=gl.getUniformLocation(p,'uZenith'),cloud=gl.getUniformLocation(p,'uCloud'),grade=gl.getUniformLocation(p,'uGrade'),court=gl.getUniformLocation(p,'uCourtyard'),sampler=gl.getUniformLocation(p,'uAtlas'),textureReadyUniform=gl.getUniformLocation(p,'uTextureReady'),actor=gl.getUniformLocation(p,'uActor'),poseMix=gl.getUniformLocation(p,'uPoseMix'),gaitWeightUniform=gl.getUniformLocation(p,'uGaitWeight'),actorScale=gl.getUniformLocation(p,'uActorScale'),idleUniform=gl.getUniformLocation(p,'uIdleMotion'),cloth=gl.getUniformLocation(p,'uClothTone'),player=gl.getUniformLocation(p,'uPlayer'),npcUniforms=[0,1,2].map(i=>gl.getUniformLocation(p,'uNpc'+i));
+  const pos=gl.getAttribLocation(p,'aPos'),color=gl.getAttribLocation(p,'aColor'),nextPos=gl.getAttribLocation(p,'aNextPos'),restPos=gl.getAttribLocation(p,'aRestPos'),normal=gl.getAttribLocation(p,'aNormal'),mat=gl.getAttribLocation(p,'aMaterial'),proj=gl.getUniformLocation(p,'uProjection'),view=gl.getUniformLocation(p,'uView'),fog=gl.getUniformLocation(p,'uFog'),horizon=gl.getUniformLocation(p,'uHorizon'),zenith=gl.getUniformLocation(p,'uZenith'),cloud=gl.getUniformLocation(p,'uCloud'),grade=gl.getUniformLocation(p,'uGrade'),court=gl.getUniformLocation(p,'uCourtyard'),sampler=gl.getUniformLocation(p,'uAtlas'),textureReadyUniform=gl.getUniformLocation(p,'uTextureReady'),actor=gl.getUniformLocation(p,'uActor'),poseMix=gl.getUniformLocation(p,'uPoseMix'),gaitWeightUniform=gl.getUniformLocation(p,'uGaitWeight'),actorScale=gl.getUniformLocation(p,'uActorScale'),idleUniform=gl.getUniformLocation(p,'uIdleMotion'),strideUniform=gl.getUniformLocation(p,'uStrideScale'),leanUniform=gl.getUniformLocation(p,'uLocomotionLean'),cloth=gl.getUniformLocation(p,'uClothTone'),player=gl.getUniformLocation(p,'uPlayer'),npcUniforms=[0,1,2].map(i=>gl.getUniformLocation(p,'uNpc'+i));
   let disposed=false,cam=null,size=[1,1],textureReady=0,img=null;
   const sky=hex(era.fog),skyHorizon=hex(era.horizon),skyZenith=hex(era.zenith),skyCloud=hex(era.cloud);
   atlas=gl.createTexture();gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,atlas);
@@ -988,15 +1024,15 @@ function renderer(canvas,route){
    const buffer=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,buffer);gl.bufferData(gl.ARRAY_BUFFER,data,gl.STATIC_DRAW);
    const result={buffer,count:data.length/(active?3:VERTEX_SIZE),indexed};poses.set(key,result);return result;
   }
-  function drawActor(name,x,z,yaw,phase,weight,scale=1,tone=[1,1,1],idle=[0,0,0]){
+  function drawActor(name,x,z,yaw,phase,weight,scale=1,tone=[1,1,1],idle=[0,0,0],stride=1,lean=[0,0,0]){
    const base=pose(name,-1),count=models[name].frames,f=clamp(phase,0,.99999999)*count,i=Math.floor(f)%count,j=(i+1)%count;
    let a=null,b=null;if(weight>.012){
     a=pose(name,i);b=pose(name,j);
     if(a.count!==base.count||b.count!==base.count){a=null;b=null;weight=0;}
    }
-   gl.uniform3fv(actor,[x,z,yaw]);gl.uniform1f(actorScale,scale);gl.uniform1f(poseMix,f-Math.floor(f));gl.uniform1f(gaitWeightUniform,weight);gl.uniform3fv(cloth,tone);gl.uniform3fv(idleUniform,idle);draw(base.buffer,base.count,a,b,base.indexed);
+   gl.uniform3fv(actor,[x,z,yaw]);gl.uniform1f(actorScale,scale);gl.uniform1f(poseMix,f-Math.floor(f));gl.uniform1f(gaitWeightUniform,weight);gl.uniform3fv(cloth,tone);gl.uniform3fv(idleUniform,idle);gl.uniform1f(strideUniform,stride);gl.uniform3fv(leanUniform,lean);draw(base.buffer,base.count,a,b,base.indexed);
   }
-  function resetActor(){gl.uniform3fv(actor,[0,0,0]);gl.uniform1f(actorScale,1);gl.uniform1f(poseMix,0);gl.uniform1f(gaitWeightUniform,0);gl.uniform3fv(cloth,[1,1,1]);gl.uniform3fv(idleUniform,[0,0,0]);}
+  function resetActor(){gl.uniform3fv(actor,[0,0,0]);gl.uniform1f(actorScale,1);gl.uniform1f(poseMix,0);gl.uniform1f(gaitWeightUniform,0);gl.uniform3fv(cloth,[1,1,1]);gl.uniform3fv(idleUniform,[0,0,0]);gl.uniform1f(strideUniform,1);gl.uniform3fv(leanUniform,[0,0,0]);}
   let idleHandle=null,preloadFrame=0;
   const preload=[];for(let i=0;i<GAIT_POSES;i++)for(const name of Object.keys(models))if(i<models[name].frames)preload.push([name,i]);
   const schedulePoses=()=>{
@@ -1034,9 +1070,9 @@ function renderer(canvas,route){
    gl.uniformMatrix4fv(view,false,matView(cam.eye,cam.target));gl.uniform3fv(fog,sky);gl.uniform3fv(horizon,skyHorizon);gl.uniform3fv(zenith,skyZenith);gl.uniform3fv(cloud,skyCloud);gl.uniform3fv(grade,era.grade);gl.uniform3fv(player,[s.x,s.z,1]);s.crowd.forEach((n,i)=>gl.uniform3fv(npcUniforms[i],[n.x,n.z,1]));gl.uniform1f(court,route!=='street'?1:0);
    gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,atlas);gl.uniform1i(sampler,0);gl.uniform1f(textureReadyUniform,textureReady);
    resetActor();draw(worldBuffer,w.length/VERTEX_SIZE);
-   drawActor('player',s.x,s.z,s.yaw,s.phase,s.arrived?0:s.gaitWeight,1,era.cloth,idleMotion(t,0,s.gaitWeight,reduced));
+   drawActor('player',s.x,s.z,s.yaw,s.posePhase,s.arrived?0:s.gaitWeight,1,era.cloth,idleMotion(t,0,s.gaitWeight,reduced),s.strideScale,reduced?[0,0,0]:s.lean);
    for(const n of s.crowd){const tone=n.index===1?[1.19,.90,.79]:n.index===2?[.95,1.05,1.0]:[1,1,1];
-    drawActor(n.model,n.x,n.z,n.yaw,n.phase,reduced?0:n.weight,n.scale,tone,idleMotion(t,n.index+1,n.model==='merchant'?0:n.weight,reduced));
+    drawActor(n.model,n.x,n.z,n.yaw,n.posePhase,reduced?0:n.weight,n.scale,tone,idleMotion(t,n.index+1,n.model==='merchant'?0:n.weight,reduced),n.strideScale,reduced?[0,0,0]:n.lean);
    }
    resetActor();
    const m=new Mesh();
@@ -1080,5 +1116,5 @@ function create(canvas,{route='street',onArrive=()=>{},onStatus=()=>{},reducedMo
  resize();report(true);
  return {update,interact,setInput:sim.setInput,clearInput:sim.clearInput,resize,dispose,getState:sim.getState,setReducedMotion:value=>{reduce=!!value;sim.setReducedMotion(reduce);}};
 }
-globalThis.WolnamTravel=Object.freeze({create,makeSimulation,listInteractions,gaitSample,decodeRig,skinRig,turnPace,idleMotion,version:6});
+globalThis.WolnamTravel=Object.freeze({create,makeSimulation,listInteractions,gaitSample,decodeRig,skinRig,turnPace,idleMotion,newLocomotion,advanceLocomotion,version:7});
 })();

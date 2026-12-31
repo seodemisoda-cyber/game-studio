@@ -17,7 +17,7 @@ class Element{
  play(){this.paused=false;return Promise.resolve()}pause(){this.paused=true}
 }
 const launch=(data={},realTravel=false,cinematics=false)=>{
- const settingsKey='wolnam-cinema.v1.settings';if(!data[settingsKey])data[settingsKey]=JSON.stringify({cinematics})
+ const settingsKey='wolnam-cinema.v1.settings';if(!data[settingsKey])data[settingsKey]=JSON.stringify({cinematics,explore3d:true})
  const els=Object.fromEntries(['app','dialog','dialog-content','film','art','interact-area','storybox','endcard','location','notice','controls-hint','timer-bar','timer-seconds','journal-button','sound-button','episode-label','travel-layer','travel-canvas','travel-status','travel-interaction','travel-discovered','hope-meter','travel-arrow','travel-progress','reel-video','dialogue-motion','dialogue-video','previous-shot'].map(k=>[k,new Element()]))
  const doc={getElementById:id=>els[id],documentElement:new Element(),hidden:false,activeElement:new Element(),events:{},addEventListener(k,v){this.events[k]=v}}
  class Audio{play(){return Promise.resolve()}pause(){}}
@@ -27,7 +27,7 @@ const launch=(data={},realTravel=false,cinematics=false)=>{
   const T=sb.WolnamTravel
   sb.WolnamTravel={...T,create(_canvas,o){const sim=T.makeSimulation(o.route,{completedInteractions:o.completedInteractions});sim.setReducedMotion(!!o.reducedMotion);let sent=false;o.onStatus(sim.getState());return {interact(id){const p=sim.interact(id);o.onStatus(sim.getState());return p},update(dt){sim.update(dt);const state=sim.getState();o.onStatus(state);if(state.arrived&&!sent){sent=true;o.onArrive()}},setInput:sim.setInput,clearInput:sim.clearInput,dispose(){sim.clearInput()},resize(){},setReducedMotion:r=>sim.setReducedMotion(r),getState:sim.getState}}}
  }
- if(single){assert.equal(Object.keys(sb.WC_ASSETS).length,65);assert.ok(Object.entries(sb.WC_ASSETS).every(([id,v])=>v.startsWith(id==='score'?'data:audio/mpeg;':id==='hangeolRig'?'data:application/octet-stream;':id.startsWith('motion-')?'data:video/mp4;':'data:image/webp;')))}
+ if(single){assert.equal(Object.keys(sb.WC_ASSETS).length,67);assert.ok(Object.entries(sb.WC_ASSETS).every(([id,v])=>v.startsWith(id==='score'?'data:audio/mpeg;':id==='hangeolRig'?'data:application/octet-stream;':id.startsWith('motion-')?'data:video/mp4;':'data:image/webp;')))}
  const click=(action,attrs={})=>doc.events.click({target:{closest:()=>({dataset:{action,...attrs},disabled:false})}})
  const s=()=>JSON.parse(data[key])
  const node=()=>episode.nodes[s().node]
@@ -224,3 +224,48 @@ for(const h of completedMem.s().history){completedMem.click('memory-detail',{dec
 assert.equal(JSON.stringify(completedMem.s()),fullbefore);
 restored8.click('memory-list');restored8.click('memory-detail',{decision:'v9-minu-choice'});assert.match(restored8.els['dialog-content'].innerHTML,/이전 저장에서 적용된 선택/);
 console.log('v0.12: all 22 completed-route decisions available; saved prior-version defaults clearly marked.');
+
+// v0.13: two distinct moving performances, chosen by the actual branch.
+for(const [opt,id,clip] of [['join','ym-minu-warm','motion-minu-relieved'],['exclude','ym-minu-wary','motion-minu-hurt'],['point','ym-minu-neutral',null]]){
+ const g=launch({[key]:JSON.stringify(stateBefore('ym-minu-choice'))});g.click('continue');g.choose(opt);assert.equal(g.s().node,id);
+ const layer=g.els['dialogue-motion'],v=g.els['dialogue-video'];
+ if(clip){
+  if(single)assert.match(layer.innerHTML,/data:video\/mp4;base64,/);
+  else assert.ok(layer.innerHTML.includes(clip+'.mp4'));
+  assert.equal(v.paused,false);v.events.playing();assert.ok(layer.classes.has('is-playing'));
+  const state=JSON.stringify(g.s());g.advance(4);assert.equal(JSON.stringify(g.s()),state);
+  g.click('journal');assert.equal(v.paused,true);g.click('close');assert.equal(v.paused,false);
+  v.events.ended();g.step();assert.equal(layer.innerHTML,'');assert.equal(v.paused,true);
+ }else assert.equal(layer.innerHTML,'','neutral branch remains static');
+ const reduced=launch({[key]:JSON.stringify(stateBefore('ym-minu-choice')),'wolnam-cinema.v1.settings':JSON.stringify({motion:false,cinematics:false})});reduced.click('continue');reduced.choose(opt);assert.equal(reduced.els['dialogue-motion'].innerHTML,'');
+ if(clip)assert.equal(reduced.els.art.dataset.shot,clip==='motion-minu-relieved'?'reaction-minu-relieved':'reaction-minu-hurt');
+}
+console.log('v0.13: exact branch animation, neutral static, pause/end/skip, reduced motion with expressive still.');
+// v0.13 illustrated route and playable optional side event for ALL five eras;
+// new launches default to 2D, while the explicit 3D path remains in test above.
+const illustratedSettings=JSON.stringify({motion:true,cinematics:false,explore3d:false})
+for(const anchor of ['errand','ym-travel-street','ym-travel-courtyard','y3-travel','v6-class-1','v6-archive-1']){
+ const g=launch({[key]:JSON.stringify(stateBefore(anchor)),'wolnam-cinema.v1.settings':illustratedSettings},true);g.click('continue');
+ assert.equal(g.s().node,anchor);assert.match(g.els.storybox.innerHTML,/주변 골목 둘러보기/);
+ if(episode.nodes[anchor].travel){assert.doesNotMatch(g.els['travel-layer'].innerHTML,/travel-canvas/);assert.match(g.els.storybox.innerHTML,/목적지로 이동/);}
+ const quest=episode.sidequests.find(q=>q.anchor===anchor),before=g.s();
+ g.click('side-map');assert.match(g.els['dialog-content'].innerHTML,/side-player-marker/);
+ g.click('side-enter',{quest:quest.id});assert.equal(g.els.dialog.dataset.mode,'side-map','approach before opening');
+ g.keydown('ArrowRight');assert.match(g.els['dialog-content'].innerHTML,new RegExp(quest.title));
+ g.keydown('e');assert.equal(g.els.dialog.dataset.mode,'side-scene');assert.ok(g.els['dialog-content'].innerHTML.includes(quest.intro[0][1]));
+ g.click('side-choose',{quest:quest.id,option:quest.options[0].id});assert.equal(g.s().sidequests,undefined,'cannot choose before presented dialogue');
+ for(let i=1;i<quest.intro.length;i++)g.click('side-next');
+ assert.ok(g.els['dialog-content'].innerHTML.includes(quest.options[0].label));
+ g.click('side-choose',{quest:quest.id,option:quest.options[0].id});
+ assert.equal(g.s().sidequests[quest.id],quest.options[0].id);assert.deepEqual(g.s().stats,before.stats);assert.deepEqual(g.s().history,before.history);assert.equal(g.s().node,anchor);
+ for(let i=1;i<quest.options[0].response.length;i++)g.click('side-next');
+ assert.match(g.els['dialog-content'].innerHTML,/인연 보너스 \+2/);
+ const result=JSON.stringify(g.s());g.click('side-map-return');g.keydown('e');g.click('side-choose',{quest:quest.id,option:quest.options[0].id});assert.equal(JSON.stringify(g.s()),result,'cannot farm points');
+ g.click('close');g.click('journal');assert.ok(g.els['dialog-content'].innerHTML.includes(quest.title));g.click('close');
+ const re=launch({...g.data});re.click('continue');assert.equal(re.s().sidequests[quest.id],quest.options[0].id);
+ if(episode.nodes[anchor].travel){g.click('travel-arrive',{node:anchor});assert.equal(g.s().node,episode.nodes[anchor].next);}
+ else{g.step();assert.equal(g.s().node,'v13-bridge-1-1');}
+}
+const mode=launch({[key]:JSON.stringify(stateBefore('ym-travel-street')),'wolnam-cinema.v1.settings':illustratedSettings},true);mode.click('continue');mode.click('travel-3d');assert.match(mode.els['travel-layer'].innerHTML,/travel-canvas/);mode.click('travel-2d');assert.match(mode.els.storybox.innerHTML,/목적지로 이동/);assert.equal(mode.s().node,'ym-travel-street');
+mode.click('side-map');mode.click('side-move',{index:'2'});mode.click('side-goal');assert.equal(mode.s().node,'ym-meet-minu');
+console.log('v0.13: six illustrated areas, location approach/keyboard, dialogue gates, earned score, replay and reload, no mandatory side event, 2D/3D toggle and direct arrival.');

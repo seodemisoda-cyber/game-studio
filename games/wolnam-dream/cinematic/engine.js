@@ -31,6 +31,16 @@
       const actual=nodeIds.filter(id=>nodes[id]?.end);
       if(!Array.isArray(ep.endings)||ep.endings.length!==actual.length||new Set(ep.endings).size!==actual.length||ep.endings.some(id=>!actual.includes(id)||!str(nodes[id].end.hint)))fail('invalid ending gallery');
     }
+    if(own(ep,'sidequests')){
+      const seen=new Set(),lines=v=>Array.isArray(v)&&v.length>0&&v.length<=6&&v.every(l=>Array.isArray(l)&&l.length===2&&l.every(str));
+      if(!Array.isArray(ep.sidequests)||ep.sidequests.length>40)fail('invalid optional journeys');
+      for(const q of ep.sidequests){
+        if(!obj(q)||!str(q.id)||!/^[a-z0-9-]+$/.test(q.id)||seen.has(q.id)||!own(nodes,q.anchor)||!nodes[q.anchor].next||nodes[q.anchor].chapterEnd||
+          !str(q.title)||!str(q.place)||!str(q.person)||!SHOTS.has(q.shot)||!lines(q.intro)||!Array.isArray(q.options)||q.options.length!==3)fail('invalid optional journey '+q?.id);
+        seen.add(q.id);const opts=new Set();
+        for(const o of q.options){if(!obj(o)||!str(o.id)||!/^[a-z0-9-]+$/.test(o.id)||opts.has(o.id)||!str(o.label)||!Number.isInteger(o.points)||!inRange(o.points,0,2)||!lines(o.response)||!str(o.echo))fail('invalid optional outcome '+q.id);opts.add(o.id);}
+      }
+    }
     const links=new Map();
     for(const [id,n] of Object.entries(nodes)){
       const at=id+': ';
@@ -78,6 +88,7 @@
             else if(k==='flagsAll'||k==='flagsAny'){if(!Array.isArray(v)||v.length<1||v.length>12||v.some(x=>!str(x))||new Set(v).size!==v.length)fail(at+'invalid multi-flag predicate');}
             else if(k==='bondGte'||k==='bondLte'){if(!obj(v)||!str(v.person)||!finite(v.value)||Math.abs(v.value)>100)fail(at+'invalid relationship predicate');}
             else if(k==='trustGte'||k==='lightGte'||k==='recordGte'){if(!finite(v))fail(at+'invalid stat predicate');}
+            else if(k==='sideBonusGte'){if(!Array.isArray(ep.sidequests)||!Number.isInteger(v)||!inRange(v,1,ep.sidequests.length*2))fail(at+'invalid optional journey threshold');}
             else fail(at+'unknown branch predicate '+k);
           }
           targets.push(b.next);
@@ -105,7 +116,36 @@
     for(const k of STAT_KEYS)if(own(d,k))s.stats[k]=clip(s.stats[k]+d[k],STAT_RANGE[k]);
   }
   function bond(s,person){let value=0;for(const h of s.history)for(const m of [...(h.memory?[h.memory]:[]),...(h.ripples||[])])if(m.person===person)value+=m.tone==='warm'?1:m.tone==='wary'?-1:0;return value;}
-  function matches(s,p){
+  function sideAt(ep,node){return (ep.sidequests||[]).filter(q=>q.anchor===node);}
+  function sideResults(ep,s){
+    return (ep.sidequests||[]).flatMap(q=>{
+      if(!s.visited.includes(q.anchor)||!obj(s.sidequests)||!own(s.sidequests,q.id))return [];
+      const outcome=q.options.find(o=>o.id===s.sidequests[q.id]);
+      return outcome?[{quest:q,outcome,chapter:ep.nodes[q.anchor].chapter}]:[];
+    });
+  }
+  function sideBonus(ep,s){return sideResults(ep,s).reduce((sum,r)=>sum+r.outcome.points,0);}
+  function chooseSide(ep,s,id,option,expectedNode=s.node){
+    if(s.finished||s.node!==expectedNode)return false;
+    const q=sideAt(ep,s.node).find(q=>q.id===id);
+    if(!q||!q.options.some(o=>o.id===option)||obj(s.sidequests)&&own(s.sidequests,id))return false;
+    if(!obj(s.sidequests))s.sidequests={};
+    s.sidequests[id]=option;return true;
+  }
+  function validSide(ep,s){
+    if(!own(s,'sidequests'))return true;
+    if(!obj(s.sidequests)||Object.keys(s.sidequests).length>(ep.sidequests||[]).length)return false;
+    return Object.entries(s.sidequests).every(([id,option])=>(ep.sidequests||[]).some(q=>q.id===id&&s.visited.includes(q.anchor)&&q.options.some(o=>o.id===option)));
+  }
+  // Replay optional decisions precisely when their location was visited. Never
+  // trust a stored numerical bonus, nor allow an unvisited / repeated encounter.
+  function replaySide(ep,replay,saved){
+    for(const q of sideAt(ep,replay.node)){
+      if(obj(saved.sidequests)&&own(saved.sidequests,q.id)&&!chooseSide(ep,replay,q.id,saved.sidequests[q.id],replay.node))return false;
+    }
+    return true;
+  }
+  function matches(ep,s,p){
     return Object.entries(p).every(([k,v])=>{
       switch(k){
         case 'flag':return s.flags.includes(v);
@@ -117,6 +157,7 @@
         case 'bondGte':return bond(s,v.person)>=v.value;
         case 'bondLte':return bond(s,v.person)<=v.value;
         case 'lightGte':return s.stats.light>=v;
+        case 'sideBonusGte':return sideBonus(ep,s)>=v;
         default:return false;
       }
     });
@@ -127,7 +168,7 @@
     apply(s,n.set);
     if(n.fact&&!s.facts.includes(n.fact))s.facts.push(n.fact);
     if(n.branch){
-      const next=n.branch.find(b=>matches(s,b.if))?.next??n.fallback;
+      const next=n.branch.find(b=>matches(ep,s,b.if))?.next??n.fallback;
       // Validated acyclic graph bounds recursion by episode size.
       return enter(ep,s,next);
     }
@@ -177,7 +218,7 @@
       if(!obj(s)||s.version!==VERSION||!str(s.node)||!own(ep.nodes,s.node)||!obj(s.stats)||typeof s.finished!=='boolean')return false;
       if(Object.keys(s.stats).length!==STAT_KEYS.length||STAT_KEYS.some(k=>!own(s.stats,k)||!inRange(s.stats[k],...STAT_RANGE[k])))return false;
       if(!Array.isArray(s.visited)||!s.visited.length||s.visited.length>Object.keys(ep.nodes).length||new Set(s.visited).size!==s.visited.length||!s.visited.every(id=>own(ep.nodes,id)))return false;
-      if(!Array.isArray(s.history)||s.history.length>s.visited.length||!Array.isArray(s.flags)||!Array.isArray(s.facts))return false;
+      if(!Array.isArray(s.history)||s.history.length>s.visited.length||!Array.isArray(s.flags)||!Array.isArray(s.facts)||!validSide(ep,s))return false;
       // Replay the saved route, not untrusted fields. This checks every earlier
       // choice, flag, stat delta, unlocked fact, ending and visited branch.
       const replay=create(ep);
@@ -185,6 +226,7 @@
       const prefix=()=>replay.visited.length<=s.visited.length&&replay.visited.every((id,i)=>id===s.visited[i]);
       if(!prefix())return false;
       while(replay.visited.length<s.visited.length){
+        if(!replaySide(ep,replay,s))return false;
         const n=current(ep,replay),c=choiceOf(n);
         if(c){
           const h=s.history[hi++];
@@ -194,6 +236,7 @@
         }else if(!advance(ep,replay,replay.node))return false;
         if(!prefix())return false;
       }
+      if(!replaySide(ep,replay,s)||!eq(Object.entries(replay.sidequests||{}).sort(),Object.entries(s.sidequests||{}).sort()))return false;
       if(hi!==s.history.length||replay.node!==s.node||replay.finished!==s.finished||
         !STAT_KEYS.every(k=>replay.stats[k]===s.stats[k])||!eq(replay.facts,s.facts)||!eq(replay.flags,s.flags)||
         replay.history.length!==s.history.length)return false;
@@ -301,6 +344,7 @@
       if(!validateState(ep,saved)||!saved.history.some(h=>h.node===target)||!choiceOf(ep.nodes[target]))return null;
       const replay=create(ep);let hi=0,steps=0;
       while(replay.node!==target&&steps++<Object.keys(ep.nodes).length){
+        if(!replaySide(ep,replay,saved))return null;
         const n=current(ep,replay),c=choiceOf(n);
         if(c){const h=saved.history[hi++];if(!h||h.node!==replay.node)return null;
           if(h.timedOut)replay.remaining=0;
@@ -314,6 +358,6 @@
     }catch{return null;}
   }
   globalThis.WolnamCinema=Object.freeze({
-    VERSION,validateEpisode,create,restart:create,current,timing,bond,validateState,migrateFirstChapter,migrateCampaign,migrateRevised,rewindChoice,advance,choose,tick
+    VERSION,validateEpisode,create,restart:create,current,timing,bond,sideAt,sideResults,sideBonus,chooseSide,validateState,migrateFirstChapter,migrateCampaign,migrateRevised,rewindChoice,advance,choose,tick
   });
 })();

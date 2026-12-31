@@ -1,4 +1,4 @@
-// v0.12: presentation-only layer. No state, graph, facts, options or ending
+// v0.13: presentation-only layer. No state, graph, facts, options or ending
 // predicates are changed. Close shots are not assigned to travel or hotspots.
 // These are authored to the actual scene and speaker, not a global good/bad
 // score. Do not reuse youthful portraits in a different room or later era.
@@ -49,10 +49,14 @@ export const visuals={
   'motion-storm':{shots:['storm','cut-rain'],duration:6.5,particle:'rain',closeCrop:true},
   'motion-liberation':{shots:['y5-liberation','cut-liberation'],duration:6.5,particle:'light'},
   'motion-gesture':{duration:2.6,source:'gesture',sourceFrames:12},
-  'motion-minu':{duration:2.6,source:'minu',sourceFrames:16}
+  'motion-minu':{duration:2.6,source:'minu',sourceFrames:16},
+  'motion-minu-relieved':{duration:2.6,source:'minu-relieved',sourceFrames:16},
+  'motion-minu-hurt':{duration:2.6,source:'minu-hurt',sourceFrames:16}
  },
  dialogueMotion:{
-  'ym-meet-minu':'motion-minu'
+  'ym-meet-minu':'motion-minu',
+  'ym-minu-warm':'motion-minu-relieved',
+  'ym-minu-wary':'motion-minu-hurt'
  },
  moments:{
   rain:[['storm','1898 · 종로','서로에게 손을 내밀어야 할 순간.',6.5,'motion-storm']],

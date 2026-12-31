@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import {loadCampaign} from './campaign.mjs'
 import './engine.js'
-const E=globalThis.WolnamCinema,ep=loadCampaign(),old=loadCampaign({revision:8}),clone=s=>JSON.parse(JSON.stringify(s)),c=(e,s)=>e.nodes[s.node].choice||e.nodes[s.node].action
+const E=globalThis.WolnamCinema,ep=loadCampaign({revision:9}),old=loadCampaign({revision:8}),clone=s=>JSON.parse(JSON.stringify(s)),c=(e,s)=>e.nodes[s.node].choice||e.nodes[s.node].action
 assert.ok(E.validateEpisode(ep));assert.equal(Object.keys(ep.nodes).length,341);assert.equal(ep.endings.length,8);assert.equal(Object.keys(ep.facts).length,27)
 const incidents=['v9-minu-choice','v9-letter-choice','v9-class-choice','v9-reunion-choice']
 const routes=[Array(18).fill(0),[...Array(17).fill(0),1],[...Array(16).fill(0),2,1],[...Array(15).fill(0),2,0,1],[...Array(13).fill(1),0,0,0,0,0],[...Array(13).fill(1),0,0,0,2,0],[...Array(13).fill(2),0,0,0,1,2],[1,0,0,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0],

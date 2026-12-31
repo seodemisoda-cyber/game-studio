@@ -6,7 +6,7 @@
       "id": "playability",
       "owner": "게임플레이",
       "status": "pending",
-      "criterion": "다섯 시네마틱 에피소드, 여덟 결말과 서가·선택 되감기·4개 돌발 사건, 다섯 3D 이동 공간과 15개 조사, 스킵 영상, 제한시간 및 저장 복구를 목표 브라우저에서 확인한다.",
+      "criterion": "다섯 시네마틱 에피소드, 여덟 결말과 서가·선택 되감기·4개 돌발 사건·10개 선택형 외전, 6개 그림 탐색 장소와 선택형 3D 이동·15개 조사, 스킵 영상, 제한시간 및 저장 복구를 목표 브라우저에서 확인한다.",
       "evidence": [
         "games/wolnam-dream/investigation/test.mjs",
         "games/wolnam-dream/investigation/field-test.mjs",
@@ -24,7 +24,9 @@
         "games/wolnam-dream/cinematic/v06-test.mjs",
         "games/wolnam-dream/cinematic/v07-test.mjs",
         "games/wolnam-dream/cinematic/v08-test.mjs",
-        "games/wolnam-dream/cinematic/v09-test.mjs"
+        "games/wolnam-dream/cinematic/v09-test.mjs",
+        "games/wolnam-dream/cinematic/v13-test.mjs",
+        "games/wolnam-dream/cinematic/v13-journeys.mjs"
       ]
     },
     {
@@ -74,7 +76,8 @@
         "games/wolnam-dream/cinematic/v06-scenes.mjs",
         "games/wolnam-dream/cinematic/v07-opening.mjs",
         "games/wolnam-dream/cinematic/v08-endings.mjs",
-        "games/wolnam-dream/cinematic/v09-incidents.mjs"
+        "games/wolnam-dream/cinematic/v09-incidents.mjs",
+        "games/wolnam-dream/cinematic/v13-journeys.mjs"
       ]
     },
     {

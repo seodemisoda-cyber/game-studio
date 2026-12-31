@@ -3,7 +3,7 @@ import vm from 'node:vm'
 import assert from 'node:assert/strict'
 const sb={console};vm.createContext(sb);vm.runInContext(readFileSync(new URL('./travel.js',import.meta.url),'utf8'),sb)
 const T=sb.WolnamTravel
-assert.ok(T&&T.version===6)
+assert.ok(T&&T.version===7)
 const run=(s,dirs,seconds,dt=1/60)=>{
  for(const d of dirs)s.setInput(d,true)
  for(let t=0;t<seconds-1e-8;t+=dt)s.update(Math.min(dt,seconds-t))
@@ -193,3 +193,26 @@ assert.equal(T.turnPace(0),1);assert.equal(T.turnPace(Math.PI/4),1);assert.ok(T.
 const reverse=T.makeSimulation('street');reverse.setInput('up',true);reverse.update(.2);reverse.setInput('up',false);reverse.setInput('down',true);const r0=reverse.getState();reverse.update(1/60);const r1=reverse.getState();assert.ok(r1.z-r0.z<.005,'first reversal step slows while yaw turns');assert.ok(r1.yaw>0&&r1.yaw<Math.PI);for(let i=0;i<40;i++)reverse.update(1/60);assert.ok(reverse.getState().yaw>3.05);
 const idleA=T.idleMotion(0,0,0,false),idleB=T.idleMotion(1,0,0,false);assert.notDeepEqual(idleA,idleB);for(const x of [...idleA,...idleB])assert.ok(Math.abs(x)<.01);assert.ok(T.idleMotion(2,1,1).every(x=>Math.abs(x)===0));assert.ok(T.idleMotion(2,1,0,true).every(x=>Math.abs(x)===0));assert.ok(calls.idle.some(v=>v.some(x=>Math.abs(x)>0)));assert.ok(calls.shaderSources.some(s=>s.includes('smoothstep(.84,1.27,p.y)')));
 console.log('v0.11 locomotion: sharp-turn pacing, frame-independent yaw, subtle upper-body idle shader, lower body held still, reduced motion.');
+
+// v0.13 dynamic short steps: display phase can progress while turning with
+// absolutely no root translation, and settles rather than sliding at key-up.
+const pivot=T.makeSimulation('street');pivot.setInput('up',true);
+for(let i=0;i<80;i++)pivot.update(1/60);
+pivot.setInput('up',false);pivot.setInput('down',true);
+const p0=pivot.getState();pivot.update(1/60);const p1=pivot.getState();
+assert.equal(p1.x,p0.x);assert.equal(p1.z,p0.z,'root does not slide backwards before facing the new direction');
+assert.notEqual(p1.posePhase,p0.posePhase,'pivot steps advance independent of root distance');
+assert.equal(p1.phase,p0.phase,'root gait metric is unchanged');
+for(let i=0;i<100;i++)pivot.update(1/60);
+const p2=pivot.getState();assert.ok(p2.strideScale>.95&&p2.gaitWeight>.95&&p2.lean[2]<-.025);
+pivot.clearInput();const stop=pivot.getState();
+for(let i=0;i<90;i++)pivot.update(1/60);
+const rest=pivot.getState();assert.equal(stop.x,rest.x);assert.equal(stop.z,rest.z);
+assert.equal(rest.gaitWeight,0);assert.ok([.05,.55].includes(rest.posePhase));assert.ok(Math.hypot(...rest.lean)<1e-6);
+assert.ok(rest.strideScale>=.33&&rest.strideScale<.35);
+const fixed=T.newLocomotion(0);for(let i=0;i<120;i++)T.advanceLocomotion(fixed,1.55/60,0,1/60);
+assert.ok(fixed.strideScale>.999&&fixed.gaitWeight>.999);
+const short=T.newLocomotion(0);for(let i=0;i<120;i++)T.advanceLocomotion(short,.3/60,0,1/60);
+assert.ok(short.strideScale<.55&&short.gaitWeight<.65);
+assert.ok(calls.shaderSources.some(s=>s.includes('uStrideScale')&&s.includes('uLocomotionLean')));
+console.log('v0.13 motion: short gait at acceleration, no root drift in sharp initial turn, independent pivot steps, double-support stop and subtle lean.');

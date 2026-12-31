@@ -57,10 +57,22 @@ export function renderMinu(input){
  if(spawnSync('ffmpeg',args,{stdio:'inherit'}).status!==0)throw Error('Minu render failed');
  if(spawnSync('ffmpeg',['-v','error','-y','-i',movie,'-frames:v','1','-c:v','libwebp','-quality','88',join(asset,'cut-minu-animated.webp')],{stdio:'inherit'}).status!==0)throw Error('Minu poster failed');
 }
+// Two genuine, independently illustrated emotional performances. The wide
+// crop is fixed throughout each clip; preserve hair and chin through the turn.
+// The high-resolution v0.12 resolved-expression art remains the static fallback.
+export function renderReaction(input,kind){
+ if(!['relieved','hurt'].includes(kind))throw Error('Unknown reaction');
+ const top=kind==='relieved'?12:24;
+ const filter='format=yuv420p,tpad=stop_mode=clone:stop_duration=0.7,minterpolate=fps=60:mi_mode=mci:mc_mode=aobmc:me_mode=bidir:vsbmc=1,crop=312:176:0:'+top+',scale=832:468:flags=lanczos,setsar=1,format=yuv420p';
+ const movie=join(asset,'motion-minu-'+kind+'.mp4');
+ const args=['-hide_banner','-loglevel','error','-y','-ignore_loop','1','-i',input,'-filter_complex_threads','1','-vf',filter,'-t','2.6','-an','-c:v','libx264','-preset','medium','-crf','24','-threads','2','-movflags','+faststart',movie];
+ if(spawnSync('ffmpeg',args,{stdio:'inherit'}).status!==0)throw Error('Reaction render failed '+kind);
+}
 if(process.argv[1]===fileURLToPath(import.meta.url)){
  for(const [id,meta] of Object.entries(visuals.clips))if(meta.shots)await render(id,meta);
  const gesture=process.argv.find(a=>a.startsWith('--gesture='))?.slice(10);
  if(gesture)renderGesture(gesture);else console.log('Kept motion-gesture.mp4. To regenerate, pass --gesture=/path/to/source.gif.');
  const minu=process.argv.find(a=>a.startsWith('--minu='))?.slice(7);
  if(minu)renderMinu(minu);else console.log('Kept motion-minu.mp4. To regenerate, pass --minu=/path/to/source.gif.');
+ for(const kind of ['relieved','hurt']){const path=process.argv.find(a=>a.startsWith('--'+kind+'='))?.split('=').slice(1).join('=');if(path)renderReaction(path,kind);}
 }
