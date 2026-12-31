@@ -2,7 +2,7 @@
   "schema_version": 1,
   "id": "wolnam-cinematic",
   "title": "월남의 꿈 시네마틱 1~5화 원화·일화·3D 재질·리깅",
-  "version": "1.13.0",
+  "version": "1.15.0",
   "mount": "games/wolnam-dream/cinematic/assets",
   "exclusive_mount": true,
   "assets": [
@@ -1827,6 +1827,34 @@
       },
       "bytes": 288365,
       "sha256": "7e28b8684727d031e15ffb3bdf3caefaf6ae21bafdeedf8e09e85f2f99982a81"
+    },
+    {
+      "id": "hero-adult-v15",
+      "kind": "image",
+      "path": "hero-adult-v15.webp",
+      "origin": {
+        "method": "derived",
+        "creator": "Game Studio 제작 세션",
+        "description": "성인기 한결의 4×3 원화. 11개의 개별 보행 그림과 정지 1컷, 독립 UV·접지·거리 기반 재생.",
+        "sources": [
+          "master-hero-adult-v15"
+        ],
+        "tools": []
+      },
+      "rights": {
+        "status": "review",
+        "uses": [
+          "internal-review"
+        ],
+        "basis": "자체 제작 주인공 원화를 참고한 성인기 보행 원화. 독립 UV·발 접지 실측. 외부 배포 권리와 실제 시대 복식 감수 필요.",
+        "attribution": "Game Studio · AI 생성 원화"
+      },
+      "bytes": 187096,
+      "sha256": "467487c5814063ea0a781d9c4c828e4a1cbb0180eef91ee756b208613971982b",
+      "image": {
+        "width": 1536,
+        "height": 1024
+      }
     }
   ]
 }

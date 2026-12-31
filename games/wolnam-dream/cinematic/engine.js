@@ -41,6 +41,17 @@
         for(const o of q.options){if(!obj(o)||!str(o.id)||!/^[a-z0-9-]+$/.test(o.id)||opts.has(o.id)||!str(o.label)||!Number.isInteger(o.points)||!inRange(o.points,0,2)||!lines(o.response)||!str(o.echo))fail('invalid optional outcome '+q.id);opts.add(o.id);}
       }
     }
+    if(own(ep,'fieldEvents')){
+      if(!Array.isArray(ep.fieldEvents)||ep.fieldEvents.length>12)fail('invalid field events');
+      const seen=new Set(),anchors=new Set();
+      for(const f of ep.fieldEvents){
+        if(!obj(f)||!str(f.id)||!/^[a-z0-9-]+$/.test(f.id)||seen.has(f.id)||anchors.has(f.anchor)||!nodes[f.anchor]?.next||
+          !['wind','carry','search','lantern','escort'].includes(f.type)||!['title','speaker','call','hint','success','memory'].every(k=>str(f[k]))||
+          !inRange(f.trigger,8,55)||!inRange(f.seconds,10,90)||f.points!==1||!Array.isArray(f.targets)||f.targets.length<2||f.targets.length>4||
+          f.targets.some(t=>!obj(t)||!str(t.label)||!['paper','book','desk','envelope','lantern','escort'].includes(t.kind)||!inRange(t.x,20,83)||own(t,'drift')&&!inRange(t.drift,0,5)))fail('invalid field incident '+f?.id);
+        seen.add(f.id);anchors.add(f.anchor)
+      }
+    }
     const links=new Map();
     for(const [id,n] of Object.entries(nodes)){
       const at=id+': ';
@@ -88,7 +99,7 @@
             else if(k==='flagsAll'||k==='flagsAny'){if(!Array.isArray(v)||v.length<1||v.length>12||v.some(x=>!str(x))||new Set(v).size!==v.length)fail(at+'invalid multi-flag predicate');}
             else if(k==='bondGte'||k==='bondLte'){if(!obj(v)||!str(v.person)||!finite(v.value)||Math.abs(v.value)>100)fail(at+'invalid relationship predicate');}
             else if(k==='trustGte'||k==='lightGte'||k==='recordGte'){if(!finite(v))fail(at+'invalid stat predicate');}
-            else if(k==='sideBonusGte'){if(!Array.isArray(ep.sidequests)||!Number.isInteger(v)||!inRange(v,1,ep.sidequests.length*2))fail(at+'invalid optional journey threshold');}
+            else if(k==='sideBonusGte'){if(!Array.isArray(ep.sidequests)||!Number.isInteger(v)||!inRange(v,1,ep.sidequests.length*2+(ep.fieldEvents||[]).length))fail(at+'invalid optional journey threshold');}
             else fail(at+'unknown branch predicate '+k);
           }
           targets.push(b.next);
@@ -124,7 +135,14 @@
       return outcome?[{quest:q,outcome,chapter:ep.nodes[q.anchor].chapter}]:[];
     });
   }
-  function sideBonus(ep,s){return sideResults(ep,s).reduce((sum,r)=>sum+r.outcome.points,0);}
+  function fieldAt(ep,node){return (ep.fieldEvents||[]).find(f=>f.anchor===node)||null;}
+  function fieldResults(ep,s){return (ep.fieldEvents||[]).filter(f=>s.visited.includes(f.anchor)&&obj(s.fieldEvents)&&s.fieldEvents[f.id]==='complete').map(f=>({event:f,chapter:ep.nodes[f.anchor].chapter}));}
+  function completeField(ep,s,id,expectedNode=s.node){
+    if(s.finished||s.node!==expectedNode||fieldAt(ep,s.node)?.id!==id||obj(s.fieldEvents)&&own(s.fieldEvents,id))return false;
+    if(!obj(s.fieldEvents))s.fieldEvents={};s.fieldEvents[id]='complete';return true;
+  }
+  function validField(ep,s){return !own(s,'fieldEvents')||obj(s.fieldEvents)&&Object.keys(s.fieldEvents).length<=(ep.fieldEvents||[]).length&&Object.entries(s.fieldEvents).every(([id,v])=>v==='complete'&&(ep.fieldEvents||[]).some(f=>f.id===id&&s.visited.includes(f.anchor)));}
+  function sideBonus(ep,s){return sideResults(ep,s).reduce((sum,r)=>sum+r.outcome.points,0)+fieldResults(ep,s).reduce((sum,r)=>sum+r.event.points,0);}
   function chooseSide(ep,s,id,option,expectedNode=s.node){
     if(s.finished||s.node!==expectedNode)return false;
     const q=sideAt(ep,s.node).find(q=>q.id===id);
@@ -143,6 +161,7 @@
     for(const q of sideAt(ep,replay.node)){
       if(obj(saved.sidequests)&&own(saved.sidequests,q.id)&&!chooseSide(ep,replay,q.id,saved.sidequests[q.id],replay.node))return false;
     }
+    const field=fieldAt(ep,replay.node);if(field&&obj(saved.fieldEvents)&&own(saved.fieldEvents,field.id)&&!completeField(ep,replay,field.id,replay.node))return false;
     return true;
   }
   function matches(ep,s,p){
@@ -218,7 +237,7 @@
       if(!obj(s)||s.version!==VERSION||!str(s.node)||!own(ep.nodes,s.node)||!obj(s.stats)||typeof s.finished!=='boolean')return false;
       if(Object.keys(s.stats).length!==STAT_KEYS.length||STAT_KEYS.some(k=>!own(s.stats,k)||!inRange(s.stats[k],...STAT_RANGE[k])))return false;
       if(!Array.isArray(s.visited)||!s.visited.length||s.visited.length>Object.keys(ep.nodes).length||new Set(s.visited).size!==s.visited.length||!s.visited.every(id=>own(ep.nodes,id)))return false;
-      if(!Array.isArray(s.history)||s.history.length>s.visited.length||!Array.isArray(s.flags)||!Array.isArray(s.facts)||!validSide(ep,s))return false;
+      if(!Array.isArray(s.history)||s.history.length>s.visited.length||!Array.isArray(s.flags)||!Array.isArray(s.facts)||!validSide(ep,s)||!validField(ep,s))return false;
       // Replay the saved route, not untrusted fields. This checks every earlier
       // choice, flag, stat delta, unlocked fact, ending and visited branch.
       const replay=create(ep);
@@ -236,7 +255,7 @@
         }else if(!advance(ep,replay,replay.node))return false;
         if(!prefix())return false;
       }
-      if(!replaySide(ep,replay,s)||!eq(Object.entries(replay.sidequests||{}).sort(),Object.entries(s.sidequests||{}).sort()))return false;
+      if(!replaySide(ep,replay,s)||!eq(Object.entries(replay.sidequests||{}).sort(),Object.entries(s.sidequests||{}).sort())||!eq(Object.entries(replay.fieldEvents||{}).sort(),Object.entries(s.fieldEvents||{}).sort()))return false;
       if(hi!==s.history.length||replay.node!==s.node||replay.finished!==s.finished||
         !STAT_KEYS.every(k=>replay.stats[k]===s.stats[k])||!eq(replay.facts,s.facts)||!eq(replay.flags,s.flags)||
         replay.history.length!==s.history.length)return false;
@@ -358,6 +377,6 @@
     }catch{return null;}
   }
   globalThis.WolnamCinema=Object.freeze({
-    VERSION,validateEpisode,create,restart:create,current,timing,bond,sideAt,sideResults,sideBonus,chooseSide,validateState,migrateFirstChapter,migrateCampaign,migrateRevised,rewindChoice,advance,choose,tick
+    VERSION,validateEpisode,create,restart:create,current,timing,bond,sideAt,sideResults,sideBonus,chooseSide,fieldAt,fieldResults,completeField,validateState,migrateFirstChapter,migrateCampaign,migrateRevised,rewindChoice,advance,choose,tick
   });
 })();

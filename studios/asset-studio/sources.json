@@ -1548,6 +1548,29 @@
       },
       "bytes": 1088611,
       "sha256": "49b9d2496470c06e1db7d39d2c7bac56d04d8a46bf1aca6a7c4aec7a9e959cab"
+    },
+    {
+      "id": "master-hero-adult-v15",
+      "origin": "generated_images/exec-bf2eca04-e018-440b-a07b-b0ec89d4ce38.png",
+      "creator": "Game Studio 제작 세션",
+      "production_history": "1536×1024 투명 4×3 시트. 정지 1컷, 성인기 보행 11컷. 원본 알파 윤곽 측정과 WebP 변환.",
+      "inputs": [
+        "master-hero-step-v12"
+      ],
+      "bytes": 1743984,
+      "sha256": "f8f4a7383c5640c98a7711edd07c4fdb2b4b41a0d8fba69bbb1a14b02c0a6b67",
+      "image": {
+        "width": 1536,
+        "height": 1024
+      },
+      "rights": {
+        "status": "review",
+        "uses": [
+          "internal-review"
+        ],
+        "basis": "자체 제작 주인공 원화를 참고한 성인기 보행 원화. 독립 UV·발 접지 실측. 외부 배포 권리와 실제 시대 복식 감수 필요.",
+        "attribution": "Game Studio · AI 생성 원화"
+      }
     }
   ]
 }

@@ -6,11 +6,12 @@ const text=name=>readFileSync(new URL(name,import.meta.url),'utf8')
 const old=vm.createContext({})
 vm.runInContext(text('./travel.js'),old)
 const gait=JSON.parse(text('../investigation/gait.json'))
+const adult=JSON.parse(text('./adult-gait.json'))
 const assets={
  'walk-street':'../web/assets/bg-01.webp','walk-room':'../web/assets/bg-02.webp',
  'walk-court':'../web/assets/bg-03.webp','walk-hall':'../web/assets/bg-05.webp',
- 'walk-hero':'../web/assets/player-atlas.webp','walk-gait':'../investigation/assets/hero-step-v12.webp',
- 'walk-npc':'../investigation/assets/npc-natural.webp','walk-cast':'../investigation/assets/historical-cast.webp'
+ 'walk-hero':'../web/assets/player-atlas.webp','walk-gait':'../investigation/assets/hero-step-v12.webp','walk-adult':'assets/hero-adult-v15.webp',
+ 'walk-npc':'../investigation/assets/npc-natural.webp','walk-cast':'../investigation/assets/historical-cast.webp','walk-resident':'../investigation/assets/npc-motion.webp'
 }
 const layouts={
  opening:{hold:['narae-calls'],bg:'walk-street',goal:'나래를 만나기',exit:'나래',cast:6,floor:16,ambient:[{x:32,frame:2},{x:61,frame:4}]},
@@ -37,7 +38,8 @@ export function walkData(ep){
    ...observations.map(p=>({...p,type:'observation',frame:p.kind==='talk'?(p.speaker.includes('상인')?5:7):null,height:.44}))]
   const positions=events.length===5?[20,36,49,65,78]:events.length===4?[23,40,58,75]:events.length===2?[31,67]:events.map((_,i)=>20+i*15)
   const points=events.map((v,i)=>({...v,x:positions[i]}))
-  routes[id]={...l,points,chapter:n.chapter,world:2.62,start:7,end:88,exitX:94,heroHeight:.445}
+  const patrols=[{from:10,to:50,speed:3.5,height:.31,offset:9,row:n.chapter>=3?1:0},{from:52,to:86,speed:2.8,height:.34,offset:17,row:n.chapter>=2?1:0}];
+  routes[id]={...l,patrols,points,field:(ep.fieldEvents||[]).find(f=>f.anchor===id)||null,chapter:n.chapter,world:2.62,start:7,end:88,exitX:94,heroHeight:n.chapter>=3?.49:.445,...(n.chapter>=3?{frames:adult.frames,idle:adult.idle,gaitAsset:adult.atlas,cycleRatio:adult.cycleRatio}:{})}
  }
  if(Object.values(ep.nodes).filter(n=>n.travel).length!==Object.keys(routes).filter(k=>ep.nodes[k].travel).length)throw Error('Missing travel conversion')
  return {routes,frames:gait.side.frames,cycleRatio:gait.cycleRatio,assets}

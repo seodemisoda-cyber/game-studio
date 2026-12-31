@@ -18,7 +18,7 @@ class Element{
 }
 const launch=(data={},realTravel=false,cinematics=false)=>{
  const settingsKey='wolnam-cinema.v1.settings';if(!data[settingsKey])data[settingsKey]=JSON.stringify({cinematics})
- const els=Object.fromEntries(['app','dialog','dialog-content','film','art','interact-area','storybox','endcard','location','notice','controls-hint','timer-bar','timer-seconds','journal-button','sound-button','episode-label','travel-layer','travel-canvas','travel-status','travel-interaction','travel-discovered','hope-meter','travel-arrow','travel-progress','walk-world','walk-hero','walk-hero-sprite','walk-npc-0','walk-npc-1','walk-npc-2','walk-npc-3','walk-npc-4','walk-mark-0','walk-mark-1','walk-mark-2','walk-mark-3','walk-mark-4','reel-video','dialogue-motion','dialogue-video','previous-shot'].map(k=>[k,new Element()]))
+ const els=Object.fromEntries(['app','dialog','dialog-content','film','art','interact-area','storybox','endcard','location','notice','controls-hint','timer-bar','timer-seconds','journal-button','sound-button','episode-label','travel-layer','travel-canvas','travel-status','travel-interaction','travel-discovered','hope-meter','travel-arrow','travel-progress','walk-world','walk-hero','walk-hero-sprite','walk-field-hud','walk-field-title','walk-field-count','walk-field-hint','walk-field-time','walk-field-0','walk-field-1','walk-field-2','walk-carry-badge','walk-escort-sprite','walk-patrol-0','walk-patrol-1','walk-patrol-sprite-0','walk-patrol-sprite-1','walk-npc-0','walk-npc-1','walk-npc-2','walk-npc-3','walk-npc-4','walk-mark-0','walk-mark-1','walk-mark-2','walk-mark-3','walk-mark-4','reel-video','dialogue-motion','dialogue-video','previous-shot'].map(k=>[k,new Element()]))
  const doc={getElementById:id=>els[id],documentElement:new Element(),hidden:false,activeElement:new Element(),events:{},addEventListener(k,v){this.events[k]=v}}
  class Audio{play(){return Promise.resolve()}pause(){}}
  let raf,time=0
@@ -283,3 +283,29 @@ introWalk.advance(.8);assert.ok(introWalk.position()>14)
 introWalk.doc.events.pointerup({target:touch,pointerId:1});introWalk.advance(.1);const releaseX=introWalk.position();introWalk.advance(1);assert.equal(introWalk.position(),releaseX)
 introWalk.exitWalk();assert.equal(introWalk.s().node,'narae-calls');assert.ok(introWalk.els.film.classes.has('walk-conversation'));assert.equal(introWalk.els['travel-layer'].hidden,false);assert.match(introWalk.els.storybox.innerHTML,/한결아/);introWalk.step();assert.equal(introWalk.s().node,'errand');assert.ok(!introWalk.els.film.classes.has('walk-conversation'))
 console.log('v0.14: pointer hold/release and natural in-place main dialogue before the next route.')
+
+// v0.15 physical incident controls: no action from a distant target, actual
+// walk-to-target E/click, pause with settings, no duplicate reward, reload.
+for(const f of episode.fieldEvents){
+ const g=launch({[key]:JSON.stringify(stateBefore(f.anchor))});g.click('continue');
+ const before=g.s(),ids=f.targets.map((_,i)=>'field-'+f.id+'-'+i);
+ const go=x=>{const delta=x-g.position(),k=delta>0?'ArrowRight':'ArrowLeft';if(Math.abs(delta)>.1){g.keydown(k);g.advance(Math.abs(delta)/(38/2.62));g.keyup(k)}};
+ g.click('travel-interact',{point:ids[0]});assert.equal(g.s().fieldEvents,undefined);
+ const patrolStart=g.els['walk-patrol-0'].style['--x'];go(f.trigger+1);
+ assert.equal(g.els['walk-field-hud'].hidden,false);assert.notEqual(g.els['walk-patrol-0'].style['--x'],patrolStart);
+ const time=g.els['walk-field-time'].style['--remaining'];g.click('settings');g.advance(40);assert.equal(g.els['walk-field-time'].style['--remaining'],time);g.click('close');
+ for(let i=0;i<f.targets.length;i++){
+  if(f.type==='escort'&&i===1){go(53);g.advance(1.6);go(82);g.advance(3);break}
+  let t=parseFloat(g.els['walk-field-'+i].style['--x']);go(t);
+  if(f.type==='wind'){t=parseFloat(g.els['walk-field-'+i].style['--x']);go(t)}
+  g.click('travel-interact',{point:ids[i]});
+  if(f.type==='carry'&&i===0)assert.equal(g.els['walk-carry-badge'].hidden,false);
+ }
+ assert.equal(g.s().fieldEvents[f.id],'complete',f.id);assert.equal(E.sideBonus(episode,g.s()),1);assert.deepEqual(g.s().stats,before.stats);assert.deepEqual(g.s().history,before.history);assert.ok(E.validateState(episode,g.s()));
+ assert.equal(g.els['walk-field-hud'].hidden,true);assert.match(g.els.notice.innerHTML,/인연 \+1/);
+ const saved=JSON.stringify(g.s());g.click('travel-interact',{point:ids[0]});assert.equal(JSON.stringify(g.s()),saved);
+ g.click('journal');assert.ok(g.els['dialog-content'].innerHTML.includes(f.memory));g.click('close');
+ const reload=launch({...g.data});reload.click('continue');assert.equal(reload.s().fieldEvents[f.id],'complete');assert.equal(reload.els['walk-field-hud'].hidden,true);
+ g.exitWalk();assert.equal(g.s().node,episode.nodes[f.anchor].next);
+}
+console.log('v0.15: all five playable incidents complete via physical input, asynchronous patrol, pause, one-time score, journal, reload and optional arrival.')

@@ -96,7 +96,7 @@ function cue(kind){
 function musicMix(node){if(!settings.sound)return;score.volume=['storm','ymca-crisis','y3-crisis','incident-letter'].includes(node?.shot)?.10:['dawn','ymca-dawn','y3-dawn','y5-liberation','mentor-class'].includes(node?.shot)?.23:.19}
 function save(){if(!state)return;try{localStorage.setItem(storageKey,JSON.stringify(state));storageOK=true}catch{storageOK=false}}
 function saveSettings(){try{localStorage.setItem(settingsKey,JSON.stringify(settings))}catch{storageOK=false}}
-function applySettings(){app.classList.toggle('reduce-motion',!settings.motion);travelController?.setReducedMotion?.(!settings.motion);if(!settings.sound)audioStop();if(screen==='play'&&state)syncDialogueMotion();}
+function applySettings(){app.classList.toggle('reduce-motion',!settings.motion);travelController?.setReducedMotion?.(!settings.motion);travelController?.setTimed?.(settings.timed);if(!settings.sound)audioStop();if(screen==='play'&&state)syncDialogueMotion();}
 const nodeNow=()=>E.current(ep,state)
 function locationOf(){for(let i=state.visited.length-1;i>=0;i--){const n=ep.nodes[state.visited[i]];if(n.location)return n.location}return '1898년 · 한성'}
 const calmArt=()=>'<div id="art" class="art fresh" data-shot="street" aria-hidden="true"></div>'
@@ -150,7 +150,7 @@ function menu(){
  app.innerHTML='<section class="game-shell menu-shell"><div class="menu">'+calmArt()+
  '<div class="menu-content"><div class="menu-kicker">이상재 서거 100주기 기념 역사 어드벤처</div><h1 class="title">월남의 꿈</h1><p class="title-en">Log-인, He:story</p><h2 class="episode-name">빛으로 이어진 다섯 시대</h2><p class="menu-blurb">1898년 종로에서 1945년 광복까지.<br>당신이 남긴 목소리가 다음 시대를 밝힙니다.</p><div class="menu-actions">'+
  (resume?button('continue','이어하기 '+icon('arrow'),'menu-btn')+button('new-confirm','처음부터 '+icon('replay'),'menu-btn secondary'):button('new','새 이야기 시작 '+icon('arrow'),'menu-btn')+(state?.finished?button('continue','지난 결말 보기 '+icon('book'),'menu-btn secondary'):''))+
- button('chapters','시대별 이야기 '+icon('book'),'menu-btn secondary')+button('gallery','기억의 서가 <span class="gallery-count">'+discoveredEndings.size+' / '+endingCatalog.length+'</span>','menu-btn secondary')+button('settings','게임 설정 '+icon('gear'),'menu-btn secondary')+'</div>'+(migrated?'<p class="migration-note">이전 저장을 이어갈 때 새로 추가된 선택은 기본값으로 적용되었습니다. 해당 시대를 다시 체험하거나 엔딩에서 선택을 되돌리면 직접 결정할 수 있습니다.</p>':'')+(restoredEndingChanged?'<p class="migration-note">이전 결말은 서가에 보존했습니다. 새 버전에서는 같은 선택이 다른 후일담으로 이어질 수 있습니다.</p>':'')+'</div><div class="menu-foot"><span>다섯 개의 에피소드 · v0.14</span><button type="button" data-action="about">역사와 창작</button></div></div></section>'
+ button('chapters','시대별 이야기 '+icon('book'),'menu-btn secondary')+button('gallery','기억의 서가 <span class="gallery-count">'+discoveredEndings.size+' / '+endingCatalog.length+'</span>','menu-btn secondary')+button('settings','게임 설정 '+icon('gear'),'menu-btn secondary')+'</div>'+(migrated?'<p class="migration-note">이전 저장을 이어갈 때 새로 추가된 선택은 기본값으로 적용되었습니다. 해당 시대를 다시 체험하거나 엔딩에서 선택을 되돌리면 직접 결정할 수 있습니다.</p>':'')+(restoredEndingChanged?'<p class="migration-note">이전 결말은 서가에 보존했습니다. 새 버전에서는 같은 선택이 다른 후일담으로 이어질 수 있습니다.</p>':'')+'</div><div class="menu-foot"><span>다섯 개의 에피소드 · v0.15</span><button type="button" data-action="about">역사와 창작</button></div></div></section>'
  applySettings()
 }
 function rainMarkup(){return '<div class="rain" aria-hidden="true">'+Array.from({length:42},(_,i)=>'<i style="--x:'+((i*31+9)%100)+'%;--h:'+(34+i%5*9)+'px;--t:'+(.65+i%6*.11).toFixed(2)+'s;--d:-'+(i*.13).toFixed(2)+'s"></i>').join('')+'</div><div class="loose-papers" aria-hidden="true">'+Array.from({length:7},(_,i)=>'<i style="--x:'+(16+i*12)+'%;--y:'+(34+(i*23)%43)+'%;--r:'+(i*53)+'deg;--d:-'+(i*.36)+'s"></i>').join('')+'</div>'}
@@ -223,7 +223,7 @@ function rememberDiscovery(point){
 function updateTravelInteraction(v){
  const next=!travelReady?v?.nearby:null;
  const prompt=$('travel-interaction');
- if(prompt){travelNearby=next;prompt.innerHTML=next?button('travel-interact',icon(next.kind==='talk'?'book':'eye')+'<span>'+esc(next.kind==='talk'?next.label+' · 이야기하기':next.label+' · 살펴보기')+'</span><kbd>E</kbd>','travel-interact','data-point="'+esc(next.id)+'" aria-label="'+esc(next.label)+' · 상호작용"'):'';prompt.hidden=!next}
+ if(prompt){travelNearby=next;prompt.innerHTML=next?button('travel-interact',icon(next.type==='field'?(next.kind==='lantern'?'lamp':'paper'):next.kind==='talk'?'book':'eye')+'<span>'+esc(next.type==='field'?next.label:next.kind==='talk'?next.label+' · 이야기하기':next.label+' · 살펴보기')+'</span><kbd>E</kbd>','travel-interact'+(next.type==='field'?' field-action':''),'data-point="'+esc(next.id)+'" aria-label="'+esc(next.label)+' · 상호작용"'):'';prompt.hidden=!next}
 }
 function openObservation(point){
  if(!point||!rememberDiscovery(point))return;
@@ -232,6 +232,7 @@ function openObservation(point){
 function interactTravel(id){
  if(!state||!isWalk(nodeNow())||travelReady||dialog.open)return;
  const point=travelController?.interact(id);if(!point)return;
+ if(point.type==='field'){cue('page');return;}
  if(point.type==='quest')enterSideScene(point.quest);else openObservation(point);
 }
 function stopTravel(){
@@ -242,12 +243,14 @@ function localSidequests(){return state&&!state.finished?E.sideAt(ep,state.node)
 function sideOutcome(q){return E.sideResults(ep,state).find(r=>r.quest.id===q.id)?.outcome||null;}
 function sideSummary(chapter=null){
  const records=E.sideResults(ep,state).filter(r=>chapter===null||r.chapter===chapter);
- if(!records.length)return '';
- return '<section class="side-summary"><h3>사람들과 나눈 작은 이야기</h3>'+records.map(r=>'<div><strong>'+esc(r.quest.title)+'</strong><span>'+esc(r.outcome.echo)+'</span><small>+'+r.outcome.points+'</small></div>').join('')+'<p>인연 보너스 '+records.reduce((sum,r)=>sum+r.outcome.points,0)+'점 · 선택형 여정</p></section>';
+ const deeds=E.fieldResults(ep,state).filter(r=>chapter===null||r.chapter===chapter);
+ if(!records.length&&!deeds.length)return '';
+ return '<section class="side-summary"><h3>사람들과 나눈 작은 이야기</h3>'+records.map(r=>'<div><strong>'+esc(r.quest.title)+'</strong><span>'+esc(r.outcome.echo)+'</span><small>+'+r.outcome.points+'</small></div>').join('')+deeds.map(r=>'<div><strong>'+esc(r.event.title)+'</strong><span>'+esc(r.event.memory)+'</span><small>+'+r.event.points+'</small></div>').join('')+'<p>인연 보너스 '+(records.reduce((sum,r)=>sum+r.outcome.points,0)+deeds.reduce((sum,r)=>sum+r.event.points,0))+'점 · 선택형 여정</p></section>';
 }
 function sideEcho(chapter){
  const prior=E.sideResults(ep,state).filter(r=>r.chapter===chapter-1).at(-1);
- return prior?'<p class="journey-echo"><span>지난 만남</span> '+esc(prior.outcome.echo)+'</p>':'';
+ const deed=E.fieldResults(ep,state).find(r=>r.chapter===chapter-1);
+ return (prior?'<p class="journey-echo"><span>지난 만남</span> '+esc(prior.outcome.echo)+'</p>':'')+(deed?'<p class="journey-echo"><span>한결의 기억</span> '+esc(deed.event.memory)+'</p>':'');
 }
 function travelPanel(n){
  const layer=$('travel-layer'),story=$('storybox'),film=$('film'),route=walk.routeFor(state.node)
@@ -260,8 +263,15 @@ function travelPanel(n){
    if(state?.node!==expected||travelNode!==expected||dialog.open)return;
    travelReady=true;layer.classList.add('arrived');cue('page');transition('next',null,expected);
   };
-  travelController=walk.create(layer,route,{asset:(id,path)=>window.WC_ASSETS?.[id]||path,document,reducedMotion:!settings.motion,
-   completed:[...discoveryIds(state.node),...localSidequests().filter(q=>sideOutcome(q)).map(q=>q.id)],onStatus:updateTravelInteraction,onArrive});
+  const onField=f=>{
+   if(state?.node!==expected||travelNode!==expected)return;
+   const authored=E.fieldAt(ep,expected);if(!authored||authored.id!==f.id)return;
+   if(f.phase==='active'){showNotice(authored.call,authored.speaker+' · 주변 사건','neutral');cue('urgent')}
+   if(f.phase==='complete'&&E.completeField(ep,state,f.id,expected)){save();showNotice(authored.success,authored.title+' · 인연 +1','warm',authored.speaker)}
+   if(f.phase==='expired')showNotice('지금은 본편을 계속 이어갈 수 있습니다.',authored.title+' · 시간이 지났습니다','neutral');
+  };
+  travelController=walk.create(layer,route,{asset:(id,path)=>window.WC_ASSETS?.[id]||path,document,reducedMotion:!settings.motion,timed:settings.timed,
+   completed:[...discoveryIds(state.node),...localSidequests().filter(q=>sideOutcome(q)).map(q=>q.id),...E.fieldResults(ep,state).map(r=>r.event.id)],onStatus:updateTravelInteraction,onArrive,onField});
   travelController.setReducedMotion(!settings.motion);
  }
  story.innerHTML='<div class="dialogue" data-voice="'+voice(n.speaker)+'">'+(n.speaker?'<div class="speaker">'+esc(n.speaker)+'</div>':'')+'<p class="line">'+esc(n.line||route.goal)+'</p></div>';

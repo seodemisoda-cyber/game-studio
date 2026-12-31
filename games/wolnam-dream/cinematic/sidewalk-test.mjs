@@ -30,7 +30,7 @@ for(const [id,route] of Object.entries(D.routes)){
   assert.ok(v.camera>=0);n.setInput('right',false);n.update(1/fps);const stopped=n.getState().x;for(let i=0;i<20;i++)n.update(1/fps);assert.equal(n.getState().x,stopped);assert.equal(n.getState().pose.idle,true)
   n.setInput('right',true);for(let i=0;i<20*fps;i++)n.update(1/fps);assert.equal(n.getState().arrived,true);assert.equal(n.getState().x,route.end);assert.equal(n.interact(),null)
  }
- assert.ok(seen.size>=20,id+' uses twenty or more of the 24 art frames')
+ assert.ok(seen.size>=(route.frames?9:20),id+' uses most of the authored art frames')
 }
 assert.equal(total,25)
 console.log('9 level simulations, 25 optional interactions, 24 authored frames, movement/camera/phase at 30/60/120Hz, proximity/restore and exit bounds passed.')
