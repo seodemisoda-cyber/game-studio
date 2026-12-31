@@ -1,0 +1,314 @@
+{
+  "schema_version": 1,
+  "id": "wolnam-runtime",
+  "title": "월남의 꿈 공통 런타임 아트·음향",
+  "version": "0.3.0",
+  "mount": "games/wolnam-dream/web/assets",
+  "exclusive_mount": true,
+  "assets": [
+    {
+      "id": "bg-01",
+      "kind": "image",
+      "path": "bg-01.webp",
+      "bytes": 395162,
+      "sha256": "6c264ee491f8fc0ce3f35f75d3eedee0849f3cffa54e89866f6f79995a726e04",
+      "image": {
+        "width": 1672,
+        "height": 941
+      },
+      "origin": {
+        "method": "derived",
+        "creator": "Game Studio 제작 세션",
+        "description": "제작 PNG를 변환한 게임용 WebP.",
+        "sources": [
+          "master-bg-01"
+        ],
+        "tools": []
+      },
+      "rights": {
+        "status": "review",
+        "uses": [
+          "internal-review"
+        ],
+        "basis": "이 저장소에서 제작 중인 데모의 내부 검수용으로 등록. 외부 이용 조건은 확인 중.",
+        "attribution": "외부 표기는 권리자와 크레디트를 확인한 뒤 확정."
+      }
+    },
+    {
+      "id": "bg-02",
+      "kind": "image",
+      "path": "bg-02.webp",
+      "bytes": 274590,
+      "sha256": "98dd05ae1bb8eb66ffb9ea8dbe04951196b54296752f801b6139c5aad2a1b5e9",
+      "image": {
+        "width": 1672,
+        "height": 941
+      },
+      "origin": {
+        "method": "derived",
+        "creator": "Game Studio 제작 세션",
+        "description": "제작 PNG를 변환한 게임용 WebP.",
+        "sources": [
+          "master-bg-02"
+        ],
+        "tools": []
+      },
+      "rights": {
+        "status": "review",
+        "uses": [
+          "internal-review"
+        ],
+        "basis": "이 저장소에서 제작 중인 데모의 내부 검수용으로 등록. 외부 이용 조건은 확인 중.",
+        "attribution": "외부 표기는 권리자와 크레디트를 확인한 뒤 확정."
+      }
+    },
+    {
+      "id": "bg-03",
+      "kind": "image",
+      "path": "bg-03.webp",
+      "bytes": 416886,
+      "sha256": "366161301d326f6dabf087fa47037a90c7a016984b279a15ced04ef1463046e8",
+      "image": {
+        "width": 1672,
+        "height": 941
+      },
+      "origin": {
+        "method": "derived",
+        "creator": "Game Studio 제작 세션",
+        "description": "제작 PNG를 변환한 게임용 WebP.",
+        "sources": [
+          "master-bg-03"
+        ],
+        "tools": []
+      },
+      "rights": {
+        "status": "review",
+        "uses": [
+          "internal-review"
+        ],
+        "basis": "이 저장소에서 제작 중인 데모의 내부 검수용으로 등록. 외부 이용 조건은 확인 중.",
+        "attribution": "외부 표기는 권리자와 크레디트를 확인한 뒤 확정."
+      }
+    },
+    {
+      "id": "bg-04",
+      "kind": "image",
+      "path": "bg-04.webp",
+      "bytes": 327724,
+      "sha256": "2047e7dc07b99ad30bd5259c223836cfdd42e0060b9ec2bcd04f59bd0aeca6bc",
+      "image": {
+        "width": 1672,
+        "height": 941
+      },
+      "origin": {
+        "method": "derived",
+        "creator": "Game Studio 제작 세션",
+        "description": "제작 PNG를 변환한 게임용 WebP.",
+        "sources": [
+          "master-bg-04"
+        ],
+        "tools": []
+      },
+      "rights": {
+        "status": "review",
+        "uses": [
+          "internal-review"
+        ],
+        "basis": "이 저장소에서 제작 중인 데모의 내부 검수용으로 등록. 외부 이용 조건은 확인 중.",
+        "attribution": "외부 표기는 권리자와 크레디트를 확인한 뒤 확정."
+      }
+    },
+    {
+      "id": "bg-05",
+      "kind": "image",
+      "path": "bg-05.webp",
+      "bytes": 202210,
+      "sha256": "7f77a37cc058d31445683eac977451892107b79eb3605cfb5c27920e1fac82e0",
+      "image": {
+        "width": 1672,
+        "height": 941
+      },
+      "origin": {
+        "method": "derived",
+        "creator": "Game Studio 제작 세션",
+        "description": "제작 PNG를 변환한 게임용 WebP.",
+        "sources": [
+          "master-bg-05"
+        ],
+        "tools": []
+      },
+      "rights": {
+        "status": "review",
+        "uses": [
+          "internal-review"
+        ],
+        "basis": "이 저장소에서 제작 중인 데모의 내부 검수용으로 등록. 외부 이용 조건은 확인 중.",
+        "attribution": "외부 표기는 권리자와 크레디트를 확인한 뒤 확정."
+      }
+    },
+    {
+      "id": "lee-portrait",
+      "kind": "image",
+      "path": "lee-portrait.webp",
+      "bytes": 291200,
+      "sha256": "b1b4c2283639a3f3cdea3bf0aebb4aac866cbbd2e47f6e68f3d70ef5070c4e12",
+      "image": {
+        "width": 1312,
+        "height": 1199
+      },
+      "origin": {
+        "method": "derived",
+        "creator": "Game Studio 제작 세션",
+        "description": "제작 PNG를 변환한 게임용 WebP.",
+        "sources": [
+          "master-lee-portrait"
+        ],
+        "tools": []
+      },
+      "rights": {
+        "status": "review",
+        "uses": [
+          "internal-review"
+        ],
+        "basis": "이 저장소에서 제작 중인 데모의 내부 검수용으로 등록. 외부 이용 조건은 확인 중.",
+        "attribution": "외부 표기는 권리자와 크레디트를 확인한 뒤 확정."
+      }
+    },
+    {
+      "id": "npc-atlas",
+      "kind": "image",
+      "path": "npc-atlas.webp",
+      "bytes": 243494,
+      "sha256": "c2a72798b63feb938cbdec4814929141e28723ad0d4755cebfc6802e4ecbf7d9",
+      "image": {
+        "width": 1672,
+        "height": 941
+      },
+      "origin": {
+        "method": "derived",
+        "creator": "Game Studio 제작 세션",
+        "description": "제작 PNG를 변환한 게임용 WebP.",
+        "sources": [
+          "master-npc-atlas"
+        ],
+        "tools": []
+      },
+      "rights": {
+        "status": "review",
+        "uses": [
+          "internal-review"
+        ],
+        "basis": "이 저장소에서 제작 중인 데모의 내부 검수용으로 등록. 외부 이용 조건은 확인 중.",
+        "attribution": "외부 표기는 권리자와 크레디트를 확인한 뒤 확정."
+      }
+    },
+    {
+      "id": "player-atlas",
+      "kind": "image",
+      "path": "player-atlas.webp",
+      "bytes": 253162,
+      "sha256": "77e94ec08fdf519442c6271b8ac4f6f99bf6ebe945f4c503302544dacdf8d2b1",
+      "image": {
+        "width": 1672,
+        "height": 941
+      },
+      "origin": {
+        "method": "derived",
+        "creator": "Game Studio 제작 세션",
+        "description": "제작 PNG를 변환한 게임용 WebP.",
+        "sources": [
+          "master-player-atlas"
+        ],
+        "tools": []
+      },
+      "rights": {
+        "status": "review",
+        "uses": [
+          "internal-review"
+        ],
+        "basis": "이 저장소에서 제작 중인 데모의 내부 검수용으로 등록. 외부 이용 조건은 확인 중.",
+        "attribution": "외부 표기는 권리자와 크레디트를 확인한 뒤 확정."
+      }
+    },
+    {
+      "id": "player-portrait",
+      "kind": "image",
+      "path": "player-portrait.webp",
+      "bytes": 284014,
+      "sha256": "14b371f4e7e3fbad4d420ac8fdbdd1941557a43ac69d7a913f634cfc25d78428",
+      "image": {
+        "width": 1312,
+        "height": 1199
+      },
+      "origin": {
+        "method": "derived",
+        "creator": "Game Studio 제작 세션",
+        "description": "제작 PNG를 변환한 게임용 WebP.",
+        "sources": [
+          "master-player-portrait"
+        ],
+        "tools": []
+      },
+      "rights": {
+        "status": "review",
+        "uses": [
+          "internal-review"
+        ],
+        "basis": "이 저장소에서 제작 중인 데모의 내부 검수용으로 등록. 외부 이용 조건은 확인 중.",
+        "attribution": "외부 표기는 권리자와 크레디트를 확인한 뒤 확정."
+      }
+    },
+    {
+      "id": "score",
+      "kind": "audio",
+      "path": "score.mp3",
+      "bytes": 432620,
+      "sha256": "4fc768e095506e9d0374d2f6b2a1211fd97cd504f4a695f47bce4d19602e057d",
+      "origin": {
+        "method": "derived",
+        "creator": "Game Studio 제작 세션",
+        "description": "프로젝트 WAV에서 변환한 게임용 MP3.",
+        "sources": [
+          "master-score"
+        ],
+        "tools": []
+      },
+      "rights": {
+        "status": "review",
+        "uses": [
+          "internal-review"
+        ],
+        "basis": "이 저장소에서 제작 중인 데모의 내부 검수용으로 등록. 외부 이용 조건은 확인 중.",
+        "attribution": "외부 표기는 권리자와 크레디트를 확인한 뒤 확정."
+      }
+    },
+    {
+      "id": "ui-atlas",
+      "kind": "image",
+      "path": "ui-atlas.webp",
+      "bytes": 336830,
+      "sha256": "d3c68541b67328ec32bbdfc84730b49e551816a6eab151387fae1ba0b3fc114f",
+      "image": {
+        "width": 1672,
+        "height": 941
+      },
+      "origin": {
+        "method": "derived",
+        "creator": "Game Studio 제작 세션",
+        "description": "제작 PNG를 변환한 게임용 WebP.",
+        "sources": [
+          "master-ui-atlas"
+        ],
+        "tools": []
+      },
+      "rights": {
+        "status": "review",
+        "uses": [
+          "internal-review"
+        ],
+        "basis": "이 저장소에서 제작 중인 데모의 내부 검수용으로 등록. 외부 이용 조건은 확인 중.",
+        "attribution": "외부 표기는 권리자와 크레디트를 확인한 뒤 확정."
+      }
+    }
+  ]
+}

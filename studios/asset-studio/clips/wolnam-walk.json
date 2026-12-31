@@ -1,0 +1,50 @@
+{
+  "schema_version": 1,
+  "id": "wolnam-walk",
+  "package": "wolnam-runtime",
+  "asset": "player-atlas",
+  "fps": 10,
+  "loop": true,
+  "frames": [
+    {
+      "x": 418,
+      "y": 0,
+      "w": 418,
+      "h": 470,
+      "pivot_x": 209,
+      "pivot_y": 470,
+      "ticks": 1,
+      "label": "walk-contact-a"
+    },
+    {
+      "x": 836,
+      "y": 0,
+      "w": 418,
+      "h": 470,
+      "pivot_x": 209,
+      "pivot_y": 470,
+      "ticks": 1,
+      "label": "walk-pass-a"
+    },
+    {
+      "x": 1254,
+      "y": 0,
+      "w": 418,
+      "h": 470,
+      "pivot_x": 209,
+      "pivot_y": 470,
+      "ticks": 1,
+      "label": "walk-contact-b"
+    },
+    {
+      "x": 0,
+      "y": 470,
+      "w": 418,
+      "h": 471,
+      "pivot_x": 209,
+      "pivot_y": 471,
+      "ticks": 1,
+      "label": "walk-pass-b"
+    }
+  ]
+}

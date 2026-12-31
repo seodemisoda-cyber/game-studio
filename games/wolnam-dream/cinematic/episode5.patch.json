@@ -1,0 +1,337 @@
+{
+  "subtitle": "제5화 · 오늘을 건네는 사람들",
+  "entry": "y5-start",
+  "recap": {
+    "y4-recap-warm": {
+      "chapterEnd": {
+        "title": "배움의 불씨",
+        "summary": "한결의 작은 교실에서는 정확한 기록과 서로 돕는 배움이 자랐다.",
+        "bridge": "1927년, 서로 다른 생각을 가진 사람들이 하나의 목표를 향해 모입니다."
+      },
+      "next": "y5-start"
+    },
+    "y4-recap-neutral": {
+      "chapterEnd": {
+        "title": "다시 펼친 책",
+        "summary": "부족한 부분을 돌보고 더 넓게 배움을 나눌 기회가 남았다.",
+        "bridge": "1927년, 서로 다른 생각을 가진 사람들이 하나의 목표를 향해 모입니다."
+      },
+      "next": "y5-start"
+    },
+    "y4-recap-wary": {
+      "chapterEnd": {
+        "title": "비어 있는 자리",
+        "summary": "배움의 기회를 제한한 선택은 창작 속 교실에 아쉬움을 남겼다. 다음에는 바꿀 수 있다.",
+        "bridge": "1927년, 서로 다른 생각을 가진 사람들이 하나의 목표를 향해 모입니다."
+      },
+      "next": "y5-start"
+    }
+  },
+  "facts": {
+    "press1924": {
+      "title": "1924년, 언론 활동",
+      "text": "1924년 이상재는 조선일보사 사장이 되었고, 1925년에는 전국기자대회 의장을 맡아 언론의 발전과 협력을 위해 힘썼다.",
+      "source": "https://encykorea.aks.ac.kr/Article/E0044608"
+    },
+    "singan1927": {
+      "title": "1927년 2월 15일, 신간회",
+      "text": "서로 다른 생각을 가진 민족주의·사회주의 계열 독립운동 세력이 힘을 모아 신간회를 만들었다. 이상재는 초대 회장으로 추대되었다.",
+      "source": "https://encykorea.aks.ac.kr/Article/E0044608"
+    },
+    "legacy1927": {
+      "title": "1927년, 이상재의 마지막 여정",
+      "text": "이상재는 1927년 세상을 떠났다. 그가 살아 있는 동안 광복을 직접 보지는 못했지만, 오랫동안 교육과 언론, 민족운동에 힘을 보탰다.",
+      "source": "https://encykorea.aks.ac.kr/Article/E0044608"
+    },
+    "liberation1945": {
+      "title": "1945년 8월 15일, 광복",
+      "text": "일본의 항복과 국내외 독립운동의 오랜 노력으로 한국은 1945년 8월 15일 일제의 지배에서 벗어났다. 어느 한 사람의 선택만으로 이뤄진 일은 아니었다.",
+      "source": "https://contents.history.go.kr/mobile/ta/view.do?levelId=ta_h62_0050_0010_0020"
+    }
+  },
+  "nodes": {
+    "y5-start": {
+      "shot": "y5-meeting",
+      "speaker": "",
+      "line": "1927년 2월. 이상재가 오랫동안 걸어 온 길 위에서, 이제 서로 다른 사람들을 잇는 새로운 움직임이 일어났다.",
+      "next": "y5-press",
+      "location": "1927년 2월 · 경성"
+    },
+    "y5-press": {
+      "shot": "y5-meeting",
+      "speaker": "한결",
+      "line": "선생님은 1924년에 조선일보사 사장도 맡으셨지. 사람이 알 수 있도록 사실을 정확히 전하는 일, 우리도 중요하게 생각해 왔어.",
+      "next": "y5-lee",
+      "fact": "press1924"
+    },
+    "y5-lee": {
+      "shot": "y5-meeting",
+      "speaker": "이상재",
+      "line": "생각이 같아야만 함께할 수 있는 것은 아니네. 나라를 되찾는 뜻을 나누는 사람이라면 서로의 말을 듣는 데서 시작할 수 있지.",
+      "next": "y5-singan"
+    },
+    "y5-singan": {
+      "shot": "y5-meeting",
+      "speaker": "",
+      "line": "1927년 2월 15일 신간회가 창립되었다. 이상재는 그 초대 회장으로 추대되었다.",
+      "next": "y5-disagree",
+      "fact": "singan1927"
+    },
+    "y5-disagree": {
+      "shot": "y5-meeting",
+      "speaker": "수연",
+      "line": "우리 동네 모임에서도 의견이 갈려요. 무엇부터 해야 할지 다르게 생각하는데, 같은 자리에서 이야기해도 될까요?",
+      "next": "y5-unity"
+    },
+    "y5-unity": {
+      "shot": "y5-meeting",
+      "speaker": "",
+      "line": "다른 생각을 가진 사람들이 한 책상에 앉았다.",
+      "choice": {
+        "prompt": "모임을 어떤 방식으로 이끌까?",
+        "options": [
+          {
+            "id": "unite",
+            "label": "공통 목표를 먼저 확인하고 각자의 의견을 듣는다.",
+            "next": "y5-unite",
+            "effects": {
+              "trust": 4,
+              "light": 15,
+              "record": 3
+            },
+            "memory": {
+              "person": "수연",
+              "tone": "warm",
+              "text": "수연은 서로 달라도 함께 일할 수 있다는 말을 기억합니다."
+            },
+            "feedback": "수연은 서로 달라도 함께 일할 수 있다는 말을 기억합니다.",
+            "flag": "y5-united"
+          },
+          {
+            "id": "turns",
+            "label": "한 사람씩 말하게 하고 다음 회의에서 다시 논의한다.",
+            "next": "y5-turns",
+            "effects": {
+              "trust": 1,
+              "light": 5,
+              "record": 1
+            },
+            "memory": {
+              "person": "민우",
+              "tone": "neutral",
+              "text": "민우는 모두 말할 차례를 얻었지만 결론에는 시간이 더 필요함을 느낍니다."
+            },
+            "feedback": "민우는 모두 말할 차례를 얻었지만 결론에는 시간이 더 필요함을 느낍니다.",
+            "flag": "y5-turns"
+          },
+          {
+            "id": "silence",
+            "label": "나와 의견이 같은 사람만 모임에 남긴다.",
+            "next": "y5-silence",
+            "effects": {
+              "trust": -4,
+              "light": -20,
+              "record": 0
+            },
+            "memory": {
+              "person": "나래",
+              "tone": "wary",
+              "text": "나래는 다른 생각을 가진 이들이 자리를 떠나는 모습을 기억합니다."
+            },
+            "feedback": "나래는 다른 생각을 가진 이들이 자리를 떠나는 모습을 기억합니다.",
+            "flag": "y5-divided"
+          }
+        ]
+      }
+    },
+    "y5-unite": {
+      "shot": "y5-meeting",
+      "speaker": "수연",
+      "line": "그럼 제가 먼저 다른 모임의 의견을 들어 볼게요. 서로 다르다는 이유로 떠나게 하지는 말아요.",
+      "next": "y5-legacy"
+    },
+    "y5-turns": {
+      "shot": "y5-meeting",
+      "speaker": "민우",
+      "line": "다음 모임에도 한 사람도 빠지지 않고 올 수 있도록 약속을 정해 두죠.",
+      "next": "y5-legacy"
+    },
+    "y5-silence": {
+      "shot": "y5-meeting",
+      "speaker": "나래",
+      "line": "다른 사람들이 돌아갔어. 한결아, 우리가 함께 모였던 이유가 무엇이었는지 다시 생각해 보자.",
+      "next": "y5-legacy"
+    },
+    "y5-legacy": {
+      "shot": "y5-meeting",
+      "speaker": "",
+      "line": "그해 이상재는 세상을 떠났다. 그의 삶은 짧지 않았지만, 자신이 바라던 광복은 직접 보지 못했다.",
+      "next": "y5-letter",
+      "location": "1927년 · 남겨진 기록",
+      "fact": "legacy1927"
+    },
+    "y5-letter": {
+      "shot": "y5-meeting",
+      "speaker": "나래",
+      "line": "선생님이 계시지 않아도 배움과 약속은 남길 수 있어. 우리가 함께 적어 온 이 수첩을 다음 세대에게 어떻게 건넬까?",
+      "next": "y5-archive"
+    },
+    "y5-archive": {
+      "shot": "y5-meeting",
+      "speaker": "",
+      "line": "1898년부터 간직해 온 수첩이 책상 위에 놓여 있다.",
+      "choice": {
+        "prompt": "다음 세대에 무엇을 남길까?",
+        "options": [
+          {
+            "id": "inherit",
+            "label": "사실과 서로의 기억을 정리해 함께 읽고 돌보게 하자.",
+            "next": "y5-inherit",
+            "effects": {
+              "trust": 3,
+              "light": 12,
+              "record": 5
+            },
+            "memory": {
+              "person": "나래",
+              "tone": "warm",
+              "text": "당신과 함께했던 기록이 다음 사람에게도 열렸습니다."
+            },
+            "feedback": "당신과 함께했던 기록이 다음 사람에게도 열렸습니다.",
+            "flag": "y5-inherited"
+          },
+          {
+            "id": "repair",
+            "label": "부족한 기록은 있는 그대로 표시하고 나중에 찾아보자.",
+            "next": "y5-repair",
+            "effects": {
+              "trust": 1,
+              "light": 3,
+              "record": 3
+            },
+            "memory": {
+              "person": "민우",
+              "tone": "neutral",
+              "text": "비어 있는 기록도 정직하게 남기는 법을 배웠습니다."
+            },
+            "feedback": "비어 있는 기록도 정직하게 남기는 법을 배웠습니다.",
+            "flag": "y5-repaired"
+          },
+          {
+            "id": "closed",
+            "label": "수첩은 나만의 추억으로 닫아 두자.",
+            "next": "y5-closed",
+            "effects": {
+              "trust": -3,
+              "light": -14,
+              "record": 0
+            },
+            "memory": {
+              "person": "나래",
+              "tone": "wary",
+              "text": "오래 함께 모은 목소리를 다른 사람이 읽을 기회가 줄어들었습니다."
+            },
+            "feedback": "오래 함께 모은 목소리를 다른 사람이 읽을 기회가 줄어들었습니다.",
+            "flag": "y5-closed"
+          }
+        ]
+      }
+    },
+    "y5-inherit": {
+      "shot": "y5-meeting",
+      "speaker": "한결",
+      "line": "그분의 삶만이 아니라 우리 곁에 있던 사람들의 목소리까지 남겨 둘게.",
+      "next": "y5-years"
+    },
+    "y5-repair": {
+      "shot": "y5-meeting",
+      "speaker": "한결",
+      "line": "잘못 쓴 것은 고치고, 모르는 것은 모른다고 적자. 나중에 읽는 사람에게도 그게 더 정직하니까.",
+      "next": "y5-years"
+    },
+    "y5-closed": {
+      "shot": "y5-meeting",
+      "speaker": "한결",
+      "line": "이젠 너무 오래된 이야기야. 나 혼자 기억하고 있으면 충분하지 않을까.",
+      "next": "y5-years"
+    },
+    "y5-years": {
+      "shot": "room",
+      "speaker": "",
+      "line": "시간은 흘렀다. 나라를 되찾으려는 노력은 국내외에서 다른 사람들의 손을 통해서도 끊임없이 이어졌다.",
+      "next": "y5-liberation",
+      "location": "1927년 이후 · 시간이 흐르다"
+    },
+    "y5-liberation": {
+      "shot": "y5-liberation",
+      "speaker": "",
+      "line": "1945년 8월 15일. 드디어 일제의 지배에서 벗어난 날, 거리에 기쁨의 목소리가 가득했다.",
+      "next": "y5-remember",
+      "location": "1945년 8월 15일 · 광복",
+      "fact": "liberation1945"
+    },
+    "y5-remember": {
+      "shot": "y5-liberation",
+      "speaker": "나래",
+      "line": "이상재 선생님이 오늘을 보셨으면 얼마나 좋았을까. 이 날을 위해 얼마나 많은 사람이 오랫동안 애썼을까.",
+      "next": "y5-ending-gate"
+    },
+    "y5-ending-gate": {
+      "shot": "y5-liberation",
+      "speaker": "",
+      "line": "",
+      "branch": [
+        {
+          "if": {
+            "flag": "y5-inherited",
+            "flagNot": "y5-divided",
+            "trustGte": 6,
+            "recordGte": 12
+          },
+          "next": "y5-end-hope"
+        },
+        {
+          "if": {
+            "flag": "y5-closed"
+          },
+          "next": "y5-end-dark"
+        },
+        {
+          "if": {
+            "lightGte": 58,
+            "recordGte": 7
+          },
+          "next": "y5-end-middle"
+        }
+      ],
+      "fallback": "y5-end-dark"
+    },
+    "y5-end-hope": {
+      "shot": "y5-liberation",
+      "speaker": "한결",
+      "line": "오늘 우리가 펼친 것은 한 사람의 꿈이 아니었어. 서로의 손을 거쳐 이어진 꿈이었지.",
+      "end": {
+        "title": "이어진 월남의 꿈",
+        "summary": "광복을 맞은 한결과 나래는 함께 기록해 온 이야기를 다음 사람에게 건넸습니다. 배움과 믿음이 사라지지 않는 창작 속 희망의 결말입니다."
+      }
+    },
+    "y5-end-middle": {
+      "shot": "y5-liberation",
+      "speaker": "한결",
+      "line": "몇 장은 비어 있어도 아직 기록할 수 있어. 우리가 기억하는 것부터 다시 시작하자.",
+      "end": {
+        "title": "아직 쓰고 있는 이야기",
+        "summary": "광복의 날, 한결의 수첩에는 아직 비어 있는 장이 남았습니다. 서로의 목소리를 더 모아 지나간 시간을 기억할 수 있습니다."
+      }
+    },
+    "y5-end-dark": {
+      "shot": "y5-liberation",
+      "speaker": "나래",
+      "line": "나라가 광복을 맞았는데도 우리가 떠나보낸 사람들의 이야기는 돌아오지 않았어. 다음에는 더 많은 목소리를 남기고 싶어.",
+      "end": {
+        "title": "닫혀 버린 수첩",
+        "summary": "광복은 실제 역사대로 이뤄졌지만, 창작 속 한결의 모임은 많은 기록과 관계를 잃었습니다. 다시 플레이하면 더 밝은 공동체의 결말에 도달할 수 있습니다."
+      }
+    }
+  }
+}

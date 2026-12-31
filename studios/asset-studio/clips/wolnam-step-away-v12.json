@@ -1,0 +1,130 @@
+{
+  "schema_version": 1,
+  "id": "wolnam-step-away-v12",
+  "package": "wolnam-investigation",
+  "asset": "hero-step-depth-v12",
+  "fps": 12,
+  "loop": true,
+  "frames": [
+    {
+      "x": 111,
+      "y": 895,
+      "w": 162,
+      "h": 231,
+      "pivot_x": 81,
+      "pivot_y": 227,
+      "ticks": 1,
+      "label": "away-12"
+    },
+    {
+      "x": 326,
+      "y": 895,
+      "w": 162,
+      "h": 231,
+      "pivot_x": 81,
+      "pivot_y": 227,
+      "ticks": 1,
+      "label": "away-13"
+    },
+    {
+      "x": 541,
+      "y": 896,
+      "w": 162,
+      "h": 230,
+      "pivot_x": 81,
+      "pivot_y": 226,
+      "ticks": 1,
+      "label": "away-14"
+    },
+    {
+      "x": 755,
+      "y": 895,
+      "w": 162,
+      "h": 231,
+      "pivot_x": 81,
+      "pivot_y": 227,
+      "ticks": 1,
+      "label": "away-15"
+    },
+    {
+      "x": 118,
+      "y": 1125,
+      "w": 150,
+      "h": 214,
+      "pivot_x": 75,
+      "pivot_y": 210,
+      "ticks": 1,
+      "label": "away-16"
+    },
+    {
+      "x": 338,
+      "y": 1125,
+      "w": 150,
+      "h": 214,
+      "pivot_x": 75,
+      "pivot_y": 210,
+      "ticks": 1,
+      "label": "away-17"
+    },
+    {
+      "x": 345,
+      "y": 1337,
+      "w": 136,
+      "h": 193,
+      "pivot_x": 68,
+      "pivot_y": 189,
+      "ticks": 1,
+      "label": "away-21"
+    },
+    {
+      "x": 547,
+      "y": 1125,
+      "w": 150,
+      "h": 214,
+      "pivot_x": 75,
+      "pivot_y": 210,
+      "ticks": 1,
+      "label": "away-18"
+    },
+    {
+      "x": 760,
+      "y": 1125,
+      "w": 150,
+      "h": 214,
+      "pivot_x": 75,
+      "pivot_y": 210,
+      "ticks": 1,
+      "label": "away-19"
+    },
+    {
+      "x": 126,
+      "y": 1338,
+      "w": 140,
+      "h": 198,
+      "pivot_x": 70,
+      "pivot_y": 194,
+      "ticks": 1,
+      "label": "away-20"
+    },
+    {
+      "x": 553,
+      "y": 1337,
+      "w": 140,
+      "h": 199,
+      "pivot_x": 70,
+      "pivot_y": 195,
+      "ticks": 1,
+      "label": "away-22"
+    },
+    {
+      "x": 767,
+      "y": 1338,
+      "w": 140,
+      "h": 198,
+      "pivot_x": 70,
+      "pivot_y": 194,
+      "ticks": 1,
+      "label": "away-23"
+    }
+  ]
+}

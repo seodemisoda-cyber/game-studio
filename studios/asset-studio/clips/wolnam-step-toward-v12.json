@@ -1,0 +1,130 @@
+{
+  "schema_version": 1,
+  "id": "wolnam-step-toward-v12",
+  "package": "wolnam-investigation",
+  "asset": "hero-step-depth-v12",
+  "fps": 12,
+  "loop": true,
+  "frames": [
+    {
+      "x": 315,
+      "y": 15,
+      "w": 212,
+      "h": 299,
+      "pivot_x": 106,
+      "pivot_y": 295,
+      "ticks": 1,
+      "label": "toward-01"
+    },
+    {
+      "x": 525,
+      "y": 16,
+      "w": 212,
+      "h": 298,
+      "pivot_x": 106,
+      "pivot_y": 294,
+      "ticks": 1,
+      "label": "toward-02"
+    },
+    {
+      "x": 732,
+      "y": 14,
+      "w": 212,
+      "h": 300,
+      "pivot_x": 106,
+      "pivot_y": 296,
+      "ticks": 1,
+      "label": "toward-03"
+    },
+    {
+      "x": 533,
+      "y": 316,
+      "w": 200,
+      "h": 282,
+      "pivot_x": 100,
+      "pivot_y": 278,
+      "ticks": 1,
+      "label": "toward-06"
+    },
+    {
+      "x": 98,
+      "y": 316,
+      "w": 198,
+      "h": 281,
+      "pivot_x": 99,
+      "pivot_y": 277,
+      "ticks": 1,
+      "label": "toward-04"
+    },
+    {
+      "x": 94,
+      "y": 14,
+      "w": 214,
+      "h": 301,
+      "pivot_x": 107,
+      "pivot_y": 297,
+      "ticks": 1,
+      "label": "toward-00"
+    },
+    {
+      "x": 84,
+      "y": 601,
+      "w": 210,
+      "h": 295,
+      "pivot_x": 105,
+      "pivot_y": 291,
+      "ticks": 1,
+      "label": "toward-08"
+    },
+    {
+      "x": 742,
+      "y": 316,
+      "w": 200,
+      "h": 282,
+      "pivot_x": 100,
+      "pivot_y": 278,
+      "ticks": 1,
+      "label": "toward-07"
+    },
+    {
+      "x": 734,
+      "y": 601,
+      "w": 210,
+      "h": 295,
+      "pivot_x": 105,
+      "pivot_y": 291,
+      "ticks": 1,
+      "label": "toward-11"
+    },
+    {
+      "x": 315,
+      "y": 317,
+      "w": 200,
+      "h": 282,
+      "pivot_x": 100,
+      "pivot_y": 278,
+      "ticks": 1,
+      "label": "toward-05"
+    },
+    {
+      "x": 527,
+      "y": 601,
+      "w": 210,
+      "h": 295,
+      "pivot_x": 104,
+      "pivot_y": 291,
+      "ticks": 1,
+      "label": "toward-10"
+    },
+    {
+      "x": 318,
+      "y": 601,
+      "w": 202,
+      "h": 284,
+      "pivot_x": 101,
+      "pivot_y": 280,
+      "ticks": 1,
+      "label": "toward-09"
+    }
+  ]
+}

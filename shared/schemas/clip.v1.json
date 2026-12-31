@@ -1,0 +1,90 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "clip v1",
+  "type": "object",
+  "required": [
+    "schema_version",
+    "id",
+    "package",
+    "asset",
+    "fps",
+    "loop",
+    "frames"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": 1
+    },
+    "id": {
+      "$ref": "common.v1.json#/$defs/slug"
+    },
+    "package": {
+      "$ref": "common.v1.json#/$defs/slug"
+    },
+    "asset": {
+      "$ref": "common.v1.json#/$defs/slug"
+    },
+    "fps": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 240
+    },
+    "loop": {
+      "type": "boolean"
+    },
+    "frames": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "x",
+          "y",
+          "w",
+          "h",
+          "pivot_x",
+          "pivot_y",
+          "ticks",
+          "label"
+        ],
+        "properties": {
+          "x": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "y": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "w": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "h": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "pivot_x": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "pivot_y": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "ticks": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "label": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "\\S"
+          }
+        },
+        "additionalProperties": false
+      },
+      "minItems": 1
+    }
+  },
+  "additionalProperties": false
+}

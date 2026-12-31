@@ -1,0 +1,159 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "asset-package v1",
+  "type": "object",
+  "required": [
+    "schema_version",
+    "id",
+    "version",
+    "title",
+    "mount",
+    "assets"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": 1
+    },
+    "id": {
+      "$ref": "common.v1.json#/$defs/slug"
+    },
+    "version": {
+      "$ref": "common.v1.json#/$defs/version"
+    },
+    "title": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "\\S"
+    },
+    "mount": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "\\S"
+    },
+    "exclusive_mount": {
+      "type": "boolean"
+    },
+    "assets": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "kind",
+          "path",
+          "bytes",
+          "sha256",
+          "origin",
+          "rights"
+        ],
+        "properties": {
+          "id": {
+            "$ref": "common.v1.json#/$defs/slug"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "image",
+              "model",
+              "animation",
+              "audio",
+              "data",
+              "font",
+              "document"
+            ]
+          },
+          "path": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "\\S"
+          },
+          "bytes": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "sha256": {
+            "$ref": "common.v1.json#/$defs/hash"
+          },
+          "origin": {
+            "type": "object",
+            "required": [
+              "method",
+              "creator",
+              "description",
+              "sources",
+              "tools"
+            ],
+            "properties": {
+              "method": {
+                "type": "string",
+                "enum": [
+                  "authored",
+                  "supplied",
+                  "generated",
+                  "derived",
+                  "licensed"
+                ]
+              },
+              "creator": {
+                "type": "string",
+                "minLength": 1,
+                "pattern": "\\S"
+              },
+              "description": {
+                "type": "string",
+                "minLength": 1,
+                "pattern": "\\S"
+              },
+              "sources": {
+                "type": "array",
+                "items": {
+                  "$ref": "common.v1.json#/$defs/slug"
+                },
+                "uniqueItems": true
+              },
+              "tools": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "required": [
+                    "name",
+                    "version",
+                    "operation"
+                  ],
+                  "properties": {
+                    "name": {
+                      "type": "string",
+                      "minLength": 1,
+                      "pattern": "\\S"
+                    },
+                    "version": {
+                      "type": "string",
+                      "minLength": 1,
+                      "pattern": "\\S"
+                    },
+                    "operation": {
+                      "type": "string",
+                      "minLength": 1,
+                      "pattern": "\\S"
+                    }
+                  },
+                  "additionalProperties": false
+                }
+              }
+            },
+            "additionalProperties": false
+          },
+          "rights": {
+            "$ref": "common.v1.json#/$defs/rights"
+          },
+          "image": {
+            "$ref": "common.v1.json#/$defs/image"
+          }
+        },
+        "additionalProperties": false
+      },
+      "minItems": 1
+    }
+  },
+  "additionalProperties": false
+}

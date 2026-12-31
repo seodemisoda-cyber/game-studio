@@ -1,0 +1,90 @@
+{
+  "schema_version": 1,
+  "id": "wolnam-gait-toward-v11",
+  "package": "wolnam-investigation",
+  "asset": "hero-gait-depth",
+  "fps": 8,
+  "loop": true,
+  "frames": [
+    {
+      "x": 0,
+      "y": 0,
+      "w": 272,
+      "h": 362,
+      "pivot_x": 147,
+      "pivot_y": 350,
+      "ticks": 1,
+      "label": "toward-00"
+    },
+    {
+      "x": 272,
+      "y": 0,
+      "w": 271,
+      "h": 362,
+      "pivot_x": 148,
+      "pivot_y": 350,
+      "ticks": 1,
+      "label": "toward-01"
+    },
+    {
+      "x": 543,
+      "y": 0,
+      "w": 271,
+      "h": 362,
+      "pivot_x": 137,
+      "pivot_y": 350,
+      "ticks": 1,
+      "label": "toward-02"
+    },
+    {
+      "x": 814,
+      "y": 0,
+      "w": 272,
+      "h": 362,
+      "pivot_x": 152,
+      "pivot_y": 347,
+      "ticks": 1,
+      "label": "toward-03"
+    },
+    {
+      "x": 0,
+      "y": 362,
+      "w": 272,
+      "h": 362,
+      "pivot_x": 149,
+      "pivot_y": 349,
+      "ticks": 1,
+      "label": "toward-04"
+    },
+    {
+      "x": 272,
+      "y": 362,
+      "w": 271,
+      "h": 362,
+      "pivot_x": 150,
+      "pivot_y": 349,
+      "ticks": 1,
+      "label": "toward-05"
+    },
+    {
+      "x": 543,
+      "y": 362,
+      "w": 271,
+      "h": 362,
+      "pivot_x": 144,
+      "pivot_y": 349,
+      "ticks": 1,
+      "label": "toward-06"
+    },
+    {
+      "x": 814,
+      "y": 362,
+      "w": 272,
+      "h": 362,
+      "pivot_x": 147,
+      "pivot_y": 348,
+      "ticks": 1,
+      "label": "toward-07"
+    }
+  ]
+}

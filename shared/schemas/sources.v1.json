@@ -1,0 +1,82 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "sources v1",
+  "type": "object",
+  "required": [
+    "schema_version",
+    "sources"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": 1
+    },
+    "sources": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "origin",
+          "creator",
+          "production_history",
+          "sha256",
+          "bytes",
+          "rights"
+        ],
+        "properties": {
+          "id": {
+            "$ref": "common.v1.json#/$defs/slug"
+          },
+          "origin": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "\\S"
+          },
+          "creator": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "\\S"
+          },
+          "production_history": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "\\S"
+          },
+          "sha256": {
+            "$ref": "common.v1.json#/$defs/hash"
+          },
+          "bytes": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "image": {
+            "$ref": "common.v1.json#/$defs/image"
+          },
+          "rights": {
+            "$ref": "common.v1.json#/$defs/rights"
+          },
+          "path": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "\\S"
+          },
+          "archive_path": {
+            "$ref": "common.v1.json#/$defs/text"
+          },
+          "inputs": {
+            "type": "array",
+            "items": {"$ref": "common.v1.json#/$defs/slug"},
+            "uniqueItems": true
+          },
+          "design_references": {
+            "type": "array",
+            "items": {"$ref": "common.v1.json#/$defs/slug"},
+            "uniqueItems": true
+          }
+        },
+        "additionalProperties": false
+      }
+    }
+  },
+  "additionalProperties": false
+}

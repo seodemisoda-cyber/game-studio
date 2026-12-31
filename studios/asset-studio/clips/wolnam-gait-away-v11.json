@@ -1,0 +1,90 @@
+{
+  "schema_version": 1,
+  "id": "wolnam-gait-away-v11",
+  "package": "wolnam-investigation",
+  "asset": "hero-gait-depth",
+  "fps": 8,
+  "loop": true,
+  "frames": [
+    {
+      "x": 0,
+      "y": 724,
+      "w": 272,
+      "h": 362,
+      "pivot_x": 147,
+      "pivot_y": 349,
+      "ticks": 1,
+      "label": "away-08"
+    },
+    {
+      "x": 272,
+      "y": 724,
+      "w": 271,
+      "h": 362,
+      "pivot_x": 149,
+      "pivot_y": 349,
+      "ticks": 1,
+      "label": "away-09"
+    },
+    {
+      "x": 543,
+      "y": 724,
+      "w": 271,
+      "h": 362,
+      "pivot_x": 147,
+      "pivot_y": 349,
+      "ticks": 1,
+      "label": "away-10"
+    },
+    {
+      "x": 814,
+      "y": 724,
+      "w": 272,
+      "h": 362,
+      "pivot_x": 149,
+      "pivot_y": 347,
+      "ticks": 1,
+      "label": "away-11"
+    },
+    {
+      "x": 0,
+      "y": 1086,
+      "w": 272,
+      "h": 362,
+      "pivot_x": 147,
+      "pivot_y": 348,
+      "ticks": 1,
+      "label": "away-12"
+    },
+    {
+      "x": 272,
+      "y": 1086,
+      "w": 271,
+      "h": 362,
+      "pivot_x": 147,
+      "pivot_y": 348,
+      "ticks": 1,
+      "label": "away-13"
+    },
+    {
+      "x": 543,
+      "y": 1086,
+      "w": 271,
+      "h": 362,
+      "pivot_x": 144,
+      "pivot_y": 348,
+      "ticks": 1,
+      "label": "away-14"
+    },
+    {
+      "x": 814,
+      "y": 1086,
+      "w": 272,
+      "h": 362,
+      "pivot_x": 150,
+      "pivot_y": 348,
+      "ticks": 1,
+      "label": "away-15"
+    }
+  ]
+}

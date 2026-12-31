@@ -1,0 +1,22 @@
+__pycache__/
+*.py[cod]
+.venv/
+node_modules/
+dist/
+.qa/
+.DS_Store
+.env
+.env.local
+# Private high-resolution inputs and working exports live in the separate source archive.
+/games/*/assets/art/source/
+/games/*/assets/art/masters/
+/games/*/assets/art/exports/
+/games/*/assets/audio/masters/
+/.private/
+# ML model files are acquired under the applicable license outside the repository.
+*.npz
+*.pkl
+*.pt
+*.pth
+*.ckpt
+*.safetensors

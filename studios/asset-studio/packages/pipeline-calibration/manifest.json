@@ -1,0 +1,40 @@
+{
+  "schema_version": 1,
+  "id": "pipeline-calibration",
+  "title": "2관절 신호판 리깅 교정 자산",
+  "version": "1.0.0",
+  "mount": "studios/asset-studio/packages/pipeline-calibration/files",
+  "exclusive_mount": true,
+  "assets": [
+    {
+      "id": "signal-vane",
+      "kind": "model",
+      "path": "signal-vane.gltf",
+      "bytes": 4130,
+      "sha256": "71e09b84e664320cc6769fed5cb51940a84ba0b52c1362670f9ab544cf996a52",
+      "origin": {
+        "method": "derived",
+        "creator": "Game Studio 제작 세션",
+        "description": "원점 바닥, 높이 1m의 자체 설계 리그. 기울기와 복귀 1초.",
+        "sources": [
+          "signal-vane-script"
+        ],
+        "tools": [
+          {
+            "name": "build_calibration.py",
+            "version": "1.0",
+            "operation": "표준 라이브러리로 glTF 2.0 작성"
+          }
+        ]
+      },
+      "rights": {
+        "status": "review",
+        "uses": [
+          "internal-review"
+        ],
+        "basis": "이 저장소에서 제작 중인 데모의 내부 검수용으로 등록. 외부 이용 조건은 확인 중.",
+        "attribution": "외부 표기는 권리자와 크레디트를 확인한 뒤 확정."
+      }
+    }
+  ]
+}

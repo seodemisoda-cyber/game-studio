@@ -1,0 +1,1026 @@
+{
+  "cycleRatio": 0.420562,
+  "side": {
+    "atlas": "hero-step-v12",
+    "frames": [
+      {
+        "frame": 0,
+        "rect": [
+          61,
+          10,
+          200,
+          242
+        ],
+        "atlasW": 1536,
+        "atlasH": 1024,
+        "width": 0.436653,
+        "factor": 0.939288,
+        "dx": 0,
+        "dy": -1.96687,
+        "ground": 0.983471,
+        "hip": 0.5,
+        "contactX": 0.778828,
+        "contactY": 0.983471,
+        "mirrorLegs": false,
+        "t": 0
+      },
+      {
+        "frame": 7,
+        "rect": [
+          313,
+          265,
+          196,
+          239
+        ],
+        "atlasW": 1536,
+        "atlasH": 1024,
+        "width": 0.433429,
+        "factor": 0.939588,
+        "dx": 0.255102,
+        "dy": -1.944967,
+        "ground": 0.983264,
+        "hip": 0.497449,
+        "contactX": 0.762603,
+        "contactY": 0.974895,
+        "mirrorLegs": false,
+        "t": 0.047528
+      },
+      {
+        "frame": 8,
+        "rect": [
+          559,
+          265,
+          198,
+          240
+        ],
+        "atlasW": 1536,
+        "atlasH": 1024,
+        "width": 0.435981,
+        "factor": 0.939487,
+        "dx": 0.252525,
+        "dy": -1.952329,
+        "ground": 0.983333,
+        "hip": 0.497475,
+        "contactX": 0.72629,
+        "contactY": 0.983333,
+        "mirrorLegs": false,
+        "t": 0.123895
+      },
+      {
+        "frame": 9,
+        "rect": [
+          802,
+          265,
+          198,
+          240
+        ],
+        "atlasW": 1536,
+        "atlasH": 1024,
+        "width": 0.435981,
+        "factor": 0.939487,
+        "dx": 0.252525,
+        "dy": -1.952329,
+        "ground": 0.983333,
+        "hip": 0.497475,
+        "contactX": 0.671325,
+        "contactY": 0.983333,
+        "mirrorLegs": false,
+        "t": 0.230681
+      },
+      {
+        "frame": 1,
+        "rect": [
+          310,
+          10,
+          200,
+          242
+        ],
+        "atlasW": 1536,
+        "atlasH": 1024,
+        "width": 0.436653,
+        "factor": 0.939288,
+        "dx": 0,
+        "dy": -1.96687,
+        "ground": 0.983471,
+        "hip": 0.5,
+        "contactX": 0.663498,
+        "contactY": 0.983471,
+        "mirrorLegs": false,
+        "t": 0.269834
+      },
+      {
+        "frame": 10,
+        "rect": [
+          1044,
+          265,
+          198,
+          241
+        ],
+        "atlasW": 1536,
+        "atlasH": 1024,
+        "width": 0.434126,
+        "factor": 0.939387,
+        "dx": 0.252525,
+        "dy": -1.95963,
+        "ground": 0.983402,
+        "hip": 0.497475,
+        "contactX": 0.553289,
+        "contactY": 0.983402,
+        "mirrorLegs": false,
+        "t": 0.45683
+      },
+      {
+        "frame": 2,
+        "rect": [
+          556,
+          10,
+          200,
+          242
+        ],
+        "atlasW": 1536,
+        "atlasH": 1024,
+        "width": 0.436653,
+        "factor": 0.939288,
+        "dx": 0,
+        "dy": -1.96687,
+        "ground": 0.983471,
+        "hip": 0.5,
+        "contactX": 0.544973,
+        "contactY": 0.983471,
+        "mirrorLegs": false,
+        "t": 0.496638
+      },
+      {
+        "frame": 3,
+        "rect": [
+          801,
+          11,
+          198,
+          241
+        ],
+        "atlasW": 1536,
+        "atlasH": 1024,
+        "width": 0.434126,
+        "factor": 0.939387,
+        "dx": 0,
+        "dy": -1.95963,
+        "ground": 0.983402,
+        "hip": 0.5,
+        "contactX": 0.50867,
+        "contactY": 0.983402,
+        "mirrorLegs": false,
+        "t": 0.575451
+      },
+      {
+        "frame": 4,
+        "rect": [
+          1049,
+          11,
+          198,
+          241
+        ],
+        "atlasW": 1536,
+        "atlasH": 1024,
+        "width": 0.434126,
+        "factor": 0.939387,
+        "dx": 0,
+        "dy": -1.95963,
+        "ground": 0.983402,
+        "hip": 0.5,
+        "contactX": 0.414536,
+        "contactY": 0.983402,
+        "mirrorLegs": false,
+        "t": 0.740679
+      },
+      {
+        "frame": 6,
+        "rect": [
+          64,
+          265,
+          200,
+          242
+        ],
+        "atlasW": 1536,
+        "atlasH": 1024,
+        "width": 0.436653,
+        "factor": 0.939288,
+        "dx": 0.25,
+        "dy": -1.96687,
+        "ground": 0.983471,
+        "hip": 0.4975,
+        "contactX": 0.391779,
+        "contactY": 0.983471,
+        "mirrorLegs": false,
+        "t": 0.795937
+      },
+      {
+        "frame": 5,
+        "rect": [
+          1283,
+          11,
+          198,
+          241
+        ],
+        "atlasW": 1536,
+        "atlasH": 1024,
+        "width": 0.434126,
+        "factor": 0.939387,
+        "dx": 0,
+        "dy": -1.95963,
+        "ground": 0.983402,
+        "hip": 0.5,
+        "contactX": 0.357075,
+        "contactY": 0.983402,
+        "mirrorLegs": false,
+        "t": 0.874786
+      },
+      {
+        "frame": 16,
+        "rect": [
+          1043,
+          521,
+          198,
+          240
+        ],
+        "atlasW": 1536,
+        "atlasH": 1024,
+        "width": 0.435981,
+        "factor": 0.939487,
+        "dx": 0.252525,
+        "dy": -1.952329,
+        "ground": 0.983333,
+        "hip": 0.497475,
+        "contactX": 0.32777,
+        "contactY": 0.983333,
+        "mirrorLegs": false,
+        "t": 0.94
+      },
+      {
+        "frame": 18,
+        "rect": [
+          63,
+          774,
+          198,
+          240
+        ],
+        "atlasW": 1536,
+        "atlasH": 1024,
+        "width": 0.435981,
+        "factor": 0.939487,
+        "dx": 0.252525,
+        "dy": -1.952329,
+        "ground": 0.983333,
+        "hip": 0.497475,
+        "contactX": 0.772193,
+        "contactY": 0.983333,
+        "mirrorLegs": false,
+        "t": 0
+      },
+      {
+        "frame": 23,
+        "rect": [
+          1280,
+          774,
+          198,
+          241
+        ],
+        "atlasW": 1536,
+        "atlasH": 1024,
+        "width": 0.434126,
+        "factor": 0.939387,
+        "dx": 0,
+        "dy": -1.95963,
+        "ground": 0.983402,
+        "hip": 0.5,
+        "contactX": 0.769958,
+        "contactY": 0.975104,
+        "mirrorLegs": false,
+        "t": 0.032362
+      },
+      {
+        "frame": 22,
+        "rect": [
+          1038,
+          774,
+          198,
+          241
+        ],
+        "atlasW": 1536,
+        "atlasH": 1024,
+        "width": 0.434126,
+        "factor": 0.939387,
+        "dx": 0,
+        "dy": -1.95963,
+        "ground": 0.983402,
+        "hip": 0.5,
+        "contactX": 0.716108,
+        "contactY": 0.941909,
+        "mirrorLegs": false,
+        "t": 0.13283
+      },
+      {
+        "frame": 12,
+        "rect": [
+          65,
+          521,
+          198,
+          241
+        ],
+        "atlasW": 1536,
+        "atlasH": 1024,
+        "width": 0.434126,
+        "factor": 0.939387,
+        "dx": 0.252525,
+        "dy": -1.95963,
+        "ground": 0.983402,
+        "hip": 0.497475,
+        "contactX": 0.643272,
+        "contactY": 0.983402,
+        "mirrorLegs": false,
+        "t": 0.256696
+      },
+      {
+        "frame": 13,
+        "rect": [
+          311,
+          521,
+          198,
+          241
+        ],
+        "atlasW": 1536,
+        "atlasH": 1024,
+        "width": 0.434126,
+        "factor": 0.939387,
+        "dx": 0.252525,
+        "dy": -1.95963,
+        "ground": 0.983402,
+        "hip": 0.497475,
+        "contactX": 0.64351,
+        "contactY": 0.983402,
+        "mirrorLegs": false,
+        "t": 0.280285
+      },
+      {
+        "frame": 19,
+        "rect": [
+          306,
+          775,
+          198,
+          240
+        ],
+        "atlasW": 1536,
+        "atlasH": 1024,
+        "width": 0.435981,
+        "factor": 0.939487,
+        "dx": 0,
+        "dy": -1.952329,
+        "ground": 0.983333,
+        "hip": 0.5,
+        "contactX": 0.642606,
+        "contactY": 0.983333,
+        "mirrorLegs": false,
+        "t": 0.30822
+      },
+      {
+        "frame": 11,
+        "rect": [
+          1285,
+          265,
+          200,
+          242
+        ],
+        "atlasW": 1536,
+        "atlasH": 1024,
+        "width": 0.436653,
+        "factor": 0.939288,
+        "dx": 0,
+        "dy": -1.96687,
+        "ground": 0.983471,
+        "hip": 0.5,
+        "contactX": 0.623608,
+        "contactY": 0.983471,
+        "mirrorLegs": false,
+        "t": 0.358994
+      },
+      {
+        "frame": 14,
+        "rect": [
+          555,
+          521,
+          198,
+          241
+        ],
+        "atlasW": 1536,
+        "atlasH": 1024,
+        "width": 0.434126,
+        "factor": 0.939387,
+        "dx": 0.252525,
+        "dy": -1.95963,
+        "ground": 0.983402,
+        "hip": 0.497475,
+        "contactX": 0.566675,
+        "contactY": 0.983402,
+        "mirrorLegs": false,
+        "t": 0.461278
+      },
+      {
+        "frame": 20,
+        "rect": [
+          552,
+          774,
+          198,
+          241
+        ],
+        "atlasW": 1536,
+        "atlasH": 1024,
+        "width": 0.434126,
+        "factor": 0.939387,
+        "dx": 0,
+        "dy": -1.95963,
+        "ground": 0.983402,
+        "hip": 0.5,
+        "contactX": 0.540049,
+        "contactY": 0.983402,
+        "mirrorLegs": false,
+        "t": 0.52664
+      },
+      {
+        "frame": 15,
+        "rect": [
+          800,
+          521,
+          198,
+          241
+        ],
+        "atlasW": 1536,
+        "atlasH": 1024,
+        "width": 0.434126,
+        "factor": 0.939387,
+        "dx": 0,
+        "dy": -1.95963,
+        "ground": 0.983402,
+        "hip": 0.5,
+        "contactX": 0.474248,
+        "contactY": 0.983402,
+        "mirrorLegs": false,
+        "t": 0.644095
+      },
+      {
+        "frame": 21,
+        "rect": [
+          799,
+          774,
+          198,
+          241
+        ],
+        "atlasW": 1536,
+        "atlasH": 1024,
+        "width": 0.434126,
+        "factor": 0.939387,
+        "dx": 0,
+        "dy": -1.95963,
+        "ground": 0.983402,
+        "hip": 0.5,
+        "contactX": 0.390565,
+        "contactY": 0.983402,
+        "mirrorLegs": false,
+        "t": 0.786968
+      },
+      {
+        "frame": 17,
+        "rect": [
+          1285,
+          521,
+          198,
+          241
+        ],
+        "atlasW": 1536,
+        "atlasH": 1024,
+        "width": 0.434126,
+        "factor": 0.939387,
+        "dx": 0,
+        "dy": -1.95963,
+        "ground": 0.983402,
+        "hip": 0.5,
+        "contactX": 0.299734,
+        "contactY": 0.983402,
+        "mirrorLegs": false,
+        "t": 0.94
+      }
+    ]
+  },
+  "toward": {
+    "atlas": "hero-step-depth-v12",
+    "frames": [
+      {
+        "frame": 1,
+        "rect": [
+          315,
+          15,
+          212,
+          299
+        ],
+        "atlasW": 1024,
+        "atlasH": 1536,
+        "width": 0.372809,
+        "factor": 0.934758,
+        "dx": 0,
+        "dy": -2.299514,
+        "ground": 0.986622,
+        "hip": 0.5,
+        "contactX": 0.516231,
+        "contactY": 0.986622,
+        "mirrorLegs": false,
+        "t": 0
+      },
+      {
+        "frame": 2,
+        "rect": [
+          525,
+          16,
+          212,
+          298
+        ],
+        "atlasW": 1024,
+        "atlasH": 1536,
+        "width": 0.374086,
+        "factor": 0.934822,
+        "dx": 0.235849,
+        "dy": -2.294774,
+        "ground": 0.986577,
+        "hip": 0.497642,
+        "contactX": 0.508228,
+        "contactY": 0.986577,
+        "mirrorLegs": false,
+        "t": 0.166667
+      },
+      {
+        "frame": 3,
+        "rect": [
+          732,
+          14,
+          212,
+          300
+        ],
+        "atlasW": 1024,
+        "atlasH": 1536,
+        "width": 0.371541,
+        "factor": 0.934694,
+        "dx": 0.235849,
+        "dy": -2.304221,
+        "ground": 0.986667,
+        "hip": 0.497642,
+        "contactX": 0.506608,
+        "contactY": 0.986667,
+        "mirrorLegs": false,
+        "t": 0.333333
+      },
+      {
+        "frame": 6,
+        "rect": [
+          533,
+          316,
+          200,
+          282
+        ],
+        "atlasW": 1024,
+        "atlasH": 1536,
+        "width": 0.37337,
+        "factor": 0.935913,
+        "dx": 0.25,
+        "dy": -2.214376,
+        "ground": 0.985816,
+        "hip": 0.4975,
+        "contactX": 0.525968,
+        "contactY": 0.985816,
+        "mirrorLegs": false,
+        "t": 0.5
+      },
+      {
+        "frame": 4,
+        "rect": [
+          98,
+          316,
+          198,
+          281
+        ],
+        "atlasW": 1024,
+        "atlasH": 1536,
+        "width": 0.37098,
+        "factor": 0.935985,
+        "dx": 0,
+        "dy": -2.209048,
+        "ground": 0.985765,
+        "hip": 0.5,
+        "contactX": 0.4375,
+        "contactY": 0.951512,
+        "mirrorLegs": false,
+        "t": 0.666667
+      },
+      {
+        "frame": 0,
+        "rect": [
+          94,
+          14,
+          214,
+          301
+        ],
+        "atlasW": 1024,
+        "atlasH": 1536,
+        "width": 0.373775,
+        "factor": 0.934631,
+        "dx": 0,
+        "dy": -2.308898,
+        "ground": 0.986711,
+        "hip": 0.5,
+        "contactX": 0.436589,
+        "contactY": 0.955349,
+        "mirrorLegs": false,
+        "t": 0.833333
+      },
+      {
+        "frame": 8,
+        "rect": [
+          84,
+          601,
+          210,
+          295
+        ],
+        "atlasW": 1024,
+        "atlasH": 1536,
+        "width": 0.374403,
+        "factor": 0.935017,
+        "dx": 0,
+        "dy": -2.280364,
+        "ground": 0.986441,
+        "hip": 0.5,
+        "contactX": 0.536769,
+        "contactY": 0.986441,
+        "mirrorLegs": false,
+        "t": 0
+      },
+      {
+        "frame": 7,
+        "rect": [
+          742,
+          316,
+          200,
+          282
+        ],
+        "atlasW": 1024,
+        "atlasH": 1536,
+        "width": 0.37337,
+        "factor": 0.935913,
+        "dx": 0,
+        "dy": -2.214376,
+        "ground": 0.985816,
+        "hip": 0.5,
+        "contactX": 0.491854,
+        "contactY": 0.985816,
+        "mirrorLegs": true,
+        "t": 0.166667
+      },
+      {
+        "frame": 11,
+        "rect": [
+          734,
+          601,
+          210,
+          295
+        ],
+        "atlasW": 1024,
+        "atlasH": 1536,
+        "width": 0.374403,
+        "factor": 0.935017,
+        "dx": 0,
+        "dy": -2.280364,
+        "ground": 0.986441,
+        "hip": 0.5,
+        "contactX": 0.47619,
+        "contactY": 0.986441,
+        "mirrorLegs": true,
+        "t": 0.333333
+      },
+      {
+        "frame": 5,
+        "rect": [
+          315,
+          317,
+          200,
+          282
+        ],
+        "atlasW": 1024,
+        "atlasH": 1536,
+        "width": 0.37337,
+        "factor": 0.935913,
+        "dx": 0.25,
+        "dy": -2.214376,
+        "ground": 0.985816,
+        "hip": 0.4975,
+        "contactX": 0.56598,
+        "contactY": 0.95156,
+        "mirrorLegs": true,
+        "t": 0.5
+      },
+      {
+        "frame": 10,
+        "rect": [
+          527,
+          601,
+          210,
+          295
+        ],
+        "atlasW": 1024,
+        "atlasH": 1536,
+        "width": 0.374403,
+        "factor": 0.935017,
+        "dx": 0.238095,
+        "dy": -2.280364,
+        "ground": 0.986441,
+        "hip": 0.497619,
+        "contactX": 0.591833,
+        "contactY": 0.943336,
+        "mirrorLegs": true,
+        "t": 0.666667
+      },
+      {
+        "frame": 9,
+        "rect": [
+          318,
+          601,
+          202,
+          284
+        ],
+        "atlasW": 1024,
+        "atlasH": 1536,
+        "width": 0.37439,
+        "factor": 0.93577,
+        "dx": 0.247525,
+        "dy": -2.224922,
+        "ground": 0.985915,
+        "hip": 0.497525,
+        "contactX": 0.550644,
+        "contactY": 0.936972,
+        "mirrorLegs": true,
+        "t": 0.833333
+      }
+    ]
+  },
+  "away": {
+    "atlas": "hero-step-depth-v12",
+    "frames": [
+      {
+        "frame": 12,
+        "rect": [
+          111,
+          895,
+          162,
+          231
+        ],
+        "atlasW": 1024,
+        "atlasH": 1536,
+        "width": 0.37098,
+        "factor": 0.940427,
+        "dx": 0,
+        "dy": -1.883779,
+        "ground": 0.982684,
+        "hip": 0.5,
+        "contactX": 0.4375,
+        "contactY": 0.919372,
+        "mirrorLegs": false,
+        "t": 0
+      },
+      {
+        "frame": 13,
+        "rect": [
+          326,
+          895,
+          162,
+          231
+        ],
+        "atlasW": 1024,
+        "atlasH": 1536,
+        "width": 0.37098,
+        "factor": 0.940427,
+        "dx": 0,
+        "dy": -1.883779,
+        "ground": 0.982684,
+        "hip": 0.5,
+        "contactX": 0.4375,
+        "contactY": 0.938853,
+        "mirrorLegs": false,
+        "t": 0.166667
+      },
+      {
+        "frame": 14,
+        "rect": [
+          541,
+          896,
+          162,
+          230
+        ],
+        "atlasW": 1024,
+        "atlasH": 1536,
+        "width": 0.372636,
+        "factor": 0.940536,
+        "dx": 0,
+        "dy": -1.875831,
+        "ground": 0.982609,
+        "hip": 0.5,
+        "contactX": 0.447457,
+        "contactY": 0.943652,
+        "mirrorLegs": false,
+        "t": 0.333333
+      },
+      {
+        "frame": 15,
+        "rect": [
+          755,
+          895,
+          162,
+          231
+        ],
+        "atlasW": 1024,
+        "atlasH": 1536,
+        "width": 0.37098,
+        "factor": 0.940427,
+        "dx": 0.308642,
+        "dy": -1.883779,
+        "ground": 0.982684,
+        "hip": 0.496914,
+        "contactX": 0.518201,
+        "contactY": 0.982684,
+        "mirrorLegs": false,
+        "t": 0.5
+      },
+      {
+        "frame": 16,
+        "rect": [
+          118,
+          1125,
+          150,
+          214
+        ],
+        "atlasW": 1024,
+        "atlasH": 1536,
+        "width": 0.371575,
+        "factor": 0.942423,
+        "dx": 0,
+        "dy": -1.738563,
+        "ground": 0.981308,
+        "hip": 0.5,
+        "contactX": 0.523373,
+        "contactY": 0.981308,
+        "mirrorLegs": false,
+        "t": 0.666667
+      },
+      {
+        "frame": 17,
+        "rect": [
+          338,
+          1125,
+          150,
+          214
+        ],
+        "atlasW": 1024,
+        "atlasH": 1536,
+        "width": 0.371575,
+        "factor": 0.942423,
+        "dx": 0.333333,
+        "dy": -1.738563,
+        "ground": 0.981308,
+        "hip": 0.496667,
+        "contactX": 0.499813,
+        "contactY": 0.981308,
+        "mirrorLegs": false,
+        "t": 0.833333
+      },
+      {
+        "frame": 21,
+        "rect": [
+          345,
+          1337,
+          136,
+          193
+        ],
+        "atlasW": 1024,
+        "atlasH": 1536,
+        "width": 0.374727,
+        "factor": 0.94539,
+        "dx": 0,
+        "dy": -1.523859,
+        "ground": 0.979275,
+        "hip": 0.5,
+        "contactX": 0.5605,
+        "contactY": 0.945363,
+        "mirrorLegs": false,
+        "t": 0
+      },
+      {
+        "frame": 18,
+        "rect": [
+          547,
+          1125,
+          150,
+          214
+        ],
+        "atlasW": 1024,
+        "atlasH": 1536,
+        "width": 0.371575,
+        "factor": 0.942423,
+        "dx": 0,
+        "dy": -1.738563,
+        "ground": 0.981308,
+        "hip": 0.5,
+        "contactX": 0.548533,
+        "contactY": 0.936598,
+        "mirrorLegs": true,
+        "t": 0.166667
+      },
+      {
+        "frame": 19,
+        "rect": [
+          760,
+          1125,
+          150,
+          214
+        ],
+        "atlasW": 1024,
+        "atlasH": 1536,
+        "width": 0.371575,
+        "factor": 0.942423,
+        "dx": 0,
+        "dy": -1.738563,
+        "ground": 0.981308,
+        "hip": 0.5,
+        "contactX": 0.552693,
+        "contactY": 0.94729,
+        "mirrorLegs": true,
+        "t": 0.333333
+      },
+      {
+        "frame": 20,
+        "rect": [
+          126,
+          1338,
+          140,
+          198
+        ],
+        "atlasW": 1024,
+        "atlasH": 1536,
+        "width": 0.375703,
+        "factor": 0.944625,
+        "dx": 0.357143,
+        "dy": -1.57911,
+        "ground": 0.979798,
+        "hip": 0.496429,
+        "contactX": 0.480522,
+        "contactY": 0.979798,
+        "mirrorLegs": true,
+        "t": 0.5
+      },
+      {
+        "frame": 22,
+        "rect": [
+          553,
+          1337,
+          140,
+          199
+        ],
+        "atlasW": 1024,
+        "atlasH": 1536,
+        "width": 0.373756,
+        "factor": 0.944477,
+        "dx": 0,
+        "dy": -1.589827,
+        "ground": 0.979899,
+        "hip": 0.5,
+        "contactX": 0.504586,
+        "contactY": 0.979899,
+        "mirrorLegs": true,
+        "t": 0.666667
+      },
+      {
+        "frame": 23,
+        "rect": [
+          767,
+          1338,
+          140,
+          198
+        ],
+        "atlasW": 1024,
+        "atlasH": 1536,
+        "width": 0.375703,
+        "factor": 0.944625,
+        "dx": 0,
+        "dy": -1.57911,
+        "ground": 0.979798,
+        "hip": 0.5,
+        "contactX": 0.477901,
+        "contactY": 0.979798,
+        "mirrorLegs": true,
+        "t": 0.833333
+      }
+    ]
+  }
+}

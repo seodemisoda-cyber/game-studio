@@ -1,0 +1,262 @@
+{
+  "schema_version": 1,
+  "id": "wolnam-investigation",
+  "title": "월남의 꿈 기록 탐험의 전용 아트",
+  "version": "1.2.0",
+  "mount": "games/wolnam-dream/investigation/assets",
+  "exclusive_mount": true,
+  "assets": [
+    {
+      "id": "npc-natural",
+      "kind": "image",
+      "path": "npc-natural.webp",
+      "bytes": 232722,
+      "sha256": "837bcdfc26542872c0518baf79ca686f55e694b795c22e1cd0692631e4e9ac07",
+      "image": {
+        "width": 1671,
+        "height": 941
+      },
+      "origin": {
+        "method": "derived",
+        "creator": "Game Studio 제작 세션",
+        "description": "제작 PNG를 변환한 게임용 WebP.",
+        "sources": [
+          "master-npc-natural"
+        ],
+        "tools": []
+      },
+      "rights": {
+        "status": "review",
+        "uses": [
+          "internal-review"
+        ],
+        "basis": "이 저장소에서 제작 중인 데모의 내부 검수용으로 등록. 외부 이용 조건은 확인 중.",
+        "attribution": "외부 표기는 권리자와 크레디트를 확인한 뒤 확정."
+      }
+    },
+    {
+      "id": "historical-cast",
+      "kind": "image",
+      "path": "historical-cast.webp",
+      "bytes": 217794,
+      "sha256": "d0c2b7ceb58401f48e44ff449b4632ef81e404562f707065bd1aa0bda40a02ec",
+      "image": {
+        "width": 1670,
+        "height": 941
+      },
+      "origin": {
+        "method": "derived",
+        "creator": "Game Studio 제작 세션",
+        "description": "8칸 시대별 인물 아틀라스 WebP 변환",
+        "sources": [
+          "master-historical-cast"
+        ],
+        "tools": []
+      },
+      "rights": {
+        "status": "review",
+        "uses": [
+          "internal-review"
+        ],
+        "basis": "게임 개발용으로 생성된 재해석 초상. 실제 사진과 동일하지 않으며 외부 배포 권리 및 역사 감수는 검토가 필요함.",
+        "attribution": "Game Studio · AI 생성 원화"
+      }
+    },
+    {
+      "id": "hero-depth",
+      "kind": "image",
+      "path": "hero-depth.webp",
+      "bytes": 292638,
+      "sha256": "5aa387a48d6664c44c35aab55f901b4a021cd4a345d47ee3d9b52096f558e815",
+      "image": {
+        "width": 1448,
+        "height": 1086
+      },
+      "origin": {
+        "method": "derived",
+        "creator": "Game Studio 제작 세션",
+        "description": "4×3 정면·뒷면 보행, 정지, 손 뻗기·기록 들기 게임용 WebP 변환",
+        "sources": [
+          "master-hero-depth"
+        ],
+        "tools": []
+      },
+      "rights": {
+        "status": "review",
+        "uses": [
+          "internal-review"
+        ],
+        "basis": "기존 자체 제작 원화를 참고하여 생성한 게임 개발용 애니메이션 아틀라스. 외부 배포 권리 검토가 남아 있음.",
+        "attribution": "Game Studio · AI 생성 원화"
+      }
+    },
+    {
+      "id": "npc-motion",
+      "kind": "image",
+      "path": "npc-motion.webp",
+      "bytes": 319988,
+      "sha256": "331f5a0454144aca78f3386f25be1dbe8c13112d1ad4afcf128552b557202fe1",
+      "image": {
+        "width": 1254,
+        "height": 1254
+      },
+      "origin": {
+        "method": "derived",
+        "creator": "Game Studio 제작 세션",
+        "description": "4×3 행인과 청년의 측면 4프레임 보행·정지·인사 아틀라스 게임용 WebP 변환",
+        "sources": [
+          "master-npc-motion"
+        ],
+        "tools": []
+      },
+      "rights": {
+        "status": "review",
+        "uses": [
+          "internal-review"
+        ],
+        "basis": "기존 자체 제작 원화를 참고하여 생성한 게임 개발용 애니메이션 아틀라스. 외부 배포 권리 검토가 남아 있음.",
+        "attribution": "Game Studio · AI 생성 원화"
+      }
+    },
+    {
+      "id": "hero-walk",
+      "kind": "image",
+      "path": "hero-walk.webp",
+      "bytes": 269928,
+      "sha256": "2267148c307dc6be53b33758e5f8113e29800729c2dc141078aa9fa1c0ebadb1",
+      "image": {
+        "width": 1672,
+        "height": 941
+      },
+      "origin": {
+        "method": "derived",
+        "creator": "Game Studio 제작 세션",
+        "description": "4×2 측면 보행 8컷 WebP 변환. 정지 및 앞뒤 보행은 별도 기존 에셋.",
+        "sources": [
+          "master-hero-walk-v1"
+        ],
+        "tools": []
+      },
+      "rights": {
+        "status": "review",
+        "uses": [
+          "internal-review"
+        ],
+        "basis": "자체 제작 주인공 아틀라스 참고 생성. 실제 발 접지·프레임 연속성과 외부 배포 권리 검토 필요.",
+        "attribution": "Game Studio · AI 생성 원화"
+      }
+    },
+    {
+      "id": "hero-gait",
+      "kind": "image",
+      "path": "hero-gait.webp",
+      "bytes": 372738,
+      "sha256": "bc54d708143e1ee14420350881b088d34ce37fd71f2f3f00d8bee337442d8e5f",
+      "image": {
+        "width": 1086,
+        "height": 1448
+      },
+      "origin": {
+        "method": "derived",
+        "creator": "Game Studio 제작 세션",
+        "description": "4×4 측면 전신 보행 16컷 게임용 WebP 변환.",
+        "sources": [
+          "master-hero-gait-v11"
+        ],
+        "tools": []
+      },
+      "rights": {
+        "status": "review",
+        "uses": [
+          "internal-review"
+        ],
+        "basis": "자체 제작 주인공 원화를 참고한 새 AI 보행 컷. 개별 프레임 실기 검수와 외부 배포 권리 검토가 필요함.",
+        "attribution": "Game Studio · AI 생성 원화"
+      }
+    },
+    {
+      "id": "hero-gait-depth",
+      "kind": "image",
+      "path": "hero-gait-depth.webp",
+      "bytes": 373358,
+      "sha256": "d7e68d3dcbc53cc7ebfdee48fd394f991c6281ef574614aeca98022135096c23",
+      "image": {
+        "width": 1086,
+        "height": 1448
+      },
+      "origin": {
+        "method": "derived",
+        "creator": "Game Studio 제작 세션",
+        "description": "4×4 정면 8컷·뒷면 8컷 게임용 WebP 변환.",
+        "sources": [
+          "master-hero-gait-depth-v11"
+        ],
+        "tools": []
+      },
+      "rights": {
+        "status": "review",
+        "uses": [
+          "internal-review"
+        ],
+        "basis": "자체 제작 주인공 원화를 참고한 새 AI 보행 컷. 개별 프레임 실기 검수와 외부 배포 권리 검토가 필요함.",
+        "attribution": "Game Studio · AI 생성 원화"
+      }
+    },
+    {
+      "id": "hero-step-v12",
+      "kind": "image",
+      "path": "hero-step-v12.webp",
+      "bytes": 324346,
+      "sha256": "776a51617fbf0b949088ffaafad8601d898e168c60baed217cddc8c502a06808",
+      "image": {
+        "width": 1536,
+        "height": 1024
+      },
+      "origin": {
+        "method": "derived",
+        "creator": "Game Studio 제작 세션",
+        "description": "6×4 측면 24컷 게임용 WebP. 실제 위치를 프레임별 UV 데이터로 읽음.",
+        "sources": [
+          "master-hero-step-v12"
+        ],
+        "tools": []
+      },
+      "rights": {
+        "status": "review",
+        "uses": [
+          "internal-review"
+        ],
+        "basis": "자체 제작 원화 참고 AI 보행 컷. 독립 UV·접지 정합·하단 반전 활용. 실제 게임 재생 및 외부 배포 권리 검토 필요.",
+        "attribution": "Game Studio · AI 생성 원화"
+      }
+    },
+    {
+      "id": "hero-step-depth-v12",
+      "kind": "image",
+      "path": "hero-step-depth-v12.webp",
+      "bytes": 267224,
+      "sha256": "72ab8a5c4c8ebb798918b474e393e813bc77174e7ec79b837008828d20ca875a",
+      "image": {
+        "width": 1024,
+        "height": 1536
+      },
+      "origin": {
+        "method": "derived",
+        "creator": "Game Studio 제작 세션",
+        "description": "비균일 4열×6행 정면 12·뒷면 12컷 게임용 WebP. 실제 위치를 프레임별 UV 데이터로 읽음.",
+        "sources": [
+          "master-hero-step-depth-v12"
+        ],
+        "tools": []
+      },
+      "rights": {
+        "status": "review",
+        "uses": [
+          "internal-review"
+        ],
+        "basis": "자체 제작 원화 참고 AI 보행 컷. 독립 UV·접지 정합·하단 반전 활용. 실제 게임 재생 및 외부 배포 권리 검토 필요.",
+        "attribution": "Game Studio · AI 생성 원화"
+      }
+    }
+  ]
+}
