@@ -2,7 +2,7 @@
   "schema_version": 1,
   "id": "wolnam-cinematic",
   "title": "월남의 꿈 시네마틱 1~5화 원화·일화·3D 재질·리깅",
-  "version": "1.15.0",
+  "version": "1.17.0",
   "mount": "games/wolnam-dream/cinematic/assets",
   "exclusive_mount": true,
   "assets": [
@@ -1854,6 +1854,174 @@
       "image": {
         "width": 1536,
         "height": 1024
+      }
+    },
+    {
+      "id": "encounter-child",
+      "kind": "image",
+      "path": "encounter-child.webp",
+      "origin": {
+        "method": "derived",
+        "creator": "Game Studio 이전 제작본",
+        "description": "v0.16 실행본의 원화 WebP를 동일 바이트로 복구해 스튜디오에 등록.",
+        "sources": [
+          "v16-embedded-encounter-child"
+        ],
+        "tools": []
+      },
+      "rights": {
+        "status": "review",
+        "uses": [
+          "internal-review"
+        ],
+        "basis": "사용자 프로젝트의 이전 v0.16 실행본에 내장된 독자 일러스트. 원본 생성 경로와 교육·공개 배포 권리는 추가 확인 필요.",
+        "attribution": "Game Studio · v0.16 제작본"
+      },
+      "bytes": 70584,
+      "sha256": "95e2d3a8e039ef0267b95236ddec9ef715e762c72acb1e1cca40a3ca62668fbb",
+      "image": {
+        "width": 830,
+        "height": 465
+      }
+    },
+    {
+      "id": "encounter-elder",
+      "kind": "image",
+      "path": "encounter-elder.webp",
+      "origin": {
+        "method": "derived",
+        "creator": "Game Studio 이전 제작본",
+        "description": "v0.16 실행본의 원화 WebP를 동일 바이트로 복구해 스튜디오에 등록.",
+        "sources": [
+          "v16-embedded-encounter-elder"
+        ],
+        "tools": []
+      },
+      "rights": {
+        "status": "review",
+        "uses": [
+          "internal-review"
+        ],
+        "basis": "사용자 프로젝트의 이전 v0.16 실행본에 내장된 독자 일러스트. 원본 생성 경로와 교육·공개 배포 권리는 추가 확인 필요.",
+        "attribution": "Game Studio · v0.16 제작본"
+      },
+      "bytes": 70626,
+      "sha256": "903c4eca2dd219cce9491821325e4a59b0e3fcbc32e769c0f430dec37e7c04bc",
+      "image": {
+        "width": 830,
+        "height": 465
+      }
+    },
+    {
+      "id": "encounter-youth",
+      "kind": "image",
+      "path": "encounter-youth.webp",
+      "origin": {
+        "method": "derived",
+        "creator": "Game Studio 이전 제작본",
+        "description": "v0.16 실행본의 원화 WebP를 동일 바이트로 복구해 스튜디오에 등록.",
+        "sources": [
+          "v16-embedded-encounter-youth"
+        ],
+        "tools": []
+      },
+      "rights": {
+        "status": "review",
+        "uses": [
+          "internal-review"
+        ],
+        "basis": "사용자 프로젝트의 이전 v0.16 실행본에 내장된 독자 일러스트. 원본 생성 경로와 교육·공개 배포 권리는 추가 확인 필요.",
+        "attribution": "Game Studio · v0.16 제작본"
+      },
+      "bytes": 69996,
+      "sha256": "3d6285875a0c1588a02c3cb8b5428d9f54902757246f02d09f00285f90fa137a",
+      "image": {
+        "width": 830,
+        "height": 464
+      }
+    },
+    {
+      "id": "encounter-merchant",
+      "kind": "image",
+      "path": "encounter-merchant.webp",
+      "origin": {
+        "method": "derived",
+        "creator": "Game Studio 이전 제작본",
+        "description": "v0.16 실행본의 원화 WebP를 동일 바이트로 복구해 스튜디오에 등록.",
+        "sources": [
+          "v16-embedded-encounter-merchant"
+        ],
+        "tools": []
+      },
+      "rights": {
+        "status": "review",
+        "uses": [
+          "internal-review"
+        ],
+        "basis": "사용자 프로젝트의 이전 v0.16 실행본에 내장된 독자 일러스트. 원본 생성 경로와 교육·공개 배포 권리는 추가 확인 필요.",
+        "attribution": "Game Studio · v0.16 제작본"
+      },
+      "bytes": 80182,
+      "sha256": "1df1cc6a4aff379113dcd9e7e18a07848ab61bc3697857ee38842c1993418d98",
+      "image": {
+        "width": 830,
+        "height": 464
+      }
+    },
+    {
+      "id": "walk-march",
+      "kind": "image",
+      "path": "walk-march.webp",
+      "origin": {
+        "method": "derived",
+        "creator": "Game Studio 이전 제작본",
+        "description": "v0.16 실행본의 원화 WebP를 동일 바이트로 복구해 스튜디오에 등록.",
+        "sources": [
+          "v16-embedded-walk-march"
+        ],
+        "tools": []
+      },
+      "rights": {
+        "status": "review",
+        "uses": [
+          "internal-review"
+        ],
+        "basis": "사용자 프로젝트의 이전 v0.16 실행본에 내장된 독자 일러스트. 원본 생성 경로와 교육·공개 배포 권리는 추가 확인 필요.",
+        "attribution": "Game Studio · v0.16 제작본"
+      },
+      "bytes": 231596,
+      "sha256": "eed4fc924b9f1a04a5610a675deb486b13d61dc4f32224da80f899cf2c661d2c",
+      "image": {
+        "width": 1672,
+        "height": 471
+      }
+    },
+    {
+      "id": "walk-liberation",
+      "kind": "image",
+      "path": "walk-liberation.webp",
+      "origin": {
+        "method": "derived",
+        "creator": "Game Studio 이전 제작본",
+        "description": "v0.16 실행본의 원화 WebP를 동일 바이트로 복구해 스튜디오에 등록.",
+        "sources": [
+          "v16-embedded-walk-liberation"
+        ],
+        "tools": []
+      },
+      "rights": {
+        "status": "review",
+        "uses": [
+          "internal-review"
+        ],
+        "basis": "사용자 프로젝트의 이전 v0.16 실행본에 내장된 독자 일러스트. 원본 생성 경로와 교육·공개 배포 권리는 추가 확인 필요.",
+        "attribution": "Game Studio · v0.16 제작본"
+      },
+      "bytes": 290062,
+      "sha256": "1e320246dac3fb2819b5c53bb6b06cce7900090edd4c7ca030d8a8fe29e02489",
+      "image": {
+        "width": 1672,
+        "height": 470
       }
     }
   ]

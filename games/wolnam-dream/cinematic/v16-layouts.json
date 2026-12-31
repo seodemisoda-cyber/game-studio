@@ -1,0 +1,200 @@
+{
+  "opening": {
+    "end": 90,
+    "exitHeight": 0.46,
+    "hold": null
+  },
+  "errand": {
+    "end": 90,
+    "exitHeight": 0.46,
+    "hold": null
+  },
+  "ym-travel-street": {
+    "end": 90,
+    "exitHeight": 0.46,
+    "exitAtlas": "walk-cast",
+    "hold": null
+  },
+  "ym-travel-courtyard": {
+    "end": 90,
+    "exitHeight": 0.46,
+    "hold": null
+  },
+  "y3-travel": {
+    "end": 90,
+    "exitHeight": 0.49,
+    "hold": null
+  },
+  "y4-start": {
+    "bg": "walk-march",
+    "floor": 14,
+    "world": 3.55,
+    "end": 90,
+    "exitHeight": 0.46,
+    "hold": null
+  },
+  "v6-class-1": {
+    "end": 90,
+    "exitHeight": 0.49,
+    "hold": null
+  },
+  "v6-visit-1": {
+    "end": 90,
+    "exitHeight": 0.49,
+    "hold": null
+  },
+  "v6-archive-1": {
+    "end": 90,
+    "exitHeight": 0.46,
+    "hold": null
+  },
+  "found": {
+    "bg": "walk-street",
+    "goal": "종로 집회에서 이상재 선생님 만나기",
+    "exit": "이상재",
+    "cast": 6,
+    "floor": 16,
+    "ambient": [],
+    "patrols": [],
+    "points": [
+      {
+        "id": "jongno-vendor",
+        "type": "observation",
+        "kind": "talk",
+        "label": "장터의 상인",
+        "speaker": "상인",
+        "text": "오늘 사람들의 이야기가 많이 들린다. 어느 말이 누구의 말인지 잘 기억해 두렴.",
+        "x": 62,
+        "frame": 5,
+        "height": 0.44,
+        "completed": false,
+        "art": "encounter-merchant"
+      }
+    ],
+    "world": 2.62,
+    "start": 42,
+    "end": 90,
+    "exitX": 94,
+    "exitAtlas": "walk-cast",
+    "exitHeight": 0.49
+  },
+  "ym-start": {
+    "bg": "walk-street",
+    "goal": "새로운 청년회 소식을 듣기 위해 나래 만나기",
+    "exit": "나래",
+    "cast": 6,
+    "floor": 16,
+    "patrols": [],
+    "points": [],
+    "world": 2.62,
+    "start": 42,
+    "end": 90,
+    "exitX": 94,
+    "ambient": [],
+    "exitHeight": 0.46
+  },
+  "y3-spring": {
+    "bg": "walk-hall",
+    "goal": "청년회 모임에서 이상재 선생님 만나기",
+    "exit": "이상재",
+    "cast": 6,
+    "exitAtlas": "walk-cast",
+    "floor": 13,
+    "patrols": [],
+    "points": [
+      {
+        "id": "spring-reader",
+        "type": "observation",
+        "kind": "talk",
+        "label": "모임에 온 청년",
+        "speaker": "청년",
+        "text": "서로 다른 고을 이야기도 들어 보고 싶어요. 오늘 모임에서 함께 이야기할 수 있겠죠?",
+        "x": 65,
+        "frame": 7,
+        "height": 0.44,
+        "completed": false,
+        "art": "encounter-youth"
+      }
+    ],
+    "world": 2.62,
+    "start": 42,
+    "end": 90,
+    "exitX": 94,
+    "ambient": [],
+    "exitHeight": 0.49
+  },
+  "y4-lee-news": {
+    "bg": "walk-march",
+    "goal": "거리의 민우 만나기",
+    "exit": "민우",
+    "cast": 3,
+    "floor": 14,
+    "ambient": [],
+    "patrols": [],
+    "points": [
+      {
+        "id": "march-reader",
+        "type": "observation",
+        "kind": "talk",
+        "label": "기록을 남기는 청년",
+        "speaker": "청년",
+        "text": "오늘 들은 이야기 중에는 직접 확인하지 못한 소식도 있어요. 확실한 사실과 나누어 적고 싶어요.",
+        "x": 44,
+        "frame": 7,
+        "height": 0.44,
+        "completed": false,
+        "art": "encounter-youth"
+      }
+    ],
+    "world": 3.55,
+    "start": 15,
+    "end": 90,
+    "exitX": 94,
+    "exitHeight": 0.46,
+    "exitAtlas": "walk-cast"
+  },
+  "y5-singan": {
+    "bg": "walk-hall",
+    "goal": "의견을 나누려는 수연 만나기",
+    "exit": "수연",
+    "cast": 4,
+    "floor": 14,
+    "patrols": [],
+    "points": [
+      {
+        "id": "singan-visitor",
+        "type": "observation",
+        "kind": "talk",
+        "label": "이야기를 듣는 청년",
+        "speaker": "청년",
+        "text": "저마다 생각이 다르지만, 상대가 무슨 말을 하려는지는 들어 볼 수 있잖아요.",
+        "x": 63,
+        "frame": 7,
+        "height": 0.44,
+        "completed": false,
+        "art": "encounter-youth"
+      }
+    ],
+    "world": 2.62,
+    "start": 42,
+    "end": 90,
+    "exitX": 94,
+    "ambient": [],
+    "exitHeight": 0.46
+  },
+  "y5-liberation": {
+    "bg": "walk-liberation",
+    "goal": "광복의 거리에서 나래 만나기",
+    "exit": "나래",
+    "cast": 6,
+    "floor": 14,
+    "ambient": [],
+    "patrols": [],
+    "points": [],
+    "world": 3.55,
+    "start": 15,
+    "end": 90,
+    "exitX": 94,
+    "exitHeight": 0.46
+  }
+}

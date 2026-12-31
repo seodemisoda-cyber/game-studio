@@ -7,7 +7,9 @@ const old=vm.createContext({})
 vm.runInContext(text('./travel.js'),old)
 const gait=JSON.parse(text('../investigation/gait.json'))
 const adult=JSON.parse(text('./adult-gait.json'))
+const v16=JSON.parse(text('./v16-layouts.json'))
 const assets={
+ 'walk-march':'assets/walk-march.webp','walk-liberation':'assets/walk-liberation.webp',
  'walk-street':'../web/assets/bg-01.webp','walk-room':'../web/assets/bg-02.webp',
  'walk-court':'../web/assets/bg-03.webp','walk-hall':'../web/assets/bg-05.webp',
  'walk-hero':'../web/assets/player-atlas.webp','walk-gait':'../investigation/assets/hero-step-v12.webp','walk-adult':'assets/hero-adult-v15.webp',
@@ -28,7 +30,7 @@ function actor(person){return person==='아이'?{frame:3,height:.32}:person==='�
 export const walkAssets=Object.fromEntries(Object.entries(assets).map(([id,path])=>[id,{path,mime:'image/webp'}]))
 export function walkData(ep){
  const routes={}
- for(const [id,l] of Object.entries(layouts)){
+ for(const [id,l] of Object.entries({...layouts,...Object.fromEntries(Object.entries(v16).filter(([id])=>!layouts[id]))})){
   const n=ep.nodes[id];if(!n?.next||n.choice||n.action)throw Error('Walk route invalid '+id)
   let holdNext=n.next;for(const h of l.hold||[]){if(h!==holdNext||!ep.nodes[h]||ep.nodes[h].action||ep.nodes[h].end)throw Error('Walk dialogue not contiguous '+h);holdNext=ep.nodes[h].next}
   const quests=(ep.sidequests||[]).filter(q=>q.anchor===id);
@@ -40,6 +42,7 @@ export function walkData(ep){
   const points=events.map((v,i)=>({...v,x:positions[i]}))
   const patrols=[{from:10,to:50,speed:3.5,height:.31,offset:9,row:n.chapter>=3?1:0},{from:52,to:86,speed:2.8,height:.34,offset:17,row:n.chapter>=2?1:0}];
   routes[id]={...l,patrols,points,field:(ep.fieldEvents||[]).find(f=>f.anchor===id)||null,chapter:n.chapter,world:2.62,start:7,end:88,exitX:94,heroHeight:n.chapter>=3?.49:.445,...(n.chapter>=3?{frames:adult.frames,idle:adult.idle,gaitAsset:adult.atlas,cycleRatio:adult.cycleRatio}:{})}
+  Object.assign(routes[id],v16[id]);delete routes[id].hold;
  }
  if(Object.values(ep.nodes).filter(n=>n.travel).length!==Object.keys(routes).filter(k=>ep.nodes[k].travel).length)throw Error('Missing travel conversion')
  return {routes,frames:gait.side.frames,cycleRatio:gait.cycleRatio,assets}

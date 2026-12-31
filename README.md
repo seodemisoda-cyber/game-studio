@@ -6,7 +6,7 @@
 
 | 게임 | 장르 | 현재 상태 | 실행 |
 |---|---|---|---|
-| 월남의 꿈 Log-인, He:story | 역사 횡스크롤 / 선택형 내러티브 / 교육 | 제1~5화 플레이 빌드 v0.15 | [게임 진입점](games/wolnam-dream/cinematic/index.html) |
+| 월남의 꿈 Log-인, He:story | 역사 횡스크롤 / 선택형 내러티브 / 교육 | 제1~5화 플레이 빌드 v0.17 | [게임 진입점](games/wolnam-dream/cinematic/index.html) |
 | 월남의 꿈 — 기록 탐험판 | 2D 역사 탐험 / 기록 복원 | 보존용 v1.2 | [탐험판 실행](games/wolnam-dream/investigation/index.html) |
 | 월남의 꿈 — 이전 횡스크롤판 | 2D 스토리 · 횡스크롤 | 보존용 v0.3 | [이전판 실행](games/wolnam-dream/web/index.html) |
 

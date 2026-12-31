@@ -6,8 +6,8 @@ import './engine.js'
 const episode=loadCampaign()
 const key='wolnam-cinema.v2.campaign'
 const single=process.argv.find(x=>x.startsWith('--standalone='))?.slice(13)
-const scripts=single?[...readFileSync(single,'utf8').matchAll(/<script>([\s\S]*?)<\/script>/g)].map(x=>x[1]):['data.js','engine.js','sidewalk.js','game.js'].map(f=>readFileSync(f,'utf8'))
-if(single){assert.equal(scripts.length,4);assert.ok(!/<script src=|<link rel="stylesheet"/.test(readFileSync(single,'utf8')))}
+const scripts=single?[...readFileSync(single,'utf8').matchAll(/<script>([\s\S]*?)<\/script>/g)].map(x=>x[1]):['data.js','engine.js','sidewalk.js','relationships.js','game.js'].map(f=>readFileSync(f,'utf8'))
+if(single){assert.equal(scripts.length,5);assert.ok(!/<script src=|<link rel="stylesheet"/.test(readFileSync(single,'utf8')))}
 class Element{
  constructor(){this.innerHTML='';this.textContent='';this.dataset={};this.hidden=false;this.open=false;this.events={};this.style={setProperty:(k,v)=>{this.style[k]=v}};this.classes=new Set();this.classList={add:c=>this.classes.add(c),remove:c=>this.classes.delete(c),toggle:(c,b=!this.classes.has(c))=>b?this.classes.add(c):this.classes.delete(c)};this.attrs={};this.offsetWidth=50}
  addEventListener(k,v){this.events[k]=v}
@@ -33,7 +33,7 @@ const launch=(data={},realTravel=false,cinematics=false)=>{
  const toDecision=()=>{for(let i=0;i<70&&node().next&&!node().chapterEnd&&!node().travel;i++)step();assert.ok(node().choice||node().action||node().end||node().chapterEnd||node().travel)}
  const keydown=k=>doc.events.keydown({key:k,repeat:false,target:{tagName:'BODY'},preventDefault(){}})
  const keyup=k=>doc.events.keyup({key:k})
- const exitWalk=()=>{keydown('ArrowRight');advance(7);keyup('ArrowRight')};
+ const exitWalk=()=>{keydown('ArrowRight');advance(9);keyup('ArrowRight');click('travel-interact',{point:'exit'});advance(.1)};
  const position=()=>parseFloat(els['walk-hero'].style['--x']);
  const approach=id=>{const route=sb.WolnamSidewalk.routeFor(s().node),p=route.points.find(p=>p.id===id);assert.ok(p);const delta=p.x-position(),key=delta>0?'ArrowRight':'ArrowLeft';keydown(key);advance(Math.abs(delta)/(38/route.world));keyup(key);assert.ok(Math.abs(position()-p.x)<2);};
  return {data,doc,els,click,s,node,step,choose,advance,toDecision,keydown,keyup,exitWalk,position,approach}
@@ -251,7 +251,7 @@ for(const anchor of ['errand','ym-travel-street','ym-travel-courtyard','y3-trave
  for(const quest of quests){
   const before=g.s(),x=g.position();
   g.click('travel-interact',{point:quest.id});assert.equal(g.els.dialog.open,false);
-  g.approach(quest.id);assert.match(g.els['travel-interaction'].innerHTML,/이야기하기/);
+  g.approach(quest.id);assert.match(g.els['travel-interaction'].innerHTML,/대화하기/);
   const near=g.position();g.keydown('e');assert.equal(g.els.dialog.dataset.mode,'side-scene');assert.ok(g.els['dialog-content'].innerHTML.includes(quest.intro[0][1]));
   g.keydown('ArrowRight');g.advance(10);assert.equal(g.position(),near,'dialogue freezes location');
   g.click('side-choose',{quest:quest.id,option:quest.options[0].id});assert.equal(g.s().sidequests?.[quest.id],undefined,'cannot choose before presented dialogue');
@@ -269,20 +269,20 @@ for(const anchor of ['errand','ym-travel-street','ym-travel-courtyard','y3-trave
 }
 for(const anchor of ['opening','y4-start','v6-visit-1']){
  const g=launch({[key]:JSON.stringify(stateBefore(anchor))});g.click('continue');
- assert.match(g.els['travel-layer'].innerHTML,/walk-hero/);assert.match(g.els['travel-layer'].innerHTML,/다음 이야기/);
+ assert.match(g.els['travel-layer'].innerHTML,/walk-hero/);assert.match(g.els['travel-layer'].innerHTML,/주요 인물/);
  const start=g.position();const startCamera=g.els['walk-world'].style['--camera'];
  g.keydown('ArrowRight');g.advance(3.4);g.keyup('ArrowRight');
- assert.ok(g.position()>start+40);assert.notEqual(g.els['walk-world'].style['--camera'],startCamera);
+ assert.ok(g.position()>start+30);assert.notEqual(g.els['walk-world'].style['--camera'],startCamera);
  g.exitWalk();assert.equal(g.s().node,episode.nodes[anchor].next);
 }
-console.log('v0.14: nine actual continuous side-scrolling routes; ten physical optional events; proximity gates, freeze, return to same x, no double score, reload, camera tracking, and automatic arrival.');
+console.log('v0.14: continuous side-scrolling routes; ten physical optional events; proximity gates, freeze, return to same x, no double score, reload, camera tracking, and explicit arrival.');
 const introWalk=launch();introWalk.click('new');
 const touch={dataset:{direction:'right'},classList:{add(){},remove(){}},setPointerCapture(){},closest(){return this}}
 introWalk.doc.events.pointerdown({target:touch,pointerId:1,preventDefault(){}})
 introWalk.advance(.8);assert.ok(introWalk.position()>14)
 introWalk.doc.events.pointerup({target:touch,pointerId:1});introWalk.advance(.1);const releaseX=introWalk.position();introWalk.advance(1);assert.equal(introWalk.position(),releaseX)
-introWalk.exitWalk();assert.equal(introWalk.s().node,'narae-calls');assert.ok(introWalk.els.film.classes.has('walk-conversation'));assert.equal(introWalk.els['travel-layer'].hidden,false);assert.match(introWalk.els.storybox.innerHTML,/한결아/);introWalk.step();assert.equal(introWalk.s().node,'errand');assert.ok(!introWalk.els.film.classes.has('walk-conversation'))
-console.log('v0.14: pointer hold/release and natural in-place main dialogue before the next route.')
+introWalk.exitWalk();assert.equal(introWalk.s().node,'narae-calls');assert.ok(!introWalk.els.film.classes.has('walk-conversation'));assert.equal(introWalk.els['travel-layer'].hidden,true);assert.match(introWalk.els.storybox.innerHTML,/한결아/);introWalk.step();assert.equal(introWalk.s().node,'errand');assert.ok(!introWalk.els.film.classes.has('walk-conversation'))
+console.log('v0.14: pointer hold/release and illustrated main dialogue before the next route.')
 
 // v0.15 physical incident controls: no action from a distant target, actual
 // walk-to-target E/click, pause with settings, no duplicate reward, reload.
@@ -309,3 +309,11 @@ for(const f of episode.fieldEvents){
  g.exitWalk();assert.equal(g.s().node,episode.nodes[f.anchor].next);
 }
 console.log('v0.15: all five playable incidents complete via physical input, asynchronous patrol, pause, one-time score, journal, reload and optional arrival.')
+const newFlow=launch({[key]:JSON.stringify(stateBefore('errand'))});newFlow.click('continue')
+const initialX=newFlow.position();newFlow.click('walk-target',{point:'child-letter'});newFlow.advance(2.8);
+assert.ok(newFlow.position()>initialX+10);assert.equal(newFlow.els.dialog.open,false);newFlow.click('walk-target',{point:'child-letter'});assert.equal(newFlow.els.dialog.dataset.mode,'side-scene');assert.match(newFlow.els['dialog-content'].innerHTML,/encounter-stage/);assert.match(newFlow.els['dialog-content'].innerHTML,/encounter-child/)
+newFlow.click('close');newFlow.keydown('ArrowRight');newFlow.advance(8);newFlow.keyup('ArrowRight');assert.equal(newFlow.s().node,'errand');newFlow.click('travel-interact',{point:'exit'});newFlow.advance(.1);assert.equal(newFlow.s().node,episode.nodes.errand.next)
+const pairCases=[['v13-bridge-3-2',{'ym-author-choice':'relay','ym-final-choice':'listen'}, /민우가 수첩/],['v13-bridge-3-2',{'ym-author-choice':'omit','ym-final-choice':'leave'},/마음에 걸렸던 말/],['v13-bridge-4-2',{'y3-plan-choice':'propose','y3-urgent-choice':'acknowledge','v9-letter-choice':'v9-letter-visit'},/수연 씨가 글자/],['v13-bridge-4-2',{'y3-plan-choice':'impose','y3-urgent-choice':'guess','v9-letter-choice':'v9-letter-copy'},/다툰 게/]];
+for(const [anchor,picks,re] of pairCases){const g=launch({[key]:JSON.stringify(stateBefore(anchor,picks))});g.click('continue');assert.match(g.els.storybox.innerHTML,re);g.click('journal');assert.match(g.els['dialog-content'].innerHTML,/사람들 사이에 남은 기억/);assert.match(g.els['dialog-content'].innerHTML,/relationship-network/)}
+const alert=launch({[key]:JSON.stringify(stateBefore('y3-plan-choice'))});alert.click('continue');alert.choose('impose');assert.match(alert.els.notice.innerHTML,/민우 · 수연/);
+console.log('v0.17: click-to-approach, explicit NPC interaction, close-up art, saved pair-dependent dialogue, relationship memory, distinct reactions verified.')

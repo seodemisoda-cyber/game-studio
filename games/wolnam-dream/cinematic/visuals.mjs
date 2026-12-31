@@ -16,7 +16,7 @@ const reactions={
  'v9-reunion-keeper-beat':{shot:'reaction-reunion-suyeon',person:'수연',chapter:5}
 };
 export const visuals={
- shots:['cut-narae','cut-lee','cut-rain','cut-minu','cut-minu-animated','cut-letter','cut-march','cut-farewell','cut-liberation',...new Set(Object.values(reactions).map(r=>r.shot))],
+ shots:['encounter-child','encounter-elder','encounter-youth','encounter-merchant','cut-narae','cut-lee','cut-rain','cut-minu','cut-minu-animated','cut-letter','cut-march','cut-farewell','cut-liberation',...new Set(Object.values(reactions).map(r=>r.shot))],
  reactions,
  cuts:{
   'narae-calls':'cut-narae',ask:'cut-narae',tell:'cut-narae',hide:'cut-narae',askfriend:'cut-narae','v7-duty-1':'cut-narae',

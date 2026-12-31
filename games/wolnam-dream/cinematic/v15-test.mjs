@@ -32,7 +32,7 @@ const migrated=E.migrateCampaign(ep,old)||E.migrateRevised(ep,prior,old);assert.
 const D=walkData(ep), ctx=vm.createContext({WC_WALK:D})
 vm.runInContext(readFileSync(new URL('./sidewalk.js',import.meta.url),'utf8'),ctx)
 const W=ctx.WolnamSidewalk
-assert.equal(Object.values(D.routes).reduce((n,r)=>n+r.patrols.length,0),18)
+assert.equal(Object.values(D.routes).reduce((n,r)=>n+(r.patrols||[]).length,0),18)
 for(const f of ep.fieldEvents){
  const a=W.makeField(f);a.update(f.trigger,0);assert.equal(a.status(f.trigger).phase,'active')
  a.update(f.trigger,f.seconds+.1);assert.equal(a.status(f.trigger).phase,'expired');assert.equal(a.interact('field-'+f.id+'-0',f.targets[0].x),null)
