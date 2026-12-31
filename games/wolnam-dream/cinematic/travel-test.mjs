@@ -3,7 +3,7 @@ import vm from 'node:vm'
 import assert from 'node:assert/strict'
 const sb={console};vm.createContext(sb);vm.runInContext(readFileSync(new URL('./travel.js',import.meta.url),'utf8'),sb)
 const T=sb.WolnamTravel
-assert.ok(T&&T.version===5)
+assert.ok(T&&T.version===6)
 const run=(s,dirs,seconds,dt=1/60)=>{
  for(const d of dirs)s.setInput(d,true)
  for(let t=0;t<seconds-1e-8;t+=dt)s.update(Math.min(dt,seconds-t))
@@ -149,7 +149,7 @@ function fakeGL(){
   bufferData:(kind,v,mode)=>{assert.ok(v.length>0);buffers.set(bound,v.length);if(mode===3){assert.ok(v.every(Number.isFinite));calls.dynamicVertices=v.length/10;}if(mode===2||data.length<2)data.push({length:v.length,mode,finite:v.every(Number.isFinite)});},
   getAttribLocation:(p,k)=>k,getUniformLocation:(_,k)=>k,enable(){},depthFunc(){},disable(){},clearColor(){},viewport:()=>calls.viewport++,
   enableVertexAttribArray(){},vertexAttribPointer(k,size,kind,norm,stride,off){attributes.set(k,{buffer:bound,stride,off})},drawArrays:(_,first,count)=>{assert.ok(count>0&&count%3===0);for(const k of ['aPos','aNextPos','aRestPos']){const info=attributes.get(k);assert.ok(info&&buffers.get(info.buffer)===count*info.stride/4,k+' vertex topology mismatch')}calls.draw++;},clear(){},useProgram(){},
-  uniformMatrix4fv:(loc,tr,m)=>assert.ok(m.length===16&&m.every(Number.isFinite)),uniform3fv(loc,v){if(loc==='uActor')calls.actorTransforms.push(Array.from(v))},uniform1f(loc,v){if(loc==='uPoseMix')calls.poseMix.push(v);if(loc==='uGaitWeight')calls.gaitWeight.push(v)},uniform1i(){},createTexture:()=>({}),activeTexture(){},bindTexture(){},texParameteri(){},texImage2D(){calls.textureUploads++},deleteTexture(){calls.deleted++},deleteBuffer(){calls.deleted++},deleteProgram(){calls.deleted++},isContextLost:()=>false
+  uniformMatrix4fv:(loc,tr,m)=>assert.ok(m.length===16&&m.every(Number.isFinite)),uniform3fv(loc,v){if(loc==='uActor')calls.actorTransforms.push(Array.from(v));if(loc==='uIdleMotion')(calls.idle||(calls.idle=[])).push(Array.from(v))},uniform1f(loc,v){if(loc==='uPoseMix')calls.poseMix.push(v);if(loc==='uGaitWeight')calls.gaitWeight.push(v)},uniform1i(){},createTexture:()=>({}),activeTexture(){},bindTexture(){},texParameteri(){},texImage2D(){calls.textureUploads++},deleteTexture(){calls.deleted++},deleteBuffer(){calls.deleted++},deleteProgram(){calls.deleted++},isContextLost:()=>false
  }
  return {gl,calls,data}
 }
@@ -187,3 +187,9 @@ for(const route of ['school','archive']){
  assert.ok(g&&newGL.calls.draw>=6&&newGL.data[0].finite&&newGL.calls.dynamicVertices>0);g.dispose();
 }
 console.log('Travel: 5 routes, 15 optional talk/inspect points, proximity, moving world markers, one-time and restored interactions, grounded stance, NPC walking/yield/turns/gestures, motion reduction, 3D mesh/render pipeline, collision, frame-rate independence, GPU pose blend and shared compact cache, fallback and disposal passed.')
+
+// v0.11: turn-in pacing and independent subtle upper-body idle animation.
+assert.equal(T.turnPace(0),1);assert.equal(T.turnPace(Math.PI/4),1);assert.ok(T.turnPace(Math.PI)<.15);
+const reverse=T.makeSimulation('street');reverse.setInput('up',true);reverse.update(.2);reverse.setInput('up',false);reverse.setInput('down',true);const r0=reverse.getState();reverse.update(1/60);const r1=reverse.getState();assert.ok(r1.z-r0.z<.005,'first reversal step slows while yaw turns');assert.ok(r1.yaw>0&&r1.yaw<Math.PI);for(let i=0;i<40;i++)reverse.update(1/60);assert.ok(reverse.getState().yaw>3.05);
+const idleA=T.idleMotion(0,0,0,false),idleB=T.idleMotion(1,0,0,false);assert.notDeepEqual(idleA,idleB);for(const x of [...idleA,...idleB])assert.ok(Math.abs(x)<.01);assert.ok(T.idleMotion(2,1,1).every(x=>Math.abs(x)===0));assert.ok(T.idleMotion(2,1,0,true).every(x=>Math.abs(x)===0));assert.ok(calls.idle.some(v=>v.some(x=>Math.abs(x)>0)));assert.ok(calls.shaderSources.some(s=>s.includes('smoothstep(.84,1.27,p.y)')));
+console.log('v0.11 locomotion: sharp-turn pacing, frame-independent yaw, subtle upper-body idle shader, lower body held still, reduced motion.');

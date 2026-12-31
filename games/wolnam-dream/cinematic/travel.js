@@ -52,6 +52,15 @@ const INTERACTIONS={
 const DIR=['up','down','left','right'];
 const smoothstep=t=>t*t*(3-2*t);
 const angleDelta=(a,b)=>Math.atan2(Math.sin(a-b),Math.cos(a-b));
+// Preserve normal forward/diagonal pace, but settle body orientation before
+// starting a sharp sideways/backward step. No physical inertia after key-up.
+const turnPace=error=>1-.88*smoothstep(clamp((Math.abs(error)-Math.PI/4)/(Math.PI*.55),0,1));
+// Small asymmetrical breathing and weight shifts; the vertex mask leaves both
+// feet unchanged. Values are metres, not global actor motion.
+function idleMotion(time,index,weight,reduced=false){
+ const amount=reduced?0:1-clamp(weight,0,1),phase=time*TAU/(3.8+index*.41)+index*1.79;
+ return [amount*.008*Math.sin(phase*.57),amount*.006*Math.sin(phase),amount*.007*Math.sin(phase+1.05)];
+}
 const CROWD={
  street:[
   {id:'student',a:[-2.42,6.3],b:[-2.22,3.65],offset:.12,heading:1,pace:.76,scale:.98,model:'walker'},
@@ -160,7 +169,10 @@ function makeSimulation(route='street',{completedInteractions=[]}={}){
    crowd.step(dt,x,z,reduced);
    velocity=lerp(velocity,mag?baseSpeed:0,1-Math.exp(-dt*(mag?8.5:22)));
    if(mag){
-    const vx=dx/mag*velocity*dt,vz=dz/mag*velocity*dt;
+    const desired=Math.atan2(dx,-dz),error=angleDelta(desired,yaw),pace=turnPace(error);
+    // Yaw turns even while movement is gated, so abrupt reversals cannot stall.
+    yaw+=error*(1-Math.exp(-dt*12));
+    const vx=dx/mag*velocity*dt*pace,vz=dz/mag*velocity*dt*pace;
     const [minX,maxX,minZ,maxZ]=map.bounds;
     let nx=clamp(x+vx,minX+radius,maxX-radius),nz;
     for(const [l,r,t,d] of map.obstacles)if(z>t-radius&&z<d+radius){
@@ -176,7 +188,7 @@ function makeSimulation(route='street',{completedInteractions=[]}={}){
     if(free(x,nz))z=nz;
     const d=Math.hypot(x-ox,z-oz);moved+=d;
     const target=Math.atan2(x-ox,-(z-oz));
-    if(d>1e-7)yaw+=angleDelta(target,yaw)*(1-Math.exp(-dt*12));
+    if(d>1e-7&&Math.abs(angleDelta(target,desired))>.2)yaw+=angleDelta(target,yaw)*(1-Math.exp(-dt*8));
    }
    const delta=Math.hypot(x-ox,z-oz);
    gaitWeight=lerp(gaitWeight,delta>1e-7?clamp(delta/dt/.42,0,1):0,1-Math.exp(-dt*(delta>1e-7?11:9)));
@@ -771,9 +783,12 @@ function matView(eye,target){
 }
 const VERT=`
 attribute vec3 aPos;attribute vec3 aNextPos;attribute vec3 aRestPos;attribute vec3 aColor;attribute vec3 aNormal;attribute float aMaterial;
-uniform mat4 uProjection;uniform mat4 uView;uniform vec3 uActor;uniform float uPoseMix;uniform float uGaitWeight;uniform float uActorScale;uniform vec3 uClothTone;
+uniform mat4 uProjection;uniform mat4 uView;uniform vec3 uActor;uniform float uPoseMix;uniform float uGaitWeight;uniform float uActorScale;uniform vec3 uClothTone;uniform vec3 uIdleMotion;
 varying vec3 vColor;varying vec3 vWorld;varying vec3 vTexturePos;varying vec3 vNormal;varying float vMaterial;varying float vDepth;
-void main(){vec3 p=mix(aRestPos,mix(aPos,aNextPos,uPoseMix),uGaitWeight);float co=cos(uActor.z),si=sin(uActor.z);
+void main(){vec3 p=mix(aRestPos,mix(aPos,aNextPos,uPoseMix),uGaitWeight);
+ // Continuous torso deformation, with exactly zero displacement below the hips.
+ float upper=smoothstep(.84,1.27,p.y);p+=uIdleMotion*upper;
+ float co=cos(uActor.z),si=sin(uActor.z);
  vec3 q=p*uActorScale;vec3 world=vec3(q.x*co-q.z*si+uActor.x,q.y,q.x*si+q.z*co+uActor.y);
  vec4 v=uView*vec4(world,1.);gl_Position=uProjection*v;vColor=aColor*(abs(aMaterial-4.)<.25?mix(vec3(1.),uClothTone,1.-smoothstep(.38,.58,dot(aColor,vec3(.333)))):vec3(1.));vWorld=world;vTexturePos=p;vNormal=aNormal;vMaterial=aMaterial;vDepth=-v.z;}
 `;
@@ -919,7 +934,7 @@ function renderer(canvas,route){
   const w=makeEnvironment(route);
   worldBuffer=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,worldBuffer);gl.bufferData(gl.ARRAY_BUFFER,w,gl.STATIC_DRAW);
   dynamicBuffer=gl.createBuffer();
-  const pos=gl.getAttribLocation(p,'aPos'),color=gl.getAttribLocation(p,'aColor'),nextPos=gl.getAttribLocation(p,'aNextPos'),restPos=gl.getAttribLocation(p,'aRestPos'),normal=gl.getAttribLocation(p,'aNormal'),mat=gl.getAttribLocation(p,'aMaterial'),proj=gl.getUniformLocation(p,'uProjection'),view=gl.getUniformLocation(p,'uView'),fog=gl.getUniformLocation(p,'uFog'),horizon=gl.getUniformLocation(p,'uHorizon'),zenith=gl.getUniformLocation(p,'uZenith'),cloud=gl.getUniformLocation(p,'uCloud'),grade=gl.getUniformLocation(p,'uGrade'),court=gl.getUniformLocation(p,'uCourtyard'),sampler=gl.getUniformLocation(p,'uAtlas'),textureReadyUniform=gl.getUniformLocation(p,'uTextureReady'),actor=gl.getUniformLocation(p,'uActor'),poseMix=gl.getUniformLocation(p,'uPoseMix'),gaitWeightUniform=gl.getUniformLocation(p,'uGaitWeight'),actorScale=gl.getUniformLocation(p,'uActorScale'),cloth=gl.getUniformLocation(p,'uClothTone'),player=gl.getUniformLocation(p,'uPlayer'),npcUniforms=[0,1,2].map(i=>gl.getUniformLocation(p,'uNpc'+i));
+  const pos=gl.getAttribLocation(p,'aPos'),color=gl.getAttribLocation(p,'aColor'),nextPos=gl.getAttribLocation(p,'aNextPos'),restPos=gl.getAttribLocation(p,'aRestPos'),normal=gl.getAttribLocation(p,'aNormal'),mat=gl.getAttribLocation(p,'aMaterial'),proj=gl.getUniformLocation(p,'uProjection'),view=gl.getUniformLocation(p,'uView'),fog=gl.getUniformLocation(p,'uFog'),horizon=gl.getUniformLocation(p,'uHorizon'),zenith=gl.getUniformLocation(p,'uZenith'),cloud=gl.getUniformLocation(p,'uCloud'),grade=gl.getUniformLocation(p,'uGrade'),court=gl.getUniformLocation(p,'uCourtyard'),sampler=gl.getUniformLocation(p,'uAtlas'),textureReadyUniform=gl.getUniformLocation(p,'uTextureReady'),actor=gl.getUniformLocation(p,'uActor'),poseMix=gl.getUniformLocation(p,'uPoseMix'),gaitWeightUniform=gl.getUniformLocation(p,'uGaitWeight'),actorScale=gl.getUniformLocation(p,'uActorScale'),idleUniform=gl.getUniformLocation(p,'uIdleMotion'),cloth=gl.getUniformLocation(p,'uClothTone'),player=gl.getUniformLocation(p,'uPlayer'),npcUniforms=[0,1,2].map(i=>gl.getUniformLocation(p,'uNpc'+i));
   let disposed=false,cam=null,size=[1,1],textureReady=0,img=null;
   const sky=hex(era.fog),skyHorizon=hex(era.horizon),skyZenith=hex(era.zenith),skyCloud=hex(era.cloud);
   atlas=gl.createTexture();gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,atlas);
@@ -973,15 +988,15 @@ function renderer(canvas,route){
    const buffer=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,buffer);gl.bufferData(gl.ARRAY_BUFFER,data,gl.STATIC_DRAW);
    const result={buffer,count:data.length/(active?3:VERTEX_SIZE),indexed};poses.set(key,result);return result;
   }
-  function drawActor(name,x,z,yaw,phase,weight,scale=1,tone=[1,1,1]){
+  function drawActor(name,x,z,yaw,phase,weight,scale=1,tone=[1,1,1],idle=[0,0,0]){
    const base=pose(name,-1),count=models[name].frames,f=clamp(phase,0,.99999999)*count,i=Math.floor(f)%count,j=(i+1)%count;
    let a=null,b=null;if(weight>.012){
     a=pose(name,i);b=pose(name,j);
     if(a.count!==base.count||b.count!==base.count){a=null;b=null;weight=0;}
    }
-   gl.uniform3fv(actor,[x,z,yaw]);gl.uniform1f(actorScale,scale);gl.uniform1f(poseMix,f-Math.floor(f));gl.uniform1f(gaitWeightUniform,weight);gl.uniform3fv(cloth,tone);draw(base.buffer,base.count,a,b,base.indexed);
+   gl.uniform3fv(actor,[x,z,yaw]);gl.uniform1f(actorScale,scale);gl.uniform1f(poseMix,f-Math.floor(f));gl.uniform1f(gaitWeightUniform,weight);gl.uniform3fv(cloth,tone);gl.uniform3fv(idleUniform,idle);draw(base.buffer,base.count,a,b,base.indexed);
   }
-  function resetActor(){gl.uniform3fv(actor,[0,0,0]);gl.uniform1f(actorScale,1);gl.uniform1f(poseMix,0);gl.uniform1f(gaitWeightUniform,0);gl.uniform3fv(cloth,[1,1,1]);}
+  function resetActor(){gl.uniform3fv(actor,[0,0,0]);gl.uniform1f(actorScale,1);gl.uniform1f(poseMix,0);gl.uniform1f(gaitWeightUniform,0);gl.uniform3fv(cloth,[1,1,1]);gl.uniform3fv(idleUniform,[0,0,0]);}
   let idleHandle=null,preloadFrame=0;
   const preload=[];for(let i=0;i<GAIT_POSES;i++)for(const name of Object.keys(models))if(i<models[name].frames)preload.push([name,i]);
   const schedulePoses=()=>{
@@ -1019,9 +1034,9 @@ function renderer(canvas,route){
    gl.uniformMatrix4fv(view,false,matView(cam.eye,cam.target));gl.uniform3fv(fog,sky);gl.uniform3fv(horizon,skyHorizon);gl.uniform3fv(zenith,skyZenith);gl.uniform3fv(cloud,skyCloud);gl.uniform3fv(grade,era.grade);gl.uniform3fv(player,[s.x,s.z,1]);s.crowd.forEach((n,i)=>gl.uniform3fv(npcUniforms[i],[n.x,n.z,1]));gl.uniform1f(court,route!=='street'?1:0);
    gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,atlas);gl.uniform1i(sampler,0);gl.uniform1f(textureReadyUniform,textureReady);
    resetActor();draw(worldBuffer,w.length/VERTEX_SIZE);
-   drawActor('player',s.x,s.z,s.yaw,s.phase,s.arrived?0:s.gaitWeight,1,era.cloth);
+   drawActor('player',s.x,s.z,s.yaw,s.phase,s.arrived?0:s.gaitWeight,1,era.cloth,idleMotion(t,0,s.gaitWeight,reduced));
    for(const n of s.crowd){const tone=n.index===1?[1.19,.90,.79]:n.index===2?[.95,1.05,1.0]:[1,1,1];
-    drawActor(n.model,n.x,n.z,n.yaw,n.phase,reduced?0:n.weight,n.scale,tone);
+    drawActor(n.model,n.x,n.z,n.yaw,n.phase,reduced?0:n.weight,n.scale,tone,idleMotion(t,n.index+1,n.model==='merchant'?0:n.weight,reduced));
    }
    resetActor();
    const m=new Mesh();
@@ -1065,5 +1080,5 @@ function create(canvas,{route='street',onArrive=()=>{},onStatus=()=>{},reducedMo
  resize();report(true);
  return {update,interact,setInput:sim.setInput,clearInput:sim.clearInput,resize,dispose,getState:sim.getState,setReducedMotion:value=>{reduce=!!value;sim.setReducedMotion(reduce);}};
 }
-globalThis.WolnamTravel=Object.freeze({create,makeSimulation,listInteractions,gaitSample,decodeRig,skinRig,version:5});
+globalThis.WolnamTravel=Object.freeze({create,makeSimulation,listInteractions,gaitSample,decodeRig,skinRig,turnPace,idleMotion,version:6});
 })();

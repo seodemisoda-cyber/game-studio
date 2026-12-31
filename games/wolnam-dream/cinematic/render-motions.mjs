@@ -50,8 +50,17 @@ export function renderGesture(input){
  const result=spawnSync('ffmpeg',['-hide_banner','-loglevel','error','-y','-ignore_loop','1','-i',input,'-filter_complex_threads','1','-filter_complex',filter,'-map','[out]','-t','2.6','-an','-c:v','libx264','-preset','medium','-crf','22','-threads','2','-movflags','+faststart',join(asset,'motion-gesture.mp4')],{stdio:'inherit'});
  if(result.status!==0)throw Error('Gesture render failed');
 }
+export function renderMinu(input){
+ const filter='format=yuv420p,tpad=stop_mode=clone:stop_duration=0.65,minterpolate=fps=60:mi_mode=mci:mc_mode=aobmc:me_mode=bidir:vsbmc=1,crop=312:176:0:49,scale=832:468:flags=lanczos,setsar=1,format=yuv420p';
+ const movie=join(asset,'motion-minu.mp4');
+ const args=['-hide_banner','-loglevel','error','-y','-ignore_loop','1','-i',input,'-filter_complex_threads','1','-vf',filter,'-t','2.6','-an','-c:v','libx264','-preset','medium','-crf','22','-threads','2','-movflags','+faststart',movie];
+ if(spawnSync('ffmpeg',args,{stdio:'inherit'}).status!==0)throw Error('Minu render failed');
+ if(spawnSync('ffmpeg',['-v','error','-y','-i',movie,'-frames:v','1','-c:v','libwebp','-quality','88',join(asset,'cut-minu-animated.webp')],{stdio:'inherit'}).status!==0)throw Error('Minu poster failed');
+}
 if(process.argv[1]===fileURLToPath(import.meta.url)){
  for(const [id,meta] of Object.entries(visuals.clips))if(meta.shots)await render(id,meta);
  const gesture=process.argv.find(a=>a.startsWith('--gesture='))?.slice(10);
  if(gesture)renderGesture(gesture);else console.log('Kept motion-gesture.mp4. To regenerate, pass --gesture=/path/to/source.gif.');
+ const minu=process.argv.find(a=>a.startsWith('--minu='))?.slice(7);
+ if(minu)renderMinu(minu);else console.log('Kept motion-minu.mp4. To regenerate, pass --minu=/path/to/source.gif.');
 }

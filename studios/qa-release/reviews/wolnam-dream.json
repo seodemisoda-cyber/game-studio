@@ -108,7 +108,8 @@
         "studios/model-rigging/character/README.md",
         "studios/model-rigging/character/validate_hangeol.py",
         "games/wolnam-dream/cinematic/media-test.mjs",
-        "games/wolnam-dream/cinematic/visuals.mjs"
+        "games/wolnam-dream/cinematic/visuals.mjs",
+        "games/wolnam-dream/cinematic/shader-test.py"
       ]
     },
     {
@@ -130,7 +131,8 @@
         "games/wolnam-dream/cinematic/build.mjs",
         "games/wolnam-dream/cinematic/campaign-test.mjs",
         "games/wolnam-dream/cinematic/media-test.mjs",
-        "games/wolnam-dream/cinematic/visuals.mjs"
+        "games/wolnam-dream/cinematic/visuals.mjs",
+        "games/wolnam-dream/cinematic/shader-test.py"
       ]
     }
   ]

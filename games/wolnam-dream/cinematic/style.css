@@ -354,3 +354,19 @@ dialog[data-mode="gallery"],dialog[data-mode="gallery-detail"],dialog[data-mode=
 .reduce-motion .reel-video{display:none!important}
 @media(max-width:760px){.reel-video{height:auto;aspect-ratio:16/9;top:50%;transform:translateY(-50%);object-fit:contain}}
 @media(prefers-reduced-motion:reduce){.reel-video{display:none!important}}
+
+/* v0.11: one-shot in-dialogue animation, still fallback, and an actual
+   outgoing-image dissolve. No animation layer intercepts choices. */
+.art[data-shot="cut-minu-animated"]{background-image:var(--shot-cut-minu-animated);background-size:cover;background-position:center;animation:none!important}
+.dialogue-motion,.previous-shot{position:absolute;inset:0;pointer-events:none;z-index:0;overflow:hidden;opacity:0;visibility:hidden}
+.dialogue-motion{transition:opacity .24s ease;filter:brightness(var(--scene-light,1)) saturate(.88)}
+.dialogue-motion.is-playing{opacity:1;visibility:visible}
+.dialogue-motion video{width:100%;height:100%;object-fit:cover;display:block}
+.previous-shot{background:var(--previous-image) center/cover no-repeat;transform-origin:var(--previous-origin,50% 40%);transform:scale(var(--previous-scale,1.015));filter:brightness(var(--scene-light,1)) saturate(.88)}
+.previous-shot.dissolve{visibility:visible;animation:outgoing-dissolve .42s cubic-bezier(.3,.2,.3,1) both}
+@keyframes outgoing-dissolve{0%{opacity:1}100%{opacity:0;visibility:hidden}}
+.film.cross-dissolve .art.fresh{animation:drift 19s ease-in-out infinite alternate}
+.film.cross-dissolve.speaker-focus .art.fresh{animation:none}
+.reduce-motion .dialogue-motion,.reduce-motion .previous-shot{opacity:0!important;visibility:hidden!important;animation:none!important}
+.motion-paused .art,.motion-paused .rain i,.motion-paused .loose-papers i,.motion-paused .previous-shot{animation-play-state:paused!important}
+@media(prefers-reduced-motion:reduce){.dialogue-motion,.previous-shot{display:none!important}}

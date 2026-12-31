@@ -1,12 +1,12 @@
-// v0.10: presentation-only layer. No state, graph, facts, options or ending
+// v0.11: presentation-only layer. No state, graph, facts, options or ending
 // predicates are changed. Close shots are not assigned to travel or hotspots.
 export const visuals={
- shots:['cut-narae','cut-lee','cut-rain','cut-minu','cut-letter','cut-march','cut-farewell','cut-liberation'],
+ shots:['cut-narae','cut-lee','cut-rain','cut-minu','cut-minu-animated','cut-letter','cut-march','cut-farewell','cut-liberation'],
  cuts:{
   'narae-calls':'cut-narae',ask:'cut-narae',tell:'cut-narae',hide:'cut-narae',askfriend:'cut-narae','v7-duty-1':'cut-narae',
   lee:'cut-lee','lee-explain':'cut-lee','v7-hear-context':'cut-lee',
   savepages:'cut-rain',
-  'ym-meet-minu':'cut-minu','ym-minu-asks':'cut-minu','ym-minu-warm':'cut-minu','ym-minu-neutral':'cut-minu','ym-minu-wary':'cut-minu',
+  'ym-meet-minu':'cut-minu-animated','ym-minu-asks':'cut-minu','ym-minu-warm':'cut-minu','ym-minu-neutral':'cut-minu','ym-minu-wary':'cut-minu',
   'v9-letter-arrives':'cut-letter',
   'y4-march-narae':'cut-march','y4-march-trust':'cut-march','y4-march-neutral':'cut-march','y4-march-worry':'cut-march',
   'v6-visit-3':'cut-farewell','v6-visit-5':'cut-farewell','y5-lee':'cut-farewell',
@@ -23,7 +23,11 @@ export const visuals={
  clips:{
   'motion-storm':{shots:['storm','cut-rain'],duration:6.5,particle:'rain',closeCrop:true},
   'motion-liberation':{shots:['y5-liberation','cut-liberation'],duration:6.5,particle:'light'},
-  'motion-gesture':{duration:2.6,source:'gesture',sourceFrames:12}
+  'motion-gesture':{duration:2.6,source:'gesture',sourceFrames:12},
+  'motion-minu':{duration:2.6,source:'minu',sourceFrames:16}
+ },
+ dialogueMotion:{
+  'ym-meet-minu':'motion-minu'
  },
  moments:{
   rain:[['storm','1898 · 종로','서로에게 손을 내밀어야 할 순간.',6.5,'motion-storm']],
@@ -43,6 +47,9 @@ export function validateVisuals(ep){
   for(const [shot,heading,subtitle,duration,clip] of frames){
    if((!ids.has(shot)&&!Object.values(ep.nodes).some(n=>n.shot===shot))||!heading||!subtitle||!visuals.clips[clip]||duration!==visuals.clips[clip].duration)throw Error('Invalid cinematic clip '+clip);
   }
+ }
+ for(const [id,clip] of Object.entries(visuals.dialogueMotion)){
+  const n=ep.nodes[id];if(!n?.next||!n.speaker||n.choice||n.action||n.travel||n.end||n.chapterEnd||!visuals.clips[clip]||visuals.moments[id]||!ids.has(visuals.cuts[id]))throw Error('Invalid in-dialogue motion ' + id);
  }
  return true;
 }
