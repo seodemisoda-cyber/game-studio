@@ -5,7 +5,7 @@
 (() => {
   'use strict';
   const VERSION = 1;
-  const SHOTS = new Set(['street','alley','lee','press','storm','choice','dawn','room','ymca-street','ymca-hall','ymca-lee','ymca-class','ymca-crisis','ymca-night','ymca-open','ymca-dawn','y3-street','y3-meeting','y3-crisis','y3-dawn','y4-march','y4-class','y5-meeting','y5-liberation','mentor-book','mentor-hall','mentor-class','mentor-last','mentor-archive','ending-true','ending-normal','ending-bad','ending-verybad','ending-classroom','ending-archives','ending-reconcile','ending-paths','incident-minu','incident-letter','incident-class','incident-reunion']);
+  const SHOTS = new Set(['street','alley','lee','press','storm','choice','dawn','room','ymca-street','ymca-hall','ymca-lee','ymca-class','ymca-crisis','ymca-night','ymca-open','ymca-dawn','y3-street','y3-meeting','y3-crisis','y3-dawn','y4-march','y4-class','y5-meeting','y5-liberation','mentor-book','mentor-hall','mentor-class','mentor-last','mentor-archive','ending-true','ending-normal','ending-bad','ending-verybad','ending-classroom','ending-archives','ending-reconcile','ending-paths','incident-minu','incident-letter','incident-class','incident-reunion','crisis-letter-v18']);
   const STAT_KEYS = ['trust','light','record'];
   const STAT_RANGE = { trust:[-20,20], light:[0,100], record:[0,100] };
   const own = (o,k) => Object.prototype.hasOwnProperty.call(o,k);
@@ -38,7 +38,15 @@
         if(!obj(q)||!str(q.id)||!/^[a-z0-9-]+$/.test(q.id)||seen.has(q.id)||!own(nodes,q.anchor)||!nodes[q.anchor].next||nodes[q.anchor].chapterEnd||
           !str(q.title)||!str(q.place)||!str(q.person)||!SHOTS.has(q.shot)||!lines(q.intro)||!Array.isArray(q.options)||q.options.length!==3)fail('invalid optional journey '+q?.id);
         seen.add(q.id);const opts=new Set();
-        for(const o of q.options){if(!obj(o)||!str(o.id)||!/^[a-z0-9-]+$/.test(o.id)||opts.has(o.id)||!str(o.label)||!Number.isInteger(o.points)||!inRange(o.points,0,2)||!lines(o.response)||!str(o.echo))fail('invalid optional outcome '+q.id);opts.add(o.id);}
+        const checkOptions=v=>{if(!Array.isArray(v)||v.length!==3)fail('invalid optional variants '+q.id);for(const o of v){if(!obj(o)||!str(o.id)||!/^[a-z0-9-]+$/.test(o.id)||opts.has(o.id)||!str(o.label)||!Number.isInteger(o.points)||!inRange(o.points,0,2)||!lines(o.response)||!str(o.echo))fail('invalid optional outcome '+q.id);opts.add(o.id);}};
+        checkOptions(q.options);
+        if(own(q,'support')){
+          const r=q.support;
+          if(!q.crisis||!inRange(q.worldX,15,82)||!obj(r)||!str(r.person)||!Number.isInteger(r.warm)||!Number.isInteger(r.wary)||r.warm<=r.wary||!inRange(r.warm,-8,8)||!inRange(r.wary,-8,8)||!obj(q.variants)||Object.keys(q.variants).length!==2)fail('invalid crisis support '+q.id);
+          for(const tone of ['warm','wary']){const v=q.variants[tone];if(!obj(v)||!lines(v.intro))fail('invalid crisis scene '+q.id);checkOptions(v.options);}
+          if(r.previous){const prev=ep.sidequests.find(x=>x.id===r.previous.id), ids=new Set([...(prev?.options||[]),...Object.values(prev?.variants||{}).flatMap(v=>v.options)].map(o=>o.id));
+            if(!prev||nodes[prev.anchor].chapter>=nodes[q.anchor].chapter||!Array.isArray(r.previous.positive)||!Array.isArray(r.previous.negative)||[...r.previous.positive,...r.previous.negative].some(id=>!ids.has(id))||new Set([...r.previous.positive,...r.previous.negative]).size!==r.previous.positive.length+r.previous.negative.length)fail('invalid prior crisis '+q.id);}
+        }else if(own(q,'variants'))fail('unconditional variants '+q.id);
       }
     }
     if(own(ep,'fieldEvents')){
@@ -127,11 +135,28 @@
     for(const k of STAT_KEYS)if(own(d,k))s.stats[k]=clip(s.stats[k]+d[k],STAT_RANGE[k]);
   }
   function bond(s,person){let value=0;for(const h of s.history)for(const m of [...(h.memory?[h.memory]:[]),...(h.ripples||[])])if(m.person===person)value+=m.tone==='warm'?1:m.tone==='wary'?-1:0;return value;}
-  function sideAt(ep,node){return (ep.sidequests||[]).filter(q=>q.anchor===node);}
+  // Resolve a crisis from what had actually happened at its location, never
+  // from later decisions. Its variant-specific option IDs are canonical.
+  function resolveQuest(ep,s,q){
+    if(!q?.support||!s)return q;
+    const ix=s.visited.indexOf(q.anchor);if(ix<0)return q;
+    const past=new Set(s.visited.slice(0,ix)),r=q.support;
+    let score=bond({history:s.history.filter(h=>past.has(h.node))},r.person),priorEcho='';
+    if(r.previous){
+      const prev=(ep.sidequests||[]).find(p=>p.id===r.previous.id);
+      if(prev&&past.has(prev.anchor)){
+        const previous=resolveQuest(ep,s,prev),id=s.sidequests?.[prev.id];
+        const outcome=previous.options.find(o=>o.id===id);if(outcome){score+=r.previous.positive.includes(id)?1:r.previous.negative.includes(id)?-1:0;priorEcho=outcome.echo;}
+      }
+    }
+    const tone=score>=r.warm?'warm':score<=r.wary?'wary':'neutral';
+    return {...q,...(q.variants[tone]||{}),tone,priorEcho};
+  }
+  function sideAt(ep,node,s=null){return (ep.sidequests||[]).filter(q=>q.anchor===node).map(q=>resolveQuest(ep,s,q));}
   function sideResults(ep,s){
-    return (ep.sidequests||[]).flatMap(q=>{
-      if(!s.visited.includes(q.anchor)||!obj(s.sidequests)||!own(s.sidequests,q.id))return [];
-      const outcome=q.options.find(o=>o.id===s.sidequests[q.id]);
+    return (ep.sidequests||[]).flatMap(base=>{
+      if(!s.visited.includes(base.anchor)||!obj(s.sidequests)||!own(s.sidequests,base.id))return [];
+      const q=resolveQuest(ep,s,base),outcome=q.options.find(o=>o.id===s.sidequests[q.id]);
       return outcome?[{quest:q,outcome,chapter:ep.nodes[q.anchor].chapter}]:[];
     });
   }
@@ -145,7 +170,7 @@
   function sideBonus(ep,s){return sideResults(ep,s).reduce((sum,r)=>sum+r.outcome.points,0)+fieldResults(ep,s).reduce((sum,r)=>sum+r.event.points,0);}
   function chooseSide(ep,s,id,option,expectedNode=s.node){
     if(s.finished||s.node!==expectedNode)return false;
-    const q=sideAt(ep,s.node).find(q=>q.id===id);
+    const q=sideAt(ep,s.node,s).find(q=>q.id===id);
     if(!q||!q.options.some(o=>o.id===option)||obj(s.sidequests)&&own(s.sidequests,id))return false;
     if(!obj(s.sidequests))s.sidequests={};
     s.sidequests[id]=option;return true;
@@ -153,7 +178,7 @@
   function validSide(ep,s){
     if(!own(s,'sidequests'))return true;
     if(!obj(s.sidequests)||Object.keys(s.sidequests).length>(ep.sidequests||[]).length)return false;
-    return Object.entries(s.sidequests).every(([id,option])=>(ep.sidequests||[]).some(q=>q.id===id&&s.visited.includes(q.anchor)&&q.options.some(o=>o.id===option)));
+    return Object.entries(s.sidequests).every(([id,option])=>(ep.sidequests||[]).some(q=>q.id===id&&s.visited.includes(q.anchor)&&resolveQuest(ep,s,q).options.some(o=>o.id===option)));
   }
   // Replay optional decisions precisely when their location was visited. Never
   // trust a stored numerical bonus, nor allow an unvisited / repeated encounter.
@@ -377,6 +402,6 @@
     }catch{return null;}
   }
   globalThis.WolnamCinema=Object.freeze({
-    VERSION,validateEpisode,create,restart:create,current,timing,bond,sideAt,sideResults,sideBonus,chooseSide,fieldAt,fieldResults,completeField,validateState,migrateFirstChapter,migrateCampaign,migrateRevised,rewindChoice,advance,choose,tick
+    VERSION,validateEpisode,create,restart:create,current,timing,bond,resolveQuest,sideAt,sideResults,sideBonus,chooseSide,fieldAt,fieldResults,completeField,validateState,migrateFirstChapter,migrateCampaign,migrateRevised,rewindChoice,advance,choose,tick
   });
 })();

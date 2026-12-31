@@ -317,3 +317,30 @@ const pairCases=[['v13-bridge-3-2',{'ym-author-choice':'relay','ym-final-choice'
 for(const [anchor,picks,re] of pairCases){const g=launch({[key]:JSON.stringify(stateBefore(anchor,picks))});g.click('continue');assert.match(g.els.storybox.innerHTML,re);g.click('journal');assert.match(g.els['dialog-content'].innerHTML,/사람들 사이에 남은 기억/);assert.match(g.els['dialog-content'].innerHTML,/relationship-network/)}
 const alert=launch({[key]:JSON.stringify(stateBefore('y3-plan-choice'))});alert.click('continue');alert.choose('impose');assert.match(alert.els.notice.innerHTML,/민우 · 수연/);
 console.log('v0.17: click-to-approach, explicit NPC interaction, close-up art, saved pair-dependent dialogue, relationship memory, distinct reactions verified.')
+// v0.18: physical crisis scene: the same world interaction opens a genuinely
+// different set of selectable actions depending on past history, not just text.
+for(const [tone,picks] of [['warm',{'ym-minu-choice':'join','ym-author-choice':'own','ym-crisis-choice':'reassure','ym-final-choice':'listen'}],['wary',{'ym-minu-choice':'exclude','ym-author-choice':'omit','ym-crisis-choice':'scold','ym-final-choice':'leave'}]]){
+ const s=stateBefore('y3-spring',picks),q=E.sideAt(episode,s.node,s).find(q=>q.id==='crisis-letter');assert.equal(q.tone,tone)
+ const g=launch({[key]:JSON.stringify(s)});g.click('continue');assert.match(g.els['travel-layer'].innerHTML,/walk-crisis/);assert.match(g.els.notice.innerHTML,/빗속의 약속/);
+ g.click('walk-target',{point:q.id});g.advance(4);g.click('walk-target',{point:q.id});assert.equal(g.els.dialog.dataset.mode,'side-scene');assert.match(g.els['dialog-content'].innerHTML,/crisis-letter-v18/);
+ const x=g.position();g.keydown('ArrowLeft');g.advance(7);g.keyup('ArrowLeft');assert.equal(g.position(),x);
+ for(let i=1;i<q.intro.length;i++)g.click('side-next');assert.ok(g.els['dialog-content'].innerHTML.includes(q.options[0].label));
+ const other=episode.sidequests.find(q=>q.id==='crisis-letter').variants[tone==='warm'?'wary':'warm'].options[0];
+ assert.ok(!g.els['dialog-content'].innerHTML.includes(other.label));g.click('side-choose',{quest:q.id,option:other.id});assert.equal(g.s().sidequests?.[q.id],undefined);
+ g.click('side-choose',{quest:q.id,option:q.options[0].id});assert.equal(g.s().sidequests[q.id],q.options[0].id);assert.equal(E.sideBonus(episode,g.s()),2);assert.equal(g.s().node,'y3-spring');
+ g.click('side-next');assert.match(g.els['dialog-content'].innerHTML,/인연 보너스 \+2/);g.click('close');assert.equal(g.position(),x);
+ const re=launch({...g.data});re.click('continue');assert.equal(re.s().sidequests[q.id],q.options[0].id);g.click('journal');assert.match(g.els['dialog-content'].innerHTML,/빗속의 약속/);g.click('close');g.exitWalk();assert.equal(g.s().node,episode.nodes['y3-spring'].next);
+}
+console.log('v0.18 controller: optional urgent marker, walking then illustration, warm/refusing actions, cross-variant rejection, consequence, same location, save and journal verified.')
+// v0.19: actual controller sprite styles and close-up transition in the same save.
+const sd19=launch();sd19.click('new');
+assert.equal(sd19.els['walk-hero-sprite'].style['--sprite-image'],'var(--walk-sd-idle)');
+assert.match(sd19.els['travel-layer'].innerHTML,/walk-sd-sprite/);
+assert.match(sd19.els['travel-layer'].innerHTML,/var\(--walk-sd-cast\)/);
+sd19.keydown('ArrowRight');sd19.advance(.6);
+assert.equal(sd19.els['walk-hero-sprite'].style['--sprite-image'],'var(--walk-sd-hero)');
+sd19.keyup('ArrowRight');sd19.advance(.1);
+assert.equal(sd19.els['walk-hero-sprite'].style['--sprite-image'],'var(--walk-sd-idle)');
+sd19.exitWalk();assert.equal(sd19.s().node,'narae-calls');
+assert.ok(!sd19.els.film.classes.has('sidewalk-mode'));
+console.log('v0.19 controller: SD idle/walk atlases, matching NPC art and full illustrated main dialogue verified.');

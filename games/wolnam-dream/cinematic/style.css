@@ -609,3 +609,17 @@ dialog[data-motion="off"] .encounter-art{animation:none!important}
 .relationship-network strong{font-size:14px;color:#f2e1bd}.relationship-network small{font-size:11px;color:#b6b5a3}
 .relationship-network p{font-size:13px;line-height:1.7;color:#d7cfbd;margin:7px 0 0}
 @media(max-width:600px){.relationship-network article{padding:9px 10px}.relationship-network p{font-size:12px}}
+
+/* v0.18 — a story incident, not another mandatory destination. */
+.walk-actor.walk-crisis .walk-mark{background:#452b23;color:#fad09c;border:1px solid #d99e78;font-weight:800;box-shadow:0 0 0 3px #c7845d38,0 0 18px #e7a16d66}
+.walk-actor.walk-crisis .walk-person-name{color:#f5d3b1}
+.walk-actor.walk-crisis.in-reach .walk-mark{background:#dbac7f;color:#17231b}
+
+/* v0.19: curated SD atlas crops and consistent ground contact across all cast. */
+.walk-actor{aspect-ratio:0.75}
+.walk-sd-sprite,.walk-resident-sprite{aspect-ratio:var(--sprite-ratio,.75);background-image:var(--sprite-image);background-size:var(--sprite-size);background-position:var(--sprite-pos)}
+.walk-patrol,.walk-ambient{filter:brightness(.9) saturate(.87)}
+.walk-shadow{width:66%;height:4.5%;bottom:-.5%}
+.walk-person-name{bottom:101%;font-size:clamp(10px,1.05vw,14px)}
+
+.field-escort{height:33%;aspect-ratio:.75}

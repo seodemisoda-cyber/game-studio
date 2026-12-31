@@ -2,7 +2,6 @@
 (() => {
 'use strict'
 const D=globalThis.WC_WALK,clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),frac=v=>((v%1)+1)%1;
-const native=[-1,1,-1,1,1,-1,1,1],nativeCast=[1,1,-1,-1,1,1,1,1]
 const nearestFrame=(phase,frames=D.frames)=>{const half=frames.length/2,p=frac(phase)*2,t=p%1,group=frames.slice(Math.floor(p)*half,(Math.floor(p)+1)*half);return group.reduce((best,f)=>Math.abs(f.t-t)<Math.abs(best.t-t)?f:best)}
 const cycle=route=>route.heroHeight*(route.cycleRatio||D.cycleRatio)*(16/9)/route.world*100
 const width=(route,f)=>route.heroHeight*f.width*(16/9)/route.world*100
@@ -47,11 +46,11 @@ function residentPose(p,time){
  return {x,frame,flip:(going||restR)?1:-1};
 }
 function makeSimulation(route,{completed=[],timed=true}={}){
- let x=route.start,facing=1,phase=.25,anchor=null,moving=false,arrived=false,elapsed=0,destination=null
+ let x=route.start,facing=1,phase=.25,anchor=null,moving=false,arrived=false,elapsed=0,destination=null,reduced=false
  const input=new Set(),done=new Set(completed),field=makeField(route.field,{completed,timed}),frames=route.frames||D.frames
  const clearInput=()=>{input.clear();moving=false;anchor=null;destination=null}
  const setInput=(dir,on)=>{if(dir==='left'||dir==='right'){if(on){destination=null;input.add(dir)}else input.delete(dir)}}
- const exitPoint={id:'exit',type:'exit',kind:'talk',label:route.exit,x:route.exitX,frame:route.cast,atlas:route.exitAtlas};
+ const exitPoint={id:'exit',type:'exit',kind:'talk',label:route.exit,x:route.exitX,frame:route.cast,atlas:route.exitAtlas,sdIndex:route.exitSDIndex};
  const selectable=[...route.points,exitPoint];
  const distance=p=>Math.abs(p.x-x);
  const inRange=p=>distance(p)<=(p.id==='exit'?8:5.2);
@@ -77,34 +76,38 @@ function makeSimulation(route,{completed=[],timed=true}={}){
   // Arrival is confirmed only by talking to the main NPC. Walking alone never changes story state.
  }
  function pose(){
-  if(!moving)return route.idle?{...route.idle,idle:true,flip:facing}:{idle:true,flip:facing}
+  if(!moving){const rest=(!reduced&&elapsed%4.8>4.64?route.idleBlink:null)||route.idle;return rest?{...rest,dx:rest.dx*facing,idle:true,flip:facing}:{idle:true,flip:facing}}
   const f=nearestFrame(phase,frames),w=width(route,f);
   const offset=anchor===null?f.dx*facing:clamp(100*((anchor-x)/w-(f.contactX-.5)*facing),f.dx*facing-22,f.dx*facing+22)
   return {idle:false,frame:f.frame,rect:f.rect,atlasW:f.atlasW,atlasH:f.atlasH,flip:facing,dx:offset,dy:f.dy,height:f.factor}
  }
  const getState=()=>({x,facing,phase,moving,arrived,nearby:nearby(),elapsed,field:field.status(x),patrols:(route.patrols||[]).map(p=>residentPose(p,elapsed)),pose:pose(),camera:clamp(x-100/(route.world/(16/9))*.47,0,100-100/(route.world/(16/9)))})
- return {update,getState,setInput,clearInput,approach,setReducedMotion:()=>{},setTimed:field.setTimed,mark:id=>done.add(id),
+ return {update,getState,setInput,clearInput,approach,setReducedMotion:v=>{reduced=!!v},setTimed:field.setTimed,mark:id=>done.add(id),
   interact:id=>{if(arrived)return null;const p=id?options().find(o=>o.id===id):nearby();if(!p)return null;facing=Math.sign(p.x-x)||facing;clearInput();if(p.type==='exit'){arrived=true;return p}return p.type==='field'?field.interact(p.id,x):p}}
 }
-const spriteMarkup=(frame,atlas,flip=1)=>'<span class="walk-sprite" style="--frame-x:'+(frame%4)*100/3+'%;--frame-y:'+Math.floor(frame/4)*100+'%;--flip:'+flip+';--sprite-image:var(--'+atlas+')"></span>'
+const sdVars=(index)=>{
+ const p=D.sdCast[index]||D.sdCast[7],[x,y,w,h]=p.rect;
+ return {'--sprite-size':100*p.atlasW/w+'% '+100*p.atlasH/h+'%','--sprite-pos':100*x/(p.atlasW-w)+'% '+100*y/(p.atlasH-h)+'%','--sprite-ratio':w+'/'+h,'--sprite-image':'var(--walk-sd-cast)'};
+}
+const spriteMarkup=(index,flip=1)=>'<span class="walk-sprite walk-sd-sprite" style="'+Object.entries({...sdVars(index),'--flip':flip}).map(([k,v])=>k+':'+v).join(';')+'"></span>'
 const html=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))
-function residentDraw(el,frame,flip){el?.style.setProperty('--frame-x',(frame%4)*100/3+'%');el?.style.setProperty('--frame-y',Math.floor(frame/4)*50+'%');el?.style.setProperty('--flip',flip+'')}
+const residentCache=new WeakMap();
+function residentDraw(el,frame,flip){if(!el)return;const key=frame+':'+flip;if(residentCache.get(el)===key)return;residentCache.set(el,key);const index=frame<8?8+frame:frame===8?9:13;for(const [k,v] of Object.entries(sdVars(index)))el.style.setProperty(k,v);el.style.setProperty('--flip',flip+'')}
 function create(layer,route,options){
  const sim=makeSimulation(route,options),completed=new Set(options.completed||[])
  const root=options.document||document,el=id=>root.getElementById(id)
  const people=route.points.filter(p=>p.kind==='talk')
  const npc=(p,idx,ambient=false)=>{
-  const atlas=p.atlas||'walk-npc',nativeFace=(atlas==='walk-cast'?nativeCast:native)[p.frame]||1
-  const height=p.height||.45,fall=ambient?2.8:0,flip=(ambient&&idx%2?1:-1)/nativeFace,isMain=p.id==='exit'
-  return '<div class="walk-actor'+(ambient?' walk-ambient':isMain?' walk-main':' walk-talkable')+'" id="walk-npc-'+idx+'" style="--x:'+p.x+'%;--floor:'+(route.floor+fall)+'%;--height:'+(height*100)+'%;--breathe:'+(idx*.73)+'s"><span class="walk-shadow"></span>'+spriteMarkup(p.frame,atlas,flip)+(ambient?'':'<button type="button" class="walk-target" data-action="walk-target" data-point="'+html(p.id)+'" aria-label="'+html(p.label)+'에게 다가가 대화하기"><span class="walk-person-name">'+html(p.label)+'</span><span class="walk-mark'+(completed.has(p.id)?' done':'')+'" id="walk-mark-'+idx+'">'+(completed.has(p.id)?'✓':isMain?'◆':'·')+'</span></button>')+'</div>'
+  const height=p.height||.345,fall=ambient?2.8:0,flip=ambient&&idx%2?1:-1,isMain=p.id==='exit'
+  return '<div class="walk-actor'+(ambient?' walk-ambient':isMain?' walk-main':p.crisis?' walk-talkable walk-crisis':' walk-talkable')+'" id="walk-npc-'+idx+'" style="--x:'+p.x+'%;--floor:'+(route.floor+fall)+'%;--height:'+(height*100)+'%;--breathe:'+(idx*.73)+'s"><span class="walk-shadow"></span>'+spriteMarkup(p.sdIndex,flip)+(ambient?'':'<button type="button" class="walk-target" data-action="walk-target" data-point="'+html(p.id)+'" aria-label="'+html(p.label)+'에게 다가가 대화하기"><span class="walk-person-name">'+html(p.label)+'</span><span class="walk-mark'+(completed.has(p.id)?' done':'')+'" id="walk-mark-'+idx+'">'+(completed.has(p.id)?'✓':isMain?'◆':p.crisis?'!':'·')+'</span></button>')+'</div>'
  }
- const exit={x:route.exitX,frame:route.cast,atlas:route.exitAtlas,label:route.exit,height:route.exitHeight||.48,id:'exit'}
- const all=[...people,...(route.ambient||[]).map(p=>({...p,height:.29})),exit]
+ const exit={x:route.exitX,frame:route.cast,atlas:route.exitAtlas,label:route.exit,height:route.exitHeight||.355,sdIndex:route.exitSDIndex,id:'exit'}
+ const all=[...people,...(route.ambient||[]).map(p=>({...p,height:p.height||.245})),exit]
  const patrols=(route.patrols||[]).map((p,i)=>'<div class="walk-actor walk-patrol" id="walk-patrol-'+i+'" style="--x:'+p.from+'%;--floor:'+(route.floor+5.5+i*1.5)+'%;--height:'+(p.height*100)+'%"><span class="walk-shadow"></span><span class="walk-resident-sprite" id="walk-patrol-sprite-'+i+'"></span></div>').join('');
  const eventProps=route.field?route.field.targets.map((t,i)=>'<div class="walk-field-prop field-'+t.kind+'" id="walk-field-'+i+'" hidden style="--x:'+t.x+'%;--floor:'+(route.floor+1)+'%">'+(t.kind==='escort'?'<span class="walk-resident-sprite" id="walk-escort-sprite"></span>':'<span class="field-item-art"></span>')+'<small>'+html(t.label)+'</small></div>').join(''):'';
  const fieldHud=route.field?'<div class="walk-field-hud" id="walk-field-hud" hidden><div><b id="walk-field-title"></b><span id="walk-field-count"></span></div><p id="walk-field-hint"></p><div class="walk-field-time" id="walk-field-time"><i></i></div></div>':'';
  layer.innerHTML='<div class="walk-world" id="walk-world" style="--world-width:'+(route.world/(16/9)*100)+'%;--floor:'+route.floor+'%;--walk-bg:var(--'+route.bg+')"><div class="walk-backdrop"></div><div class="walk-shade"></div>'+
- patrols+people.map((p,i)=>npc(p,i)).join('')+(route.ambient||[]).map((p,i)=>npc({...p,height:.29},people.length+i,true)).join('')+
+ patrols+people.map((p,i)=>npc(p,i)).join('')+(route.ambient||[]).map((p,i)=>npc({...p,height:p.height||.245},people.length+i,true)).join('')+
  npc(exit,all.length-1)+'<div class="walk-exit-sign" style="--x:'+route.exitX+'%">주요 인물 · 대화 <span>E</span></div>'+
  route.points.filter(p=>p.kind==='inspect').map((p,i)=>'<button type="button" class="walk-object" data-action="walk-target" data-point="'+html(p.id)+'" aria-label="'+html(p.label)+' 살펴보기" style="--x:'+p.x+'%;--floor:'+(route.floor+9)+'%"><span id="walk-object-'+i+'" class="walk-object-gem'+(completed.has(p.id)?' done':'')+'">✧</span><small>'+html(p.label)+'</small></button>').join('')+
  eventProps+'<div id="walk-hero" class="walk-actor walk-hero" style="--x:'+route.start+'%;--floor:'+route.floor+'%;--height:'+(route.heroHeight*100)+'%"><span class="walk-shadow"></span><span id="walk-hero-sprite" class="walk-hero-sprite"></span><span class="walk-carry-badge" id="walk-carry-badge" hidden>공책</span></div></div>'+
@@ -116,14 +119,13 @@ function create(layer,route,options){
   const s=sim.getState(),p=s.pose
   world?.style.setProperty('--camera',(-s.camera)+'%');hero?.style.setProperty('--x',s.x+'%')
   if(sprite){
-   const key=p.idle?'idle':p.frame;
+   const key=(p.idle?'idle:':'walk:')+p.frame;
    if(lastFrame!==key){lastFrame=key;
-    if(p.idle&&!p.rect){sprite.style.setProperty('--sprite-image','var(--walk-hero)');sprite.style.setProperty('--sprite-size','400% 200%');sprite.style.setProperty('--sprite-pos','0% 0%');sprite.style.setProperty('--sprite-ratio','417/470');sprite.style.setProperty('--pose-height','100%')}
-    else{const [x,y,w,h]=p.rect;sprite.style.setProperty('--sprite-image','var(--'+(route.gaitAsset||'walk-gait')+')');sprite.style.setProperty('--sprite-size',(100*p.atlasW/w)+'% '+(100*p.atlasH/h)+'%');sprite.style.setProperty('--sprite-pos',(100*x/(p.atlasW-w))+'% '+(100*y/(p.atlasH-h))+'%');sprite.style.setProperty('--sprite-ratio',w+'/'+h);sprite.style.setProperty('--pose-height',(100*(p.height||p.factor))+'%')}
+    if(p.rect){const [x,y,w,h]=p.rect;sprite.style.setProperty('--sprite-image','var(--'+(p.atlas||route.gaitAsset||'walk-sd-hero')+')');sprite.style.setProperty('--sprite-size',(100*p.atlasW/w)+'% '+(100*p.atlasH/h)+'%');sprite.style.setProperty('--sprite-pos',(100*x/(p.atlasW-w))+'% '+(100*y/(p.atlasH-h))+'%');sprite.style.setProperty('--sprite-ratio',w+'/'+h);sprite.style.setProperty('--pose-height',(100*(p.height||p.factor))+'%')}
    }
    sprite.style.setProperty('--flip',String(p.flip));sprite.style.setProperty('--dx',(p.dx||0)+'%');sprite.style.setProperty('--dy',(p.dy||0)+'%')
   }
-  people.forEach((p,i)=>{const actor=el('walk-npc-'+i);if(Math.abs(s.x-p.x)<9){const f=(s.x<p.x?-1:1)/(native[p.frame]||1);actor?.style.setProperty('--face',String(f))} })
+  people.forEach((p,i)=>{const actor=el('walk-npc-'+i);if(Math.abs(s.x-p.x)<9){const f=s.x<p.x?-1:1;actor?.style.setProperty('--face',String(f))} })
   s.patrols.forEach((p,i)=>{el('walk-patrol-'+i)?.style.setProperty('--x',p.x+'%');residentDraw(el('walk-patrol-sprite-'+i),p.frame,p.flip)});
   if(s.field){
    const f=s.field,hud=el('walk-field-hud'),active=f.phase==='active';
@@ -133,7 +135,7 @@ function create(layer,route,options){
    if(count)count.textContent=f.count+' / '+f.total;
    if(hint)hint.textContent=f.wait?'어르신이 따라오실 수 있게 돌아가서 기다려 주세요.':f.type==='carry'&&f.carrying?'공책을 들고 안쪽 책상까지 이동하세요.':route.field.hint;
    if(time){time.hidden=f.seconds===null;time.style.setProperty('--remaining',f.seconds===null?'100%':100*f.seconds/f.secondsMax+'%');time.dataset.urgent=f.seconds!==null&&f.seconds<7?'yes':'no'}
-   route.field.targets.forEach((_,i)=>{const prop=el('walk-field-'+i),t=f.targets.find(t=>t.index===i);if(!prop)return;prop.hidden=!t||(!active&&f.type!=='lantern'&&!(f.type==='escort'&&f.phase==='complete'));if(t){prop.style.setProperty('--x',t.x+'%');prop.classList.toggle('field-done',t.done);prop.classList.toggle('field-near',f.nearby?.index===i);if(t.kind==='escort')residentDraw(el('walk-escort-sprite'),t.walk?Math.floor(s.elapsed*5)%4:8,t.following?1:-1)}});
+   route.field.targets.forEach((_,i)=>{const prop=el('walk-field-'+i),t=f.targets.find(t=>t.index===i);if(!prop)return;prop.hidden=!t||(!active&&f.type!=='lantern'&&!(f.type==='escort'&&f.phase==='complete'));if(t){prop.style.setProperty('--x',t.x+'%');prop.classList.toggle('field-done',t.done);prop.classList.toggle('field-near',f.nearby?.index===i);if(t.kind==='escort')residentDraw(el('walk-escort-sprite'),t.walk?4+Math.floor(s.elapsed*5)%4:9,t.following?1:-1)}});
    const badge=el('walk-carry-badge');if(badge)badge.hidden=!(active&&f.type==='carry'&&f.carrying);
    if(lastField!==f.phase){lastField=f.phase;options.onField?.(f)}
   }

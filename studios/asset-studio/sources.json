@@ -1697,6 +1697,100 @@
         "basis": "사용자 프로젝트의 이전 v0.16 실행본에 내장된 독자 일러스트. 원본 생성 경로와 교육·공개 배포 권리는 추가 확인 필요.",
         "attribution": "Game Studio · v0.16 제작본"
       }
+    },
+    {
+      "id": "master-crisis-letter-v18",
+      "origin": "generated_images/exec-78ca824d-5dc5-4f25-90ee-767f41b39fb8.png",
+      "creator": "Game Studio 제작 세션",
+      "production_history": "기존 프로젝트의 사건 원화를 참조한 새로운 구도. 비 내리는 회관 마당의 한결, 민우, 수연. 1672×941 원화, WebP로 압축.",
+      "inputs": [
+        "wolnam-incident-sheet-v09"
+      ],
+      "bytes": 3040976,
+      "sha256": "56fc3eb9f789dae72b493cbc94026ebfed617a9ce063979c80367e8ea83c1f60",
+      "image": {
+        "width": 1672,
+        "height": 941
+      },
+      "rights": {
+        "status": "review",
+        "uses": [
+          "internal-review"
+        ],
+        "basis": "기존 Game Studio 독자 인물 원화를 참고한 신규 1914년 창작 사건 삽화. 교육 고증과 외부 배포 권리는 별도 확인 필요.",
+        "attribution": "Game Studio · AI 생성 원화"
+      }
+    },
+    {
+      "id": "master-sd-hero-v19",
+      "origin": "generated_images/exec-f35a2515-c382-4270-a8aa-b6c8c862b0ff.png",
+      "creator": "Game Studio 제작 세션",
+      "production_history": "한결 청년 및 장년 SD 보행 원화, 8개씩 총 16 독립 보행 포즈. 원본 알파 채널 유지 후 WebP 압축.",
+      "inputs": [
+        "master-player-atlas",
+        "master-hero-adult-v15"
+      ],
+      "bytes": 1387513,
+      "sha256": "90e0e59df82e3be92887b3178ffc5aaad7ed750a7dc24bd52dbdb7c591ade014",
+      "image": {
+        "width": 1254,
+        "height": 1254
+      },
+      "rights": {
+        "status": "review",
+        "uses": [
+          "internal-review"
+        ],
+        "basis": "Game Studio 독자 원화 참고 신규 SD 원화. 실제 인물의 역사 고증과 교육·공개 배포 권리는 별도 확인 필요.",
+        "attribution": "Game Studio · AI 생성 원화"
+      }
+    },
+    {
+      "id": "master-sd-cast-v19",
+      "origin": "generated_images/exec-874856f2-cdaa-4b1b-8523-1182b2f2907d.png",
+      "creator": "Game Studio 제작 세션",
+      "production_history": "이상재·나래·민우·수연·아이·어르신·상인·학생의 SD 정지 원화 8컷과 주민의 보행 8포즈. 원본 알파 채널 유지 후 WebP 압축.",
+      "inputs": [
+        "master-historical-cast",
+        "master-crisis-letter-v18"
+      ],
+      "bytes": 1540794,
+      "sha256": "13f08c0af80ede9111ce4ac6461988248b2bb42e6083984deeaa0a764700a207",
+      "image": {
+        "width": 1086,
+        "height": 1448
+      },
+      "rights": {
+        "status": "review",
+        "uses": [
+          "internal-review"
+        ],
+        "basis": "Game Studio 독자 원화 참고 신규 SD 원화. 실제 인물의 역사 고증과 교육·공개 배포 권리는 별도 확인 필요.",
+        "attribution": "Game Studio · AI 생성 원화"
+      }
+    },
+    {
+      "id": "master-sd-idle-v19",
+      "origin": "generated_images/exec-ce5e01c5-7e2c-4bd5-96e0-b76e87dbcf11.png",
+      "creator": "Game Studio 제작 세션",
+      "production_history": "한결 청년/장년의 양발 접지 정지 포즈, 눈을 뜬 자세 및 깜박임 4컷. 원본 알파 채널 유지 후 WebP 압축.",
+      "inputs": [
+        "master-sd-hero-v19"
+      ],
+      "bytes": 947318,
+      "sha256": "7f4008d9f8708d2ffa35c6a794b7edb5f45439e25413e0574db4d8663e0357a9",
+      "image": {
+        "width": 1254,
+        "height": 1254
+      },
+      "rights": {
+        "status": "review",
+        "uses": [
+          "internal-review"
+        ],
+        "basis": "Game Studio 독자 원화 참고 신규 SD 원화. 실제 인물의 역사 고증과 교육·공개 배포 권리는 별도 확인 필요.",
+        "attribution": "Game Studio · AI 생성 원화"
+      }
     }
   ]
 }

@@ -6,8 +6,9 @@ import {expandEndings} from './v08-endings.mjs'
 import {expandIncidents} from './v09-incidents.mjs'
 import {expandJourneys} from './v13-journeys.mjs'
 import {fieldEvents} from './v15-field.mjs'
+import {crises} from './v18-crises.mjs'
 const read=name=>JSON.parse(readFileSync(new URL(name,import.meta.url),'utf8'))
-export function loadCampaign({through=5,expanded=through===5,revision=15}={}){
+export function loadCampaign({through=5,expanded=through===5,revision=18}={}){
  if(![1,2,3,4,5].includes(through))throw Error('Invalid campaign chapter count')
  const ep=read('episode.json')
  const chapters={1:'목소리가 남는 밤'}
@@ -52,5 +53,5 @@ export function loadCampaign({through=5,expanded=through===5,revision=15}={}){
  if(revision===8)return v08
  const v09=expandIncidents(v08)
  if(revision===9)return v09;const v13=expandJourneys(v09)
- if(revision<=14)return v13;v13.fieldEvents=structuredClone(fieldEvents);return v13
+ if(revision<=14)return v13;v13.fieldEvents=structuredClone(fieldEvents);if(revision>=18)v13.sidequests.push(...structuredClone(crises));return v13
 }

@@ -150,7 +150,7 @@ function menu(){
  app.innerHTML='<section class="game-shell menu-shell"><div class="menu">'+calmArt()+
  '<div class="menu-content"><div class="menu-kicker">이상재 서거 100주기 기념 역사 어드벤처</div><h1 class="title">월남의 꿈</h1><p class="title-en">Log-인, He:story</p><h2 class="episode-name">빛으로 이어진 다섯 시대</h2><p class="menu-blurb">1898년 종로에서 1945년 광복까지.<br>당신이 남긴 목소리가 다음 시대를 밝힙니다.</p><div class="menu-actions">'+
  (resume?button('continue','이어하기 '+icon('arrow'),'menu-btn')+button('new-confirm','처음부터 '+icon('replay'),'menu-btn secondary'):button('new','새 이야기 시작 '+icon('arrow'),'menu-btn')+(state?.finished?button('continue','지난 결말 보기 '+icon('book'),'menu-btn secondary'):''))+
- button('chapters','시대별 이야기 '+icon('book'),'menu-btn secondary')+button('gallery','기억의 서가 <span class="gallery-count">'+discoveredEndings.size+' / '+endingCatalog.length+'</span>','menu-btn secondary')+button('settings','게임 설정 '+icon('gear'),'menu-btn secondary')+'</div>'+(migrated?'<p class="migration-note">이전 저장을 이어갈 때 새로 추가된 선택은 기본값으로 적용되었습니다. 해당 시대를 다시 체험하거나 엔딩에서 선택을 되돌리면 직접 결정할 수 있습니다.</p>':'')+(restoredEndingChanged?'<p class="migration-note">이전 결말은 서가에 보존했습니다. 새 버전에서는 같은 선택이 다른 후일담으로 이어질 수 있습니다.</p>':'')+'</div><div class="menu-foot"><span>다섯 개의 에피소드 · v0.17</span><button type="button" data-action="about">역사와 창작</button></div></div></section>'
+ button('chapters','시대별 이야기 '+icon('book'),'menu-btn secondary')+button('gallery','기억의 서가 <span class="gallery-count">'+discoveredEndings.size+' / '+endingCatalog.length+'</span>','menu-btn secondary')+button('settings','게임 설정 '+icon('gear'),'menu-btn secondary')+'</div>'+(migrated?'<p class="migration-note">이전 저장을 이어갈 때 새로 추가된 선택은 기본값으로 적용되었습니다. 해당 시대를 다시 체험하거나 엔딩에서 선택을 되돌리면 직접 결정할 수 있습니다.</p>':'')+(restoredEndingChanged?'<p class="migration-note">이전 결말은 서가에 보존했습니다. 새 버전에서는 같은 선택이 다른 후일담으로 이어질 수 있습니다.</p>':'')+'</div><div class="menu-foot"><span>다섯 개의 에피소드 · v0.19</span><button type="button" data-action="about">역사와 창작</button></div></div></section>'
  applySettings()
 }
 function rainMarkup(){return '<div class="rain" aria-hidden="true">'+Array.from({length:42},(_,i)=>'<i style="--x:'+((i*31+9)%100)+'%;--h:'+(34+i%5*9)+'px;--t:'+(.65+i%6*.11).toFixed(2)+'s;--d:-'+(i*.13).toFixed(2)+'s"></i>').join('')+'</div><div class="loose-papers" aria-hidden="true">'+Array.from({length:7},(_,i)=>'<i style="--x:'+(16+i*12)+'%;--y:'+(34+(i*23)%43)+'%;--r:'+(i*53)+'deg;--d:-'+(i*.36)+'s"></i>').join('')+'</div>'}
@@ -247,7 +247,7 @@ function stopTravel(){
  travelController?.clearInput?.();travelController?.dispose?.();travelController=null;travelNode=null;travelReady=false;lastStepBeat=null;travelNearby=null;activeObservation=null
  const layer=$('travel-layer');if(layer){layer.hidden=true;layer.innerHTML='';layer.classList.remove('arrived')}
 }
-function localSidequests(){return state&&!state.finished?E.sideAt(ep,state.node):[];}
+function localSidequests(){return state&&!state.finished?E.sideAt(ep,state.node,state):[];}
 function sideOutcome(q){return E.sideResults(ep,state).find(r=>r.quest.id===q.id)?.outcome||null;}
 function sideSummary(chapter=null){
  const records=E.sideResults(ep,state).filter(r=>chapter===null||r.chapter===chapter);
@@ -281,6 +281,8 @@ function travelPanel(n){
   travelController=walk.create(layer,route,{asset:(id,path)=>window.WC_ASSETS?.[id]||path,document,reducedMotion:!settings.motion,timed:settings.timed,
    completed:[...discoveryIds(state.node),...localSidequests().filter(q=>sideOutcome(q)).map(q=>q.id),...E.fieldResults(ep,state).map(r=>r.event.id)],onStatus:updateTravelInteraction,onArrive,onField});
   travelController.setReducedMotion(!settings.motion);
+  const urgent=localSidequests().find(q=>q.crisis&&!sideOutcome(q));
+  if(urgent){showNotice('곁에 있는 '+urgent.person+'에게 다가가면 사건을 자세히 알 수 있습니다.',urgent.title+' · 주변 사건','neutral');cue('urgent');}
  }
  story.innerHTML='<div class="dialogue" data-voice="'+voice(n.speaker)+'">'+(n.speaker?'<div class="speaker">'+esc(n.speaker)+'</div>':'')+'<p class="line">'+esc(n.line||route.goal)+'</p></div>';
  setText($('controls-hint'),'← → / A D 걷기 · 인물 가까이서 E 또는 터치하여 대화');
@@ -454,7 +456,7 @@ function memoryDetail(){
 function enterSideScene(id,point){
  if(dialog.open||!isWalk(nodeNow())||point?.quest!==id)return;
  const q=localSidequests().find(q=>q.id===id);if(!q||sideOutcome(q))return;
- sideScene={id:q.id,index:0,phase:'intro'};showModal('side-scene');
+ sideScene={id:q.id,index:0,phase:'intro'};if(q.crisis)cue('urgent');showModal('side-scene');
 }
 function encounterShot(person,backup){
  if(/아이/.test(person))return 'encounter-child';
@@ -474,7 +476,7 @@ function sideSceneMarkup(){
  if(index<lines.length-1)controls=button('side-next','다음 대사 '+icon('arrow'),'next');
  else if(result)controls='<div class="side-earned"><strong>인연 보너스 +'+outcome.points+'</strong><span>'+esc(outcome.echo)+'</span></div>'+button('close','길 계속 걷기 '+icon('arrow'),'next');
  else controls='<div class="side-options">'+q.options.map((o,i)=>button('side-choose','<span class="number">'+(i+1)+'</span><span>'+esc(o.label)+'</span>','choice','data-quest="'+esc(q.id)+'" data-option="'+esc(o.id)+'"')).join('')+'</div>';
- return encounterMarkup({title:q.title,place:q.place+' · 창작 외전',shot:encounterShot(q.person,q.shot),speaker,line,controls,progress:(index+1)+' / '+lines.length});
+ return encounterMarkup({title:q.title,place:q.place+(q.crisis?' · 현장 사건 · 창작':' · 창작 외전'),shot:q.crisis?q.shot:encounterShot(q.person,q.shot),speaker,line,controls,note:q.crisis&&q.priorEcho&&!result&&index===0?'지난 만남 · '+q.priorEcho:'',progress:(index+1)+' / '+lines.length});
 }
 function showModal(kind){
  travelController?.clearInput?.();activePointers.clear();modal=kind;dialog.dataset.mode=kind;dialog.dataset.motion=settings.motion?'on':'off';if(!dialog.open){focusBefore=document.activeElement;dialog.showModal()}motionPause();
@@ -557,7 +559,7 @@ function handle(action,el){
  }
  if(action==='side-choose'&&modal==='side-scene'&&sideScene?.phase==='intro'&&sideScene.id===el.dataset.quest){
   const q=localSidequests().find(q=>q.id===sideScene.id);
-  if(q&&sideScene.index===q.intro.length-1&&E.chooseSide(ep,state,q.id,el.dataset.option,state.node)){sideScene.phase='result';sideScene.index=0;travelController?.mark(q.id);save();cue('page');showModal('side-scene')}return
+  if(q&&sideScene.index===q.intro.length-1&&E.chooseSide(ep,state,q.id,el.dataset.option,state.node)){sideScene.phase='result';sideScene.index=0;travelController?.mark(q.id);save();cue(q.crisis?'urgent':'page');showModal('side-scene')}return
  }
  if(action==='travel-interact'){interactTravel(el.dataset.point);return}
  if(action==='walk-target'){clickWalkTarget(el.dataset.point);return}

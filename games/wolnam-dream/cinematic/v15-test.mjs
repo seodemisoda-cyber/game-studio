@@ -4,7 +4,7 @@ import {readFileSync} from 'node:fs'
 import {loadCampaign} from './campaign.mjs'
 import {walkData} from './walk-data.mjs'
 import './engine.js'
-const E=globalThis.WolnamCinema, ep=loadCampaign(), prior=loadCampaign({revision:14}), clone=s=>JSON.parse(JSON.stringify(s))
+const E=globalThis.WolnamCinema, ep=loadCampaign({revision:17}), prior=loadCampaign({revision:14}), clone=s=>JSON.parse(JSON.stringify(s))
 const near=[2,0,0,2,2,1,2,1,1,1,1,0,1,0,1,2,2,1,2,0,2,1]
 function play(e,fields=false,side=0,until=null){
  let s=E.create(e),i=0,count=0

@@ -30,7 +30,10 @@
         "games/wolnam-dream/cinematic/sidewalk.js",
         "games/wolnam-dream/cinematic/sidewalk-test.mjs",
         "games/wolnam-dream/cinematic/v15-test.mjs",
-        "games/wolnam-dream/cinematic/v17-test.mjs"
+        "games/wolnam-dream/cinematic/v17-test.mjs",
+        "games/wolnam-dream/cinematic/v18-test.mjs",
+        "games/wolnam-dream/cinematic/calibrate-sd-v19.mjs",
+        "games/wolnam-dream/cinematic/v19-test.mjs"
       ]
     },
     {
@@ -45,7 +48,9 @@
         "games/wolnam-dream/cinematic/travel-test.mjs",
         "games/wolnam-dream/cinematic/sidewalk.js",
         "games/wolnam-dream/cinematic/sidewalk-test.mjs",
-        "games/wolnam-dream/cinematic/calibrate-adult.mjs"
+        "games/wolnam-dream/cinematic/calibrate-adult.mjs",
+        "games/wolnam-dream/cinematic/calibrate-sd-v19.mjs",
+        "games/wolnam-dream/cinematic/v19-test.mjs"
       ]
     },
     {
@@ -63,7 +68,8 @@
         "games/wolnam-dream/cinematic/visuals.mjs",
         "games/wolnam-dream/cinematic/controller-test.mjs",
         "games/wolnam-dream/cinematic/v15-test.mjs",
-        "games/wolnam-dream/cinematic/v17-test.mjs"
+        "games/wolnam-dream/cinematic/v17-test.mjs",
+        "games/wolnam-dream/cinematic/v18-test.mjs"
       ]
     },
     {
@@ -88,7 +94,8 @@
         "games/wolnam-dream/cinematic/v09-incidents.mjs",
         "games/wolnam-dream/cinematic/v13-journeys.mjs",
         "games/wolnam-dream/cinematic/v15-test.mjs",
-        "games/wolnam-dream/cinematic/v17-test.mjs"
+        "games/wolnam-dream/cinematic/v17-test.mjs",
+        "games/wolnam-dream/cinematic/v18-test.mjs"
       ]
     },
     {
@@ -129,7 +136,9 @@
         "games/wolnam-dream/cinematic/controller-test.mjs",
         "games/wolnam-dream/cinematic/sidewalk.js",
         "games/wolnam-dream/cinematic/sidewalk-test.mjs",
-        "games/wolnam-dream/cinematic/calibrate-adult.mjs"
+        "games/wolnam-dream/cinematic/calibrate-adult.mjs",
+        "games/wolnam-dream/cinematic/calibrate-sd-v19.mjs",
+        "games/wolnam-dream/cinematic/v19-test.mjs"
       ]
     },
     {

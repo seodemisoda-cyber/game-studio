@@ -41,8 +41,10 @@ class StudioIntegration(unittest.TestCase):
         self.assertEqual(game["entry"], "cinematic/index.html")
         self.assertIn("wolnam-cinematic", game["asset_packages"])
         assets = self.studio.packages["wolnam-cinematic"]["assets"]
-        self.assertEqual(len(assets), 73)
+        self.assertEqual(len(assets), 77)
         self.assertIn("hero-adult-v15", {asset["id"] for asset in assets})
+        self.assertIn("crisis-letter-v18", {asset["id"] for asset in assets})
+        self.assertTrue({"sd-hero-v19", "sd-cast-v19", "sd-idle-v19"}.issubset({asset["id"] for asset in assets}))
         self.assertEqual({a["id"] for a in assets if a["kind"] == "animation"}, {"motion-storm", "motion-liberation", "motion-gesture", "motion-minu", "motion-minu-relieved", "motion-minu-hurt"})
         self.assertIn("hangeol-rig", {asset["id"] for asset in assets})
         self.assertTrue((ROOT / game["path"] / "investigation/index.html").is_file())

@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import {loadCampaign} from './campaign.mjs'
 import './engine.js'
 import './relationships.js'
-const E=globalThis.WolnamCinema,R=globalThis.WolnamRelationships,ep=loadCampaign(),clone=s=>JSON.parse(JSON.stringify(s))
+const E=globalThis.WolnamCinema,R=globalThis.WolnamRelationships,ep=loadCampaign({revision:17}),clone=s=>JSON.parse(JSON.stringify(s))
 for(const [nid,opts] of Object.entries(R.rules)){
  const n=ep.nodes[nid];assert.ok(n?.choice||n?.action)
  for(const id of Object.keys(opts))assert.ok((n.choice||n.action).options.some(o=>o.id===id),nid+':'+id)

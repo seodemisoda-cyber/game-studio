@@ -6,10 +6,11 @@ import {walkData} from './walk-data.mjs'
 const D=walkData(loadCampaign()),r=vm.createContext({WC_WALK:D})
 vm.runInContext(readFileSync(new URL('./sidewalk.js',import.meta.url),'utf8'),r)
 const W=r.WolnamSidewalk,frames=D.frames
-assert.equal(Object.keys(D.routes).length,15);assert.equal(new Set(frames.map(f=>f.frame)).size,24)
+assert.equal(Object.keys(D.routes).length,15);assert.equal(new Set(frames.map(f=>f.frame)).size,8)
 for(const f of frames){const [x,y,w,h]=f.rect;assert.ok(x>=0&&y>=0&&x+w<=f.atlasW&&y+h<=f.atlasH)}
 let total=0;const unique=new Set()
 for(const [id,route] of Object.entries(D.routes)){
+ assert.equal(route.gaitAsset,'walk-sd-hero');assert.equal(route.frames.length,8);assert.ok(route.frames.every(f=>route.chapter>=3?f.frame>=8:f.frame<8));assert.ok(route.points.filter(p=>p.kind==='talk').every(p=>p.sdIndex>=0&&p.sdIndex<8));
  const a=W.makeSimulation(route),start=a.getState()
  assert.equal(start.x,route.start);assert.equal(start.pose.idle,true);if(route.points[0]&&Math.abs(route.points[0].x-route.start)>5.2)assert.equal(a.interact(route.points[0].id),null)
  a.setInput('left',true);for(let i=0;i<400;i++)a.update(1/60);assert.equal(a.getState().x,3);a.clearInput()
@@ -30,7 +31,7 @@ for(const [id,route] of Object.entries(D.routes)){
   assert.ok(v.camera>=0);n.setInput('right',false);n.update(1/fps);const stopped=n.getState().x;for(let i=0;i<20;i++)n.update(1/fps);assert.equal(n.getState().x,stopped);assert.equal(n.getState().pose.idle,true)
   n.setInput('right',true);for(let i=0;i<20*fps;i++)n.update(1/fps);assert.equal(n.getState().arrived,false);assert.equal(n.getState().x,route.end);assert.equal(n.interact("exit").id,"exit");assert.equal(n.getState().arrived,true);assert.equal(n.interact(),null)
  }
- assert.ok(seen.size>=(route.frames?9:20),id+' uses most of the authored art frames')
+ assert.ok(seen.size>=7,id+' uses most of the authored art frames')
 }
-assert.equal(total,29)
-console.log('15 level simulations, 29 optional interactions, 24 authored frames, movement/camera/phase at 30/60/120Hz, proximity/restore and exit bounds passed.')
+assert.equal(total,32)
+console.log('15 level simulations, 32 optional interactions, 8 authored walking frames per age, movement/camera/phase at 30/60/120Hz, proximity/restore and exit bounds passed.')

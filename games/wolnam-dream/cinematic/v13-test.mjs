@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import {loadCampaign} from './campaign.mjs'
 import './engine.js'
-const E=globalThis.WolnamCinema,ep=loadCampaign(),prior=loadCampaign({revision:9}),clone=s=>JSON.parse(JSON.stringify(s));
+const E=globalThis.WolnamCinema,ep=loadCampaign({revision:17}),prior=loadCampaign({revision:9}),clone=s=>JSON.parse(JSON.stringify(s));
 assert.ok(E.validateEpisode(ep));assert.equal(Object.keys(ep.nodes).length,356);assert.equal(ep.sidequests.length,10);assert.equal(ep.endings.length,8);assert.equal(Object.keys(ep.facts).length,27)
 for(let ch=1;ch<=5;ch++){assert.equal(ep.sidequests.filter(q=>ep.nodes[q.anchor].chapter===ch).length,2);assert.equal(Object.keys(ep.nodes).filter(id=>id.startsWith('v13-bridge-'+ch+'-')).length,3)}
 const near=[2,0,0,2,2,1,2,1,1,1,1,0,1,0,1,2,2,1,2,0,2,1];
